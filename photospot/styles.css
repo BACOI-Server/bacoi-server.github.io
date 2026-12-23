@@ -77,7 +77,8 @@ img,svg{display:block}
   position:sticky;top:var(--topbar-h);z-index:1100;
   display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   padding:12px 16px 12px;
-  background:linear-gradient(180deg,rgba(8,12,18,.96) 55%,rgba(8,12,18,0));
+  background:linear-gradient(180deg,rgba(8,12,18,.98) 70%,rgba(8,12,18,.9) 100%);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   max-width:1400px;margin:0 auto;
 }
 .chips::-webkit-scrollbar{display:none}
