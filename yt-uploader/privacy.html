@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BACOI YT Uploader — 개인정보처리방침</title>
+<meta name="description" content="BACOI YT Uploader 개인정보처리방침">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://bacoi-server.github.io/yt-uploader/privacy.html">
+<style>
+  :root{--bg:#0c1420;--card:#132030;--ink:#e9eef5;--muted:#9db0c5;--accent:#f0b26b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.75}
+  main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  h2{font-size:1.12rem;margin:30px 0 6px;color:var(--accent)}
+  .muted{color:var(--muted);font-size:.93rem}
+  a{color:var(--accent)}
+  ul{padding-left:22px}
+  code{background:#1c2c40;padding:1px 5px;border-radius:5px;font-size:.9em}
+</style>
+</head>
+<body>
+<main>
+  <h1>BACOI YT Uploader 개인정보처리방침</h1>
+  <p class="muted">시행일: 2026년 12월 23일</p>
+
+  <p>BACOI YT Uploader(이하 "앱")는 운영자 남호창(바코이)이 본인이 소유한 YouTube 채널에 영상을 업로드하기 위해 직접 만든 개인용 도구입니다.
+  앱은 운영자 본인만 사용하며, 별도의 서버 없이 운영자 기기에서 실행됩니다.</p>
+
+  <h2>1. 앱이 접근하는 정보</h2>
+  <ul>
+    <li><strong>Google 계정 OAuth 인증 정보</strong> — 액세스 토큰 및 리프레시 토큰</li>
+    <li><strong>YouTube 채널 정보</strong> — <code>channels.list(mine=true)</code>로 확인하는 채널 ID·채널명 (업로드 대상 채널이 맞는지 확인하는 용도)</li>
+    <li><strong>업로드하는 콘텐츠</strong> — 영상 파일과 제목·설명·태그 등 메타데이터</li>
+  </ul>
+
+  <h2>2. 이용 목적</h2>
+  <ul>
+    <li>운영자 본인 소유 채널에 영상 업로드</li>
+    <li>업로드 전 대상 채널 ID(channel_id) 정확 일치 확인</li>
+    <li>업로드 결과 기록 저장(운영자 기기 내부)</li>
+  </ul>
+
+  <h2>3. 제3자 제공 및 보관</h2>
+  <ul>
+    <li>앱은 위 정보를 제3자에게 판매·대여·제공하지 않습니다.</li>
+    <li>OAuth 토큰과 업로드 기록은 운영자의 기기 안에만 저장되며, 외부 서버로 전송되지 않습니다.</li>
+    <li>앱은 광고·분석·추적 도구를 사용하지 않습니다.</li>
+  </ul>
+
+  <h2>4. YouTube API Services</h2>
+  <ul>
+    <li>앱은 YouTube API Services를 사용합니다. 앱을 사용함으로써 운영자는 <a href="https://www.youtube.com/t/terms" rel="noopener">YouTube 서비스 약관</a>에 동의한 것으로 봅니다.</li>
+    <li>Google의 개인정보처리방침은 <a href="https://policies.google.com/privacy" rel="noopener">https://policies.google.com/privacy</a>에서 확인할 수 있습니다.</li>
+    <li>앱은 Google API Services 사용자 데이터 정책(제한된 사용 요구사항 포함)을 준수합니다.</li>
+  </ul>
+
+  <h2>5. 권한 철회 및 데이터 삭제</h2>
+  <ul>
+    <li><a href="https://myaccount.google.com/permissions" rel="noopener">Google 계정의 앱 권한 설정</a>에서 BACOI YT Uploader의 액세스를 삭제하면 앱이 보유한 OAuth 토큰이 무효화됩니다.</li>
+    <li>운영자 기기에 저장된 토큰 파일(<code>tokens/*.json</code>)을 삭제하면 저장된 인증 정보가 모두 제거됩니다.</li>
+  </ul>
+
+  <h2>6. 문의</h2>
+  <p>이메일: <a href="mailto:njoy1erun@gmail.com">njoy1erun@gmail.com</a></p>
+
+  <p class="muted" style="margin-top:28px"><a href="./index.html">← BACOI YT Uploader 안내</a></p>
+</main>
+</body>
+</html>

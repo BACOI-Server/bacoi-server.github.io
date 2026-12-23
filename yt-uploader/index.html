@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BACOI YT Uploader — 개인용 YouTube 업로드 도구</title>
+<meta name="description" content="BACOI YT Uploader는 운영자 본인이 소유한 4개 YouTube 채널에 영상을 업로드하기 위한 개인용 도구입니다.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://bacoi-server.github.io/yt-uploader/">
+<style>
+  :root{--bg:#0c1420;--card:#132030;--ink:#e9eef5;--muted:#9db0c5;--accent:#f0b26b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.7}
+  main{max-width:760px;margin:0 auto;padding:48px 20px 64px}
+  h1{font-size:1.7rem;margin:0 0 8px}
+  h2{font-size:1.15rem;margin:32px 0 8px;color:var(--accent)}
+  p,li{color:var(--ink)}
+  .muted{color:var(--muted);font-size:.95rem}
+  .card{background:var(--card);border-radius:14px;padding:20px 22px;margin:18px 0}
+  a{color:var(--accent)}
+  nav{margin-top:28px;display:flex;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+  <h1>BACOI YT Uploader</h1>
+  <p class="muted">개인용 YouTube Data API v3 업로드 도구 · 운영: 남호창(바코이)</p>
+
+  <div class="card">
+    <p>BACOI YT Uploader는 운영자 본인이 소유한 아래 4개 YouTube 채널에 영상(쇼츠·롱폼)을 업로드하기 위한 <strong>개인용 도구</strong>입니다.
+    불특정 다수의 사용자를 위한 서비스가 아니며, 운영자 본인 계정으로만 사용합니다.</p>
+    <ul>
+      <li>BACOI STUDIO</li>
+      <li>BACOI SOUND</li>
+      <li>BACOI SELECT</li>
+      <li>BACOI DEEP DIVE</li>
+    </ul>
+  </div>
+
+  <h2>사용하는 Google 권한</h2>
+  <ul>
+    <li><code>https://www.googleapis.com/auth/youtube.upload</code> — 영상 업로드</li>
+    <li><code>https://www.googleapis.com/auth/youtube.readonly</code> — 업로드 전 채널 ID(channel_id) 확인</li>
+  </ul>
+
+  <h2>문서</h2>
+  <nav>
+    <a href="./privacy.html">개인정보처리방침</a>
+    <a href="./terms.html">서비스 약관</a>
+  </nav>
+
+  <p class="muted" style="margin-top:32px">문의: <a href="mailto:njoy1erun@gmail.com">njoy1erun@gmail.com</a></p>
+</main>
+</body>
+</html>
