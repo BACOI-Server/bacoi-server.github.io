@@ -1,1 +1,1632 @@
-{"meta":{"name":"SpotAngle","nameKo":"스팟앵글","version":"1.0.0","updated":"2026-12-24","coordSource":"Google Maps geocode (maps CLI), verified 2026-12-24","license":"Guide text & SVG diagrams (c) BACOI-Server. SpotAngle photos: own store photos. Map tiles (c) Esri (World Street Map, World Imagery), (c) OpenStreetMap contributors.","contact":"bacoi.io001@gmail.com","cities":[{"id":"world","ko":"전 세계","en":"World"},{"id":"yeongdeok","ko":"영덕","en":"Yeongdeok","center":[36.45,129.39],"zoom":10,"color":"#ff7a59"},{"id":"seoul","ko":"서울","en":"Seoul","center":[37.57,126.98],"zoom":11,"color":"#6ea8fe"},{"id":"jeju","ko":"제주","en":"Jeju","center":[33.38,126.55],"zoom":10,"color":"#ffc857"},{"id":"tokyo","ko":"도쿄","en":"Tokyo","center":[35.68,139.72],"zoom":11,"color":"#ff6b9d"},{"id":"paris","ko":"파리","en":"Paris","center":[48.86,2.33],"zoom":11,"color":"#c792ea"},{"id":"newyork","ko":"뉴욕","en":"New York","center":[40.74,-73.98],"zoom":11,"color":"#4dd0e1"},{"id":"london","ko":"런던","en":"London","center":[51.505,-0.11],"zoom":11,"color":"#9ccc65"},{"id":"rome","ko":"로마","en":"Rome","center":[41.895,12.49],"zoom":12,"color":"#ffb74d"},{"id":"bangkok","ko":"방콕","en":"Bangkok","center":[13.747,100.489],"zoom":12,"color":"#f06292"}],"countries":{"KR":{"ko":"대한민국","en":"South Korea"},"JP":{"ko":"일본","en":"Japan"},"FR":{"ko":"프랑스","en":"France"},"US":{"ko":"미국","en":"United States"},"GB":{"ko":"영국","en":"United Kingdom"},"IT":{"ko":"이탈리아","en":"Italy"},"TH":{"ko":"태국","en":"Thailand"}}},"spots":[{"id":"yd-ioedaege","cityId":"yeongdeok","country":"KR","lat":36.385935,"lng":129.406111,"azimuth":95,"tilt":"eye","times":["sunrise","golden","all"],"lens":"0.5× / 1×","difficulty":1,"parking":"free","photo":"assets/photos/ioedaege-hall.jpg","sponsor":true,"ko":{"name":"이오대게 하저점 (오션뷰 대게 한상)","short":"통창 너머 동해 수평선과 대게 한 상을 한 컷에.","stand":"매장 1층 창가 테이블 또는 입구 테라스 — 경북 영덕군 강구면 영덕대게로 451","dir":"동(E) · 아이레벨","time":"일출 · 골든아워 · 사계절","lensTip":"1×로 수평선과 접시를 함께, 0.5×로 통창 오션뷰 전체","tip":"수평선을 위쪽 3분의 1에 두고, 대게 한 상을 아래 3분의 2에 배치하면 바다와 음식이 함께 산다. 아침 역광일 땐 창을 등지고 접시를 밝게.","caution":"영업 중 손님·직원이 화면에 들어가지 않게, 촬영 전 양해를 구하세요.","f":"무료 주차"},"en":{"name":"Iodaege Hajeo (Ocean-view crab table)","short":"East Sea horizon and a full crab table in one frame.","stand":"1F window-side table or the terrace at the entrance — 451 Yeongdeokdaege-ro, Ganggu-myeon, Yeongdeok","dir":"East (E) · eye level","time":"Sunrise · Golden hour · All seasons","lensTip":"1× for horizon + plate, 0.5× for the whole ocean-view window","tip":"Put the horizon on the upper third and the crab table on the lower two-thirds so sea and food share the frame. Facing the morning sun, turn your back to the window.","caution":"Keep guests and staff out of frame; ask before shooting inside the restaurant.","f":"Free parking"}},{"id":"yd-ganggu-market","cityId":"yeongdeok","country":"KR","lat":36.358949,"lng":129.3909122,"azimuth":140,"tilt":"eye","times":["golden","blue","day"],"lens":"1× / 3×","difficulty":1,"parking":"public","photo":null,"sponsor":false,"ko":{"name":"강구항 대게거리","short":"대게 수조와 어선이 늘어선 항구의 표정.","stand":"강구항 대게거리 입구, 항구 쪽으로 몸을 돌린 보도 위","dir":"남동(SE) · 아이레벨","time":"골든아워 · 블루아워 · 낮","lensTip":"1×로 수조와 부두를 함께, 3×로 어선·방파제 압축","tip":"좌우로 늘어선 대게 판매 수조를 프레임 삼아 부두와 어선을 3:2 구도로. 해질녘엔 3× 망원으로 어선과 항구 불빛을 압축하세요.","caution":"차량 통행이 많은 도로변 — 인도 안에서만, 상인·수조 촬영은 양해 후.","f":"공영 주차장(혼잡)"},"en":{"name":"Ganggu Port Crab Street","short":"Crab tanks and fishing boats — the face of the harbour.","stand":"Entrance of Ganggu Port Crab Street, on the sidewalk facing the harbour","dir":"Southeast (SE) · eye level","time":"Golden hour · Blue hour · Daytime","lensTip":"1× for tanks + pier, 3× to compress boats and breakwater","tip":"Use the crab tanks on both sides as a frame for the pier and boats in a 3:2 frame. At dusk, a 3× zoom stacks the boats against harbour lights.","caution":"Busy roadside: stay on the sidewalk and ask before photographing vendors or tanks.","f":"Public parking (crowded)"}},{"id":"yd-ganggu-bridge","cityId":"yeongdeok","country":"KR","lat":36.3603644,"lng":129.3806903,"azimuth":265,"tilt":"eye","times":["golden","blue","night"],"lens":"0.5× / 1×","difficulty":1,"parking":"street","photo":null,"sponsor":false,"ko":{"name":"강구대교","short":"강 하구와 노을, 다리 아치를 한 번에 담는 지점.","stand":"강구대교 북단 인도 중간 — 차도와 분리된 보행 데크","dir":"서(W) · 아이레벨","time":"노을 · 블루아워 · 야간 조명","lensTip":"0.5× 초광각으로 다리 전체 아치, 1×로 하구와 노을","tip":"교각과 난간을 왼쪽 3분의 1에 두고, 강 하구와 노을을 오른쪽 3분의 2에. 해 질 녘엔 다리 아치와 노을이 겹치는 순간을 노리세요.","caution":"강풍과 차량 소음 주의 — 난간 밖으로 몸을 내밀지 마세요.","f":"노상 주차"},"en":{"name":"Ganggu Bridge","short":"River mouth, sunset and the bridge arch in one shot.","stand":"Midway along the north-end sidewalk of Ganggu Bridge (separated walkway)","dir":"West (W) · eye level","time":"Sunset · Blue hour · Night lights","lensTip":"0.5× ultra-wide for the whole arch, 1× for the estuary and sunset","tip":"Anchor the piers and railing on the left third, the river mouth and sunset on the right two-thirds. At dusk, catch the moment the sunset sits inside the arch.","caution":"Strong wind and traffic noise; never lean over the railing.","f":"Street parking"}},{"id":"yd-samsa","cityId":"yeongdeok","country":"KR","lat":36.3486887,"lng":129.3855787,"azimuth":110,"tilt":"eye","times":["golden","blue","day"],"lens":"0.5× / 1×","difficulty":1,"parking":"free","photo":null,"sponsor":false,"ko":{"name":"삼사해상공원","short":"출렁다리 리딩라인 너머 바다 위 작은 섬.","stand":"삼사해상공원 입구 광장, 출렁다리 난간이 대각선으로 들어오는 자리","dir":"동남동(ESE) · 아이레벨","time":"골든아워 · 블루아워 · 낮","lensTip":"0.5×로 다리 전체와 바다, 1×로 섬과 등대","tip":"다리 난간을 대각선 리딩라인으로 삼아 소도(섬)와 등대를 3분의 1 지점에. 파도가 칠 때는 셔터 1/500 이상으로 고정하세요.","caution":"출렁다리 위 바람·진동, 우천 시 미끄럼 주의.","f":"무료 주차"},"en":{"name":"Samsa Marine Park","short":"A suspension bridge leading to a tiny island on the sea.","stand":"Entrance plaza of Samsa Marine Park, where the bridge railing enters diagonally","dir":"East-southeast (ESE) · eye level","time":"Golden hour · Blue hour · Daytime","lensTip":"0.5× for bridge + sea, 1× for the islet and lighthouse","tip":"Use the railing as a diagonal leading line and place the islet and lighthouse on a third. Freeze waves at 1/500 s or faster.","caution":"Wind and sway on the suspension bridge; slippery when wet.","f":"Free parking"}},{"id":"yd-haemaji","cityId":"yeongdeok","country":"KR","lat":36.4284426,"lng":129.4346376,"azimuth":85,"tilt":"eye","times":["sunrise","blue"],"lens":"1× / 3×","difficulty":1,"parking":"free","photo":null,"sponsor":false,"ko":{"name":"영덕 해맞이공원 (창포말등대)","short":"창포말등대와 동해 일출의 정석 구도.","stand":"해맞이공원 창포말등대 아래 목재 데크 끝","dir":"동(E) · 아이레벨","time":"일출 · 블루아워","lensTip":"1×로 등대와 태양, 0.5×로 데크 전체, 3×로 수평선 위 태양","tip":"등대를 오른쪽 3분의 1, 수평선을 아래 3분의 1에 두고 일출을 기다리세요. 일출 30분 전 블루아워에 도착하면 하늘색이 가장 깊습니다.","caution":"일출 30분 전 주차장 만차 가능, 해풍이 강해 삼각대에 무게를 실으세요.","f":"무료 주차"},"en":{"name":"Yeongdeok Sunrise Park (Changpo Lighthouse)","short":"The classic Changpo lighthouse + East Sea sunrise frame.","stand":"End of the wooden deck below Changpomal Lighthouse in Sunrise Park","dir":"East (E) · eye level","time":"Sunrise · Blue hour","lensTip":"1× for lighthouse + sun, 0.5× for the whole deck, 3× for the sun over the horizon","tip":"Place the lighthouse on the right third and the horizon on the lower third, then wait. Arriving 30 minutes before sunrise gives the deepest blue sky.","caution":"The car park fills up 30 minutes before sunrise; the sea wind is strong, so weigh down your tripod.","f":"Free parking"}},{"id":"yd-windfarm","cityId":"yeongdeok","country":"KR","lat":36.4184622,"lng":129.4163664,"azimuth":120,"tilt":"low","times":["golden","blue","day"],"lens":"0.5× / 1×","difficulty":2,"parking":"street","photo":null,"sponsor":false,"ko":{"name":"영덕 풍력발전단지 (창포리)","short":"능선 위 거대한 풍력 날개를 로우앵글로.","stand":"창포리 풍력단지 도로변 안전 갓길, 발전기 3기가 나란히 들어오는 지점","dir":"동남동(ESE) · 로우앵글 15°","time":"골든아워 · 블루아워 · 낮","lensTip":"0.5× 초광각으로 날개 3개와 도로, 1×로 발전기와 사람","tip":"로우앵글 15°로 올려 날개 세 개를 삼각 구도에 담고, 사람을 작게 넣어 규모를 보여 주세요. 회전 날개는 셔터 1/1000 이상.","caution":"사유지·통제도로 진입 금지, 날개 소음과 낙하물 주의.","f":"갓길 임시 주차"},"en":{"name":"Yeongdeok Wind Farm (Changpo-ri)","short":"Giant turbine blades on the ridge, shot low-angle.","stand":"Safe shoulder of the wind-farm road, where three turbines line up together","dir":"East-southeast (ESE) · low angle 15°","time":"Golden hour · Blue hour · Daytime","lensTip":"0.5× ultra-wide for three blades + road, 1× for turbine and person","tip":"Tilt up 15° and put the three blades in a triangle; add a small figure for scale. Use 1/1000 s or faster for spinning blades.","caution":"Do not enter private or closed service roads; watch for rotor noise and falling ice.","f":"Roadside shoulder"}},{"id":"yd-chuksan","cityId":"yeongdeok","country":"KR","lat":36.5078074,"lng":129.4515419,"azimuth":150,"tilt":"eye","times":["golden","blue","night"],"lens":"1× / 3×","difficulty":1,"parking":"free","photo":null,"sponsor":false,"ko":{"name":"축산항 & 죽도산전망대","short":"전망대에서 내려다보는 항구와 어선, 해 질 녘 불빛.","stand":"죽도산전망대 2층 데크 난간 중앙","dir":"남동(SE) · 전망대 아이레벨","time":"골든아워 · 블루아워 · 야간","lensTip":"1×로 항구와 수평선, 3×로 어선·방파제 압축","tip":"항구 방파제와 어선을 아래 2분의 1, 동해 수평선을 위 2분의 1에. 해 질 녘엔 3× 망원으로 항구 불빛을 압축하세요.","caution":"전망대 계단 미끄럼 주의, 해 질 녘 바람이 강합니다.","f":"무료 주차"},"en":{"name":"Chuksan Port & Jukdosan Observatory","short":"Harbour and boats seen from above; lights at dusk.","stand":"Centre of the 2F deck railing at Jukdosan Observatory","dir":"Southeast (SE) · eye level","time":"Golden hour · Blue hour · Night","lensTip":"1× for harbour + horizon, 3× to compress boats and breakwater","tip":"Put the breakwater and boats in the lower half, the East Sea horizon in the upper half. At dusk, zoom to 3× to stack the harbour lights.","caution":"Slippery observatory stairs and strong evening wind.","f":"Free parking"}},{"id":"yd-goesiri","cityId":"yeongdeok","country":"KR","lat":36.5439505,"lng":129.4168267,"azimuth":250,"tilt":"eye","times":["golden","day"],"lens":"1× / 3×","difficulty":1,"parking":"free","photo":null,"sponsor":false,"ko":{"name":"괴시리 전통마을","short":"돌담길과 기와 지붕, 400년 마을의 골목 구도.","stand":"괴시리 마을 입구 안내판 앞 돌담길 시작점","dir":"서남서(WSW) · 아이레벨","time":"골든아워 · 낮","lensTip":"1×로 돌담과 골목, 3×로 기와 능선 디테일","tip":"돌담을 리딩라인으로 삼아 골목 끝 담장 너머 기와 능선을 상단 3분의 1에. 오후 늦은 빛이 담장 결을 살립니다.","caution":"실제 주민이 사는 마을 — 주택 내부·사생활 촬영 금지, 정숙.","f":"무료 주차"},"en":{"name":"Goesiri Traditional Village","short":"Stone walls and tiled roofs — a 400-year-old alley frame.","stand":"Start of the stone-wall lane by the village entrance sign","dir":"West-southwest (WSW) · eye level","time":"Golden hour · Daytime","lensTip":"1× for wall and alley, 3× for roof-tile detail","tip":"Follow the stone wall as a leading line to the layered tiled roofs on the upper third. Late-afternoon light brings out the wall texture.","caution":"A living village: never shoot inside homes or private life, and keep quiet.","f":"Free parking"}},{"id":"yd-koraebul","cityId":"yeongdeok","country":"KR","lat":36.5998363,"lng":129.411597,"azimuth":90,"tilt":"eye","times":["sunrise","golden","blue"],"lens":"0.5× / 1×","difficulty":1,"parking":"free","photo":null,"sponsor":false,"ko":{"name":"고래불해수욕장","short":"8km 백사장과 소나무숲, 젖은 모래 대칭 반사.","stand":"고래불 해수욕장 남단 모래사장 — 소나무숲이 오른쪽으로 들어오는 지점","dir":"동(E) · 아이레벨","time":"일출 · 골든아워 · 블루아워","lensTip":"0.5×로 백사장과 하늘을 넓게, 1×로 수평선 대칭","tip":"물이 빠진 젖은 모래에 하늘을 비추게 하려면 수평선을 정중앙 50:50에 두세요. 일출 땐 0.5×로 넓게 담고, 소나무숲을 프레임으로 쓰세요.","caution":"조수와 파도 주의, 한여름 성수기 혼잡, 캠핑 구역 매너 지키기.","f":"무료 주차"},"en":{"name":"Koraebul Beach","short":"8 km of white sand and pine forest; mirror reflections on wet sand.","stand":"South end of Koraebul Beach sand, with the pine forest entering on the right","dir":"East (E) · eye level","time":"Sunrise · Golden hour · Blue hour","lensTip":"0.5× to stretch sand + sky, 1× for a symmetrical horizon","tip":"For a mirror reflection on wet sand, place the horizon dead centre (50:50). At sunrise shoot wide at 0.5× and use the pines as a frame.","caution":"Watch tides and waves; crowded in midsummer; respect the camping zone.","f":"Free parking"}},{"id":"yd-gyeongjeong","cityId":"yeongdeok","country":"KR","lat":36.4816293,"lng":129.4288131,"azimuth":95,"tilt":"eye","times":["sunrise","golden"],"lens":"0.5× / 1×","difficulty":2,"parking":"free","photo":null,"sponsor":false,"ko":{"name":"경정리 해안 (블루로드 3코스)","short":"해안 절벽 데크와 동해 파도의 블루로드.","stand":"경정리 해수욕장 북쪽 해안 데크 입구, 블루로드 3코스 표지판 옆","dir":"동(E) · 아이레벨","time":"일출 · 골든아워","lensTip":"0.5×로 절벽과 파도를 넓게, 3×로 해무 낀 능선","tip":"해안 절벽과 파도를 왼쪽 3분의 1에, 수평선을 1분의 1 위에. 해무가 낄 때는 3× 망원으로 층층이 겹치는 능선을 노리세요.","caution":"블루로드 구간 절벽 낙하·파도 주의, 등산화 착용.","f":"무료 주차(해변)"},"en":{"name":"Gyeongjeong Coast (Blue Road Course 3)","short":"Cliffside deck and East Sea waves along the Blue Road.","stand":"North-end coastal deck entrance at Gyeongjeong Beach, beside the Blue Road Course 3 sign","dir":"East (E) · eye level","time":"Sunrise · Golden hour","lensTip":"0.5× for cliffs + waves, 3× for layered ridges in sea fog","tip":"Place cliffs and waves on the left third, horizon on the upper third. In sea fog, use 3× to stack the receding ridges.","caution":"Cliff edges and waves on the Blue Road: wear hiking shoes and keep back from the edge.","f":"Free parking (beach)"}},{"id":"yd-beoryeong","cityId":"yeongdeok","country":"KR","lat":36.5317367,"lng":129.389017,"azimuth":180,"tilt":"low","times":["golden","day","all"],"lens":"0.5× / 1×","difficulty":1,"parking":"street","photo":null,"sponsor":false,"ko":{"name":"벌영리 메타세쿼이아숲","short":"하늘로 뻗은 메타세쿼이아 길, 소실점 대칭 구도.","stand":"벌영리 메타세쿼이아 숲길 입구에서 약 50m 들어간 길 중앙","dir":"남(S) · 로우앵글 15°","time":"골든아워 · 낮 · 사계절","lensTip":"0.5× 초광각으로 나무 터널 전체, 1×로 길 중앙 대칭","tip":"도로 중앙선을 소실점 삼아 대칭 구도, 로우앵글 15°로 솟은 나무들을 위로 길게. 걸어가는 사람을 소실점에 넣으면 이야기가 생깁니다.","caution":"마을 농로 — 차량 통행 가능, 길 한가운데 설 땐 주변 확인.","f":"입구 갓길"},"en":{"name":"Beoryeong-ri Metasequoia Forest","short":"Towering metasequoia lane with a vanishing-point symmetry.","stand":"About 50 m into the Beoryeong-ri metasequoia lane, centre of the path","dir":"South (S) · low angle 15°","time":"Golden hour · Daytime · All seasons","lensTip":"0.5× ultra-wide for the tree tunnel, 1× for centre-line symmetry","tip":"Use the centre line as a vanishing point for symmetry, tilting up 15° to stretch the trees. A single walker at the vanishing point adds story.","caution":"It is a village farm road: traffic can appear, so check before standing in the middle.","f":"Entrance shoulder"}},{"id":"yd-jangsa","cityId":"yeongdeok","country":"KR","lat":36.2801448,"lng":129.3788845,"azimuth":95,"tilt":"eye","times":["sunrise","golden","day"],"lens":"1× / 0.5×","difficulty":1,"parking":"free","photo":null,"sponsor":false,"ko":{"name":"장사상륙작전 전승기념관","short":"기념관과 장사 해수욕장, 넓은 수평선의 추모 공간.","stand":"전승기념관 앞 광장, 장사 해수욕장이 오른쪽으로 열리는 자리","dir":"동(E) · 아이레벨","time":"일출 · 골든아워 · 낮","lensTip":"1×로 기념관과 해변, 0.5×로 광장 전체와 하늘","tip":"기념관 구조물을 왼쪽 3분의 1에 두고 장사 해수욕장과 수평선을 오른쪽에. 기념 공간인 만큼 구도를 단정하게.","caution":"추모·기념 공간 — 정숙, 군 관련 시설 촬영 금지 구역 확인.","f":"무료 주차"},"en":{"name":"Jangsa Landing Operation Memorial Hall","short":"Memorial hall with Jangsa Beach and a wide horizon.","stand":"Plaza in front of the memorial hall, with Jangsa Beach opening on the right","dir":"East (E) · eye level","time":"Sunrise · Golden hour · Daytime","lensTip":"1× for hall + beach, 0.5× for the plaza and sky","tip":"Put the memorial structure on the left third and the beach and horizon on the right. Keep the composition restrained — it is a memorial space.","caution":"Memorial site: stay quiet and check signs for restricted military areas.","f":"Free parking"}},{"id":"seoul-ntower","cityId":"seoul","country":"KR","lat":37.5511694,"lng":126.9882266,"azimuth":320,"tilt":"eye","times":["blue","night"],"lens":"1× / 3×","difficulty":1,"parking":"paid","photo":null,"sponsor":false,"ko":{"name":"N서울타워 전망대","short":"남산에서 내려다보는 서울 야경의 대표 각도.","stand":"N서울타워 전망대(5층) 또는 타워 앞 팔각광장 데크","dir":"북서(NW) · 도심 조망","time":"블루아워 · 야간","lensTip":"1×로 도심 스카이라인, 3×로 한강 다리와 빛줄기","tip":"전망대에서는 유리 반사를 피해 렌즈를 유리에 바짝 붙이고, 야경은 셔터 1~2초·삼각대 또는 난간 고정으로. 해 질 녘 블루아워가 가장 선명합니다.","caution":"전망대 유료 입장, 야간 한파와 바람 — 장갑과 여분 배터리.","f":"유료 주차"},"en":{"name":"N Seoul Tower Observatory","short":"The classic Seoul night skyline seen from Namsan.","stand":"N Seoul Tower observatory (5F) or the Palgak Plaza deck at the tower base","dir":"Northwest (NW) · city overlook","time":"Blue hour · Night","lensTip":"1× for the skyline, 3× for Han River bridges and light trails","tip":"Press the lens close to the glass to avoid reflections; shoot night scenes at 1–2 s on a tripod or railing. Blue hour is the crispest moment.","caution":"Paid observatory ticket; cold, windy nights — bring gloves and spare batteries.","f":"Paid parking"}},{"id":"seoul-gyeongbokgung","cityId":"seoul","country":"KR","lat":37.579617,"lng":126.977041,"azimuth":350,"tilt":"eye","times":["golden","day","night"],"lens":"0.5× / 1×","difficulty":1,"parking":"paid","photo":null,"sponsor":false,"ko":{"name":"경복궁 근정전","short":"월대와 근정전의 정면 대칭, 궁궐 구도의 정석.","stand":"근정전 앞 월대 계단 아래 정중앙 (광화문에서 흥례문·근정문을 지나 진입)","dir":"북(N) · 아이레벨","time":"오전 골든아워 · 낮 · 야간 조명","lensTip":"0.5×로 월대와 하늘까지, 1×로 근정전 정면 대칭","tip":"근정전을 정면 대칭으로 두고 월대와 돌계단을 하단 3분의 1에. 관람객이 적은 개장 직후 30분이 황금 시간입니다.","caution":"유료 관람(한복 무료), 삼각대·드론 제한, 휴궁일 확인.","f":"유료 주차"},"en":{"name":"Gyeongbokgung Geunjeongjeon","short":"Frontal symmetry of the throne hall and its stone terrace.","stand":"Dead centre below the terrace steps of Geunjeongjeon (enter via Gwanghwamun, Heungnyemun and Geunjeongmun)","dir":"North (N) · eye level","time":"Early golden hour · Daytime · Night lighting","lensTip":"0.5× for terrace + sky, 1× for frontal symmetry","tip":"Shoot the hall dead centre and put the terrace and stone steps on the lower third. The first 30 minutes after opening is the golden window.","caution":"Paid entry (free in hanbok), tripod and drone limits, check closing days.","f":"Paid parking"}},{"id":"seoul-bukchon","cityId":"seoul","country":"KR","lat":37.5814696,"lng":126.9849519,"azimuth":170,"tilt":"eye","times":["golden","day"],"lens":"3× / 1×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"북촌한옥마을 (북촌 8경)","short":"기와 지붕 너머로 N서울타워가 겹치는 압축 구도.","stand":"북촌로 11길 언덕 중턱, 담장 너머 기와 지붕과 N서울타워가 겹치는 자리","dir":"남(S) · 아이레벨","time":"골든아워 · 낮","lensTip":"3× 망원으로 기와 능선과 N서울타워 압축, 1×로 골목","tip":"3× 망원으로 기와 지붕 능선과 N서울타워를 겹쳐 압축하면 한옥과 현대 도시가 한 프레임에. 이른 아침이나 해 질 녘에 조용합니다.","caution":"주민 거주 지역 — 주택 내부·사적 촬영 금지, 소음 금지.","f":"대중교통(안국역)"},"en":{"name":"Bukchon Hanok Village (8 Views)","short":"Tiled roofs stacked against N Seoul Tower — a compressed telephoto frame.","stand":"Mid-slope of Bukchon-ro 11-gil, where hanok roofs overlap N Seoul Tower beyond the wall","dir":"South (S) · eye level","time":"Golden hour · Daytime","lensTip":"3× telephoto to compress roofs + tower, 1× for the alley","tip":"Compress the tiled roof ridges with N Seoul Tower at 3× so hanok and skyline share one frame. Early morning or dusk is quietest.","caution":"Residential area: no shooting into homes or private life, no noise.","f":"Public transit (Anguk Stn)"}},{"id":"jeju-seongsan","cityId":"jeju","country":"KR","lat":33.458056,"lng":126.9425,"azimuth":80,"tilt":"low","times":["sunrise","golden"],"lens":"0.5× / 1×","difficulty":1,"parking":"paid","photo":null,"sponsor":false,"ko":{"name":"성산일출봉","short":"동쪽 끝 봉우리 위로 떠오르는 일출.","stand":"성산일출봉 입구 매표소 앞 광장, 봉우리 전체가 들어오는 지점","dir":"동(E) · 로우앵글 10°","time":"일출 · 골든아워","lensTip":"0.5×로 봉우리 전체와 하늘, 1×로 정상 능선","tip":"봉우리를 오른쪽 3분의 1에 두고 일출 태양을 왼쪽 여백에. 입산 가능 시간을 확인해 정상 능선에서 내려다보는 구도도 담아 보세요.","caution":"일출 전 입산 통제 시간 있음, 정상 바람이 매우 강함.","f":"유료 주차"},"en":{"name":"Seongsan Ilchulbong","short":"Sunrise over the eastern volcanic peak.","stand":"Plaza by the Seongsan Ilchulbong ticket office, where the whole peak fits the frame","dir":"East (E) · low angle 10°","time":"Sunrise · Golden hour","lensTip":"0.5× for the whole peak and sky, 1× for the crater ridge","tip":"Place the peak on the right third and leave the rising sun in the left space. Check opening hours to also shoot from the crater rim.","caution":"Entry is closed before sunrise; extremely windy at the summit.","f":"Paid parking"}},{"id":"jeju-seopjikoji","cityId":"jeju","country":"KR","lat":33.4242095,"lng":126.931111,"azimuth":40,"tilt":"eye","times":["golden","blue"],"lens":"1× / 0.5×","difficulty":1,"parking":"free","photo":null,"sponsor":false,"ko":{"name":"섭지코지","short":"흰 등대와 성산일출봉, 노란 풀밭과 푸른 바다의 대비.","stand":"섭지코지 해안 산책로 입구, 등대 언덕과 성산일출봉이 한 화면에 들어오는 자리","dir":"북동(NE) · 아이레벨","time":"골든아워 · 블루아워","lensTip":"1×로 등대와 성산일출봉, 0.5×로 해안 절벽 전체","tip":"흰 등대를 왼쪽 3분의 1, 성산일출봉을 오른쪽 3분의 1에 두면 균형이 좋습니다. 노란 유채·억새와 푸른 바다의 색 대비를 살리세요.","caution":"해안 절벽 낙하 주의, 바람이 강합니다.","f":"무료 주차"},"en":{"name":"Seopjikoji","short":"White lighthouse and Seongsan Ilchulbong against yellow grass and blue sea.","stand":"Entrance of the Seopjikoji coastal walk, where the lighthouse hill and Seongsan Ilchulbong share a frame","dir":"Northeast (NE) · eye level","time":"Golden hour · Blue hour","lensTip":"1× for lighthouse + peak, 0.5× for the whole cliff","tip":"Put the white lighthouse on the left third and Seongsan Ilchulbong on the right third. Play the yellow canola/silver grass against the blue sea.","caution":"Mind the cliff edges; strong wind.","f":"Free parking"}},{"id":"jeju-jusangjeolli","cityId":"jeju","country":"KR","lat":33.2367938,"lng":126.4254867,"azimuth":220,"tilt":"high","times":["golden","day"],"lens":"0.5× / 3×","difficulty":1,"parking":"paid","photo":null,"sponsor":false,"ko":{"name":"주상절리대 (대포주상절리)","short":"육각 기둥 절벽과 부서지는 파도를 내려다보는 데크.","stand":"주상절리대 1층 전망 데크 난간 중앙","dir":"서남( SW) · 하이앵글(내려다보기)","time":"골든아워 · 낮","lensTip":"0.5× 광각으로 기둥과 파도를 한 화면에, 3×로 기둥 질감","tip":"전망대에서 내려다보는 하이앵글로 육각 기둥의 반복 패턴과 파도를 함께. 파도가 부서질 때 셔터 1/500 이상으로 고정하세요.","caution":"유료 입장(현장 확인), 난간 밖 추락 금지.","f":"유료 주차"},"en":{"name":"Jusangjeolli Cliff (Daepo)","short":"Hexagonal basalt columns and crashing waves seen from the deck above.","stand":"Centre of the railing on the 1F viewing deck","dir":"Southwest (SW) · high angle (looking down)","time":"Golden hour · Daytime","lensTip":"0.5× wide for columns + surf, 3× for the column texture","tip":"From the high angle of the deck, pair the repeating hexagonal pattern with the surf. Freeze breaking waves at 1/500 s or faster.","caution":"Paid entry (check on site); never climb beyond the railing.","f":"Paid parking"}},{"id":"tokyo-shibuya","cityId":"tokyo","country":"JP","lat":35.6584638,"lng":139.7022621,"azimuth":340,"tilt":"high","times":["blue","night"],"lens":"0.5× / 1×","difficulty":2,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"시부야 스크램블 교차로","short":"거대한 횡단보도와 네온 빌보드, 장노출 사람 흐름.","stand":"시부야 스크램블 스퀘어 2층 데크 (QFRONT 맞은편)","dir":"북서(NW) · 하이앵글(약간 내려다보기)","time":"블루아워 · 야간","lensTip":"0.5×로 교차로 전체와 빌보드, 1×로 사람 흐름 클로즈업","tip":"셔터 1/4~1/15초로 사람들의 흐름을 스미어하고, 네온은 블루아워에. 삼각대 대신 데크 난간에 카메라를 고정하세요.","caution":"인파·차량 주의, 지나가는 사람의 얼굴 근접 촬영 자제.","f":"대중교통(시부야역)"},"en":{"name":"Shibuya Scramble Crossing","short":"The giant crossing and neon billboards; long-exposure crowds.","stand":"2F deck of Shibuya Scramble Square (opposite QFRONT)","dir":"Northwest (NW) · high angle (slight downward)","time":"Blue hour · Night","lensTip":"0.5× for crossing + billboards, 1× for crowd close-ups","tip":"Smear the crowd at 1/4–1/15 s and shoot neon at blue hour. Rest the camera on the deck railing instead of a tripod.","caution":"Heavy crowds and traffic; avoid close-up shots of strangers' faces.","f":"Public transit (Shibuya Stn)"}},{"id":"tokyo-sensoji","cityId":"tokyo","country":"JP","lat":35.7147651,"lng":139.7966553,"azimuth":350,"tilt":"eye","times":["sunrise","night","day"],"lens":"1× / 0.5×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"센소지 (아사쿠사)","short":"거대한 붉은 등불과 나카미세 상점가의 소실점.","stand":"간판 '雷門' 큰 등불 바로 아래, 나카미세도리 중앙 방향","dir":"북(N) · 아이레벨","time":"이른 아침 · 야간 등불 · 낮","lensTip":"1×로 등불과 상점가, 0.5×로 가미나리몬 전체","tip":"붉은 등불을 상단 3분의 1에, 나카미세 상점가를 소실점으로 길게. 아침 7시 전이면 인적이 드물어 깔끔합니다.","caution":"참배 예절, 사찰 내 촬영 규정 확인, 성수기 혼잡.","f":"대중교통(아사쿠사역)"},"en":{"name":"Senso-ji (Asakusa)","short":"The giant red lantern and Nakamise shopping street in perspective.","stand":"Directly under the big 'Kaminarimon' lantern, facing down Nakamise-dori","dir":"North (N) · eye level","time":"Early morning · Night lanterns · Daytime","lensTip":"1× for lantern + street, 0.5× for the whole Kaminarimon gate","tip":"Put the red lantern on the upper third and let Nakamise-dori run to the vanishing point. Before 7 a.m. it is almost empty.","caution":"Observe temple etiquette; check on-site photo rules; crowded in peak seasons.","f":"Public transit (Asakusa Stn)"}},{"id":"tokyo-tower","cityId":"tokyo","country":"JP","lat":35.6585805,"lng":139.7454329,"azimuth":75,"tilt":"low","times":["golden","blue","night"],"lens":"1× / 3×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"도쿄 타워 (시바공원)","short":"주황색 철탑을 로우앵글로 올려다보는 대칭 구도.","stand":"시바공원 잔디밭 언덕, 도쿄타워가 정면으로 올려다보이는 자리","dir":"동북동(ENE) · 로우앵글 15°","time":"골든아워 · 블루아워 · 야간 조명","lensTip":"1×로 타워 전신, 3×로 철골 격자 디테일, 0.5×로 주변 공원까지","tip":"로우앵글 15°로 타워를 중앙 대칭 삼각 구도에. 일몰 20분 뒤 블루아워에 조명이 켜질 때가 가장 예쁩니다.","caution":"도쿄타워 전망대 유료, 저녁 인파.","f":"대중교통(가미야초·시바공원역)"},"en":{"name":"Tokyo Tower (Shiba Park)","short":"The orange lattice tower shot low-angle in symmetry.","stand":"Lawn slope in Shiba Park, looking straight up at Tokyo Tower","dir":"East-northeast (ENE) · low angle 15°","time":"Golden hour · Blue hour · Night illumination","lensTip":"1× for the full tower, 3× for lattice detail, 0.5× to include the park","tip":"Tilt up 15° and centre the tower in a symmetrical triangle. About 20 minutes after sunset, the blue hour with lights on is the best.","caution":"Tokyo Tower observatory is paid; crowded in the evening.","f":"Public transit (Kamiyacho / Shiba-koen Stn)"}},{"id":"paris-eiffel","cityId":"paris","country":"FR","lat":48.8583701,"lng":2.2944813,"azimuth":140,"tilt":"eye","times":["golden","blue","night"],"lens":"0.5× / 1× / 3×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"에펠탑 (트로카데로)","short":"트로카데로 대칭 축과 에펠탑, 해 질 녘 점등 순간.","stand":"트로카데로 광장 중앙 계단 아래, 에펠탑이 정면으로 내려다보이는 지점","dir":"남동(SE) · 아이레벨","time":"골든아워 · 블루아워 · 야간 스파클링","lensTip":"0.5×로 광장과 에펠탑 전체, 1×로 정면 대칭, 3×로 철골 디테일","tip":"광장 대칭 축을 화면 중앙에 두고 에펠탑을 상단 60%에. 해 질 녘 점등 순간과 매시 정각 스파클링을 연속 촬영하세요.","caution":"소매치기 주의, 잔디밭 출입 통제 확인.","f":"대중교통(트로카데로역)"},"en":{"name":"Eiffel Tower (Trocadéro)","short":"The Trocadéro symmetry axis and the tower lighting up at dusk.","stand":"Below the central steps of Trocadéro plaza, looking straight at the Eiffel Tower","dir":"Southeast (SE) · eye level","time":"Golden hour · Blue hour · Night sparkle","lensTip":"0.5× for plaza + whole tower, 1× for frontal symmetry, 3× for iron detail","tip":"Keep the plaza's symmetry axis centred and the tower in the upper 60%. Shoot continuous frames at lighting-up time and the hourly sparkle.","caution":"Beware pickpockets; check lawn access restrictions.","f":"Public transit (Trocadéro Stn)"}},{"id":"paris-louvre","cityId":"paris","country":"FR","lat":48.8606111,"lng":2.337644,"azimuth":320,"tilt":"eye","times":["golden","blue","night"],"lens":"0.5× / 1×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"루브르 피라미드","short":"유리 피라미드와 궁전 스카이라인, 블루아워 조명.","stand":"나폴레옹 광장 중앙, 피라미드와 궁전이 함께 들어오는 자리","dir":"북서(NW) · 아이레벨","time":"골든아워 · 블루아워 · 야간 조명","lensTip":"0.5×로 궁전 전체 스카이라인, 1×로 피라미드 대칭","tip":"피라미드를 중앙 3분의 1에 두고 반사 수면과 조명을 블루아워에. 0.5×로 궁전 전체를 넓게 담으면 스케일이 살아납니다.","caution":"야간에도 인파, 삼각대 통제, 소지품 주의.","f":"대중교통(팔레루아얄·루브르역)"},"en":{"name":"Louvre Pyramid","short":"Glass pyramid and palace skyline lit at blue hour.","stand":"Centre of Cour Napoléon, where pyramid and palace fit in one frame","dir":"Northwest (NW) · eye level","time":"Golden hour · Blue hour · Night lighting","lensTip":"0.5× for the palace skyline, 1× for pyramid symmetry","tip":"Place the pyramid on the centre third and catch the reflections and lights at blue hour. Shoot wide at 0.5× to keep the palace scale.","caution":"Crowded even at night; tripods restricted; watch your belongings.","f":"Public transit (Palais Royal–Louvre Stn)"}},{"id":"paris-sacrecoeur","cityId":"paris","country":"FR","lat":48.8867046,"lng":2.3431043,"azimuth":180,"tilt":"eye","times":["golden","blue","night"],"lens":"1× / 3×","difficulty":2,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"사크레쾨르 (몽마르트르)","short":"성당 앞 계단 위에서 내려다보는 파리 시내 전경.","stand":"사크레쾨르 대성당 앞 계단 중턱, 파리 시내가 내려다보이는 자리","dir":"남(S) · 아이레벨","time":"골든아워 · 블루아워 · 야간","lensTip":"1×로 계단과 도시, 3×로 에펠탑·도시 압축","tip":"계단 난간을 왼쪽 리딩라인으로 삼고 사크레쾨르를 위쪽 3분의 1에. 일몰엔 3×로 도시를 압축해 에펠탑까지 겹쳐 보세요.","caution":"계단 강매·소매치기 주의, 성당 내부 촬영 금지.","f":"대중교통(아베스·앙베르역)"},"en":{"name":"Sacré-Cœur (Montmartre)","short":"Panorama over Paris from the steps in front of the basilica.","stand":"Midway up the steps in front of Sacré-Cœur, overlooking the city","dir":"South (S) · eye level","time":"Golden hour · Blue hour · Night","lensTip":"1× for steps + city, 3× to compress the skyline and Eiffel Tower","tip":"Use the stair railing as a left leading line and the basilica on the upper third. At sunset, zoom to 3× to stack the skyline with the Eiffel Tower.","caution":"Beware stair hustlers and pickpockets; no photos inside the basilica.","f":"Public transit (Abbesses / Anvers Stn)"}},{"id":"nyc-brooklyn-bridge","cityId":"newyork","country":"US","lat":40.7060855,"lng":-73.9968643,"azimuth":280,"tilt":"eye","times":["sunrise","blue","night"],"lens":"0.5× / 1×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"브루클린 브리지","short":"석조 교각과 케이블 너머 맨해튼 스카이라인.","stand":"브루클린 브리지 보행 데크 중간, 맨해튼 스카이라인이 정면으로 보이는 난간","dir":"서(W) · 아이레벨","time":"일출 · 블루아워 · 야간","lensTip":"0.5×로 교각과 스카이라인, 1×로 케이블 프레임","tip":"케이블과 석조 교각을 프레임으로 삼아 스카이라인을 오른쪽 3분의 2에. 일출엔 역광 실루엣, 밤엔 1~2초 장노출로.","caution":"보행·자전거 차선 분리 — 차선 침범 금지, 강풍.","f":"대중교통(브루클린 브리지-시티홀역)"},"en":{"name":"Brooklyn Bridge","short":"Manhattan skyline beyond stone towers and cables.","stand":"Mid-span of the Brooklyn Bridge promenade, at the railing facing the skyline","dir":"West (W) · eye level","time":"Sunrise · Blue hour · Night","lensTip":"0.5× for towers + skyline, 1× for the cable frame","tip":"Frame the skyline on the right two-thirds with cables and stone towers. Sunrise gives a backlit silhouette; at night try a 1–2 s exposure.","caution":"Stay out of the bike lane; strong wind on the span.","f":"Public transit (Brooklyn Bridge–City Hall Stn)"}},{"id":"nyc-timessquare","cityId":"newyork","country":"US","lat":40.7579747,"lng":-73.9855426,"azimuth":180,"tilt":"high","times":["blue","night"],"lens":"0.5× / 1×","difficulty":2,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"타임스퀘어 (TKTS 계단)","short":"빨간 계단 위에서 내려다보는 빌보드 협곡.","stand":"TKTS 빨간 계단 맨 위, 남쪽 브로드웨이 방향","dir":"남(S) · 하이앵글","time":"블루아워 · 야간","lensTip":"0.5×로 빌보드 협곡 전체, 1×로 사람 흐름과 네온","tip":"장노출 1/4~1/10초로 사람·차량 궤적을 그리세요. 네온은 -1EV 노출 보정으로 날림을 막고, 삼각대 대신 계단 난간을 활용.","caution":"인파·거리 공연자 촬영 양해, 소지품 주의.","f":"대중교통(타임스퀘어-42St역)"},"en":{"name":"Times Square (TKTS Steps)","short":"Billboard canyon seen from the red steps.","stand":"Top of the red TKTS steps, facing south down Broadway","dir":"South (S) · high angle","time":"Blue hour · Night","lensTip":"0.5× for the billboard canyon, 1× for crowds and neon","tip":"Draw light trails at 1/4–1/10 s and underexpose −1 EV to save the neon highlights. Lean on the step railing instead of a tripod.","caution":"Dense crowds; ask before shooting street performers; watch your belongings.","f":"Public transit (Times Sq–42 St Stn)"}},{"id":"nyc-bethesda","cityId":"newyork","country":"US","lat":40.7739528,"lng":-73.9709657,"azimuth":260,"tilt":"eye","times":["golden","day"],"lens":"1× / 3×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"센트럴파크 베데스다 테라스","short":"분수와 호수, 테라스 계단을 프레임으로.","stand":"베데스다 테라스 계단 위, 베데스다 분수와 호수가 정면으로 보이는 자리","dir":"서(W) · 아이레벨","time":"골든아워 · 낮","lensTip":"1×로 테라스와 분수, 3×로 분수 조각 디테일","tip":"테라스 조각 계단을 프레임으로, 분수를 중앙 3분의 1에. 가을 단풍과 봄 벚꽃 시즌에 색이 가장 풍부합니다.","caution":"공연·행사 통제가 잦음, 자전거 도로 주의.","f":"대중교통(72St·79St역)"},"en":{"name":"Central Park Bethesda Terrace","short":"Fountain and lake framed by the terrace arcade.","stand":"Atop the Bethesda Terrace steps, facing the fountain and lake","dir":"West (W) · eye level","time":"Golden hour · Daytime","lensTip":"1× for terrace + fountain, 3× for the fountain sculpture","tip":"Frame the fountain on the centre third through the terrace arches. Autumn foliage and spring cherry blossom are the richest seasons.","caution":"Frequent event closures; watch for cyclists.","f":"Public transit (72 St / 79 St Stn)"}},{"id":"london-towerbridge","cityId":"london","country":"GB","lat":51.5054564,"lng":-0.0753565,"azimuth":215,"tilt":"eye","times":["golden","blue","night"],"lens":"0.5× / 1×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"타워 브리지","short":"템스 강변에서 바라보는 두 탑과 다리 조명.","stand":"런던 타워 옆 템스 강변 산책로 (타워 밀레니엄 부두 앞)","dir":"남서(SW) · 아이레벨","time":"골든아워 · 블루아워 · 야간 조명","lensTip":"0.5×로 다리 전체와 템스 강, 1×로 두 탑 대칭","tip":"다리 두 탑 사이로 템스 강을 대칭으로 담고, 블루아워에 조명이 켜지는 순간을 노리세요. 강변 난간을 하단 1/3에.","caution":"강풍·인파, 다리 위는 차량 전용.","f":"대중교통(타워힐역)"},"en":{"name":"Tower Bridge","short":"The twin towers and lights seen from the Thames riverside.","stand":"Thames riverside walk beside the Tower of London (in front of Tower Millennium Pier)","dir":"Southwest (SW) · eye level","time":"Golden hour · Blue hour · Night lights","lensTip":"0.5× for bridge + Thames, 1× for the twin-tower symmetry","tip":"Frame the Thames between the two towers and catch the moment the lights come on at blue hour. Keep the railing on the lower third.","caution":"Wind and crowds; the bridge roadway is vehicles only.","f":"Public transit (Tower Hill Stn)"}},{"id":"london-bigben","cityId":"london","country":"GB","lat":51.5007292,"lng":-0.1246254,"azimuth":260,"tilt":"eye","times":["golden","blue","night"],"lens":"1× / 3×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"빅벤 & 웨스트민스터","short":"웨스트민스터 브리지에서 바라보는 시계탑과 국회의사당.","stand":"웨스트민스터 브리지 중간 보도, 국회의사당 방향","dir":"서(W) · 아이레벨","time":"골든아워 · 블루아워 · 야간 조명","lensTip":"1×로 시계탑과 의사당, 3×로 시계판 디테일","tip":"빅벤을 오른쪽 3분의 1, 국회의사당 스카이라인을 왼쪽에. 블루아워에 조명이 켜질 때와 붉은 버스 지나갈 때를 노리세요.","caution":"브리지 인파·자전거 주의, 차도 접근 금지.","f":"대중교통(웨스트민스터역)"},"en":{"name":"Big Ben & Westminster","short":"Clock tower and parliament seen from Westminster Bridge.","stand":"Midway along the Westminster Bridge pavement, facing Parliament","dir":"West (W) · eye level","time":"Golden hour · Blue hour · Night lights","lensTip":"1× for clock tower + parliament, 3× for the clock face","tip":"Place Big Ben on the right third and the Parliament skyline on the left. Shoot at blue hour as the lights come on, ideally with a red bus passing.","caution":"Crowds and cyclists on the bridge; keep off the roadway.","f":"Public transit (Westminster Stn)"}},{"id":"rome-colosseum","cityId":"rome","country":"IT","lat":41.8902102,"lng":12.4922309,"azimuth":80,"tilt":"eye","times":["golden","blue","night"],"lens":"0.5× / 1×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"콜로세움","short":"광장 높은 계단에서 담는 곡면 전체와 조명.","stand":"콜로세움 광장 서쪽 높은 계단, 건물 전체가 들어오는 자리","dir":"동(E) · 아이레벨","time":"골든아워 · 블루아워 · 야간 조명","lensTip":"0.5× 광각으로 곡면 전체, 1×로 아치 반복","tip":"0.5× 광각으로 곡면 전체를 담고, 광장 높은 계단에서 사람들을 피하세요. 일몰 후 조명이 켜질 때가 가장 웅장합니다.","caution":"유료 입장·소매치기 주의, 광장 내 상인.","f":"대중교통(콜로세오역)"},"en":{"name":"Colosseum","short":"The full curve of the amphitheatre lit from the plaza steps.","stand":"High steps on the west side of the Colosseum plaza, where the whole building fits","dir":"East (E) · eye level","time":"Golden hour · Blue hour · Night lighting","lensTip":"0.5× wide for the full curve, 1× for the repeating arches","tip":"Shoot wide at 0.5× from the raised plaza steps to clear the crowds. After sunset, when the floodlights come on, it is at its grandest.","caution":"Paid entry, pickpockets, street vendors in the plaza.","f":"Public transit (Colosseo Stn)"}},{"id":"rome-trevi","cityId":"rome","country":"IT","lat":41.9009325,"lng":12.483313,"azimuth":0,"tilt":"eye","times":["sunrise","blue","night"],"lens":"1× / 0.5×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"트레비 분수","short":"바로크 배경과 분수, 일출 직전이 가장 한적한 순간.","stand":"트레비 분수 앞 오른쪽 난간 근처, 분수와 건축 배경이 한 화면에","dir":"북(N) · 아이레벨","time":"일출 직전 · 블루아워 · 야간 조명","lensTip":"1×로 분수와 배경 건축, 0.5×로 광장 전체","tip":"분수를 아래 3분의 1, 바로크 건축 배경을 위 2분의 3에. 일출 직전에 도착하면 사람 없이 조명 켜진 분수를 담을 수 있습니다.","caution":"동전 투척 금지(벌금), 계단 착석 금지, 인파.","f":"대중교통(바르베리니역)"},"en":{"name":"Trevi Fountain","short":"Baroque backdrop and fountain — emptiest just before sunrise.","stand":"Near the right-hand railing in front of the fountain, with basin and façade in one frame","dir":"North (N) · eye level","time":"Before sunrise · Blue hour · Night lighting","lensTip":"1× for fountain + façade, 0.5× for the whole piazza","tip":"Put the basin on the lower third and the Baroque façade on the upper two-thirds. Arriving before sunrise gives you the lit fountain without the crowds.","caution":"Coin tossing is fined, sitting on the steps is banned; crowds all day.","f":"Public transit (Barberini Stn)"}},{"id":"bangkok-watarun","cityId":"bangkok","country":"TH","lat":13.7437024,"lng":100.4860282,"azimuth":270,"tilt":"eye","times":["golden","blue","night"],"lens":"1× / 3×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"왓 아룬 (강 건너 타하톈 부두)","short":"차오프라야 강과 첨탑, 노을에 물드는 왓 아룬.","stand":"타하톈 부두(왓 포 옆) 강변, 왓 아룬 첨탑이 강 너머로 보이는 자리","dir":"서(W) · 아이레벨","time":"골든아워 · 블루아워 · 야간 조명","lensTip":"1×로 강과 첨탑, 3×로 첨탑 장식 압축","tip":"강과 배를 전경으로, 첨탑을 오른쪽 3분의 1에. 일몰 30분 전에 도착해 강이 붉게 물들고 조명이 켜지는 순간을 담으세요.","caution":"강변 난간 안전, 뱃길 이용 시 요금 확인.","f":"대중교통(타하톈 부두)"},"en":{"name":"Wat Arun (Tha Tien Pier)","short":"Chao Phraya river and spires — Wat Arun glowing at sunset.","stand":"Tha Tien Pier riverside next to Wat Pho, facing Wat Arun across the river","dir":"West (W) · eye level","time":"Golden hour · Blue hour · Night lighting","lensTip":"1× for river + spires, 3× to compress the spire details","tip":"Use the river and boats as foreground, the spire on the right third. Arrive 30 minutes before sunset for red water and the lights coming on.","caution":"Mind the riverside railing; confirm fares when taking a boat.","f":"Public transit (Tha Tien Pier)"}},{"id":"bangkok-watphrakaew","cityId":"bangkok","country":"TH","lat":13.7516435,"lng":100.4927041,"azimuth":90,"tilt":"low","times":["sunrise","golden","day"],"lens":"1× / 3×","difficulty":1,"parking":"transit","photo":null,"sponsor":false,"ko":{"name":"왓 프라깨우 & 그랜드 팰리스","short":"황금 첨탑과 하늘, 개장 직후가 가장 깨끗한 순간.","stand":"그랜드 팰리스 정문 앞 광장, 황금 첨탑이 담장 위로 보이는 자리","dir":"동(E) · 로우앵글 10°","time":"개장 직후 · 골든아워 · 낮","lensTip":"1×로 첨탑과 담장, 3×로 황금 장식 디테일","tip":"황금 첨탑을 하늘 배경으로 로우앵글 10°로 올려 담고, 오전 강한 빛은 노출을 -0.7EV 낮춰 금빛을 살리세요.","caution":"복장 규정(어깨·무릎 가리기) 엄격, 내부 촬영 금지 구역, 입장료 현장 확인.","f":"대중교통(싸남루앙·타창 부두)"},"en":{"name":"Wat Phra Kaew & Grand Palace","short":"Golden spires against the sky — cleanest right at opening.","stand":"Plaza in front of the Grand Palace gate, where golden spires rise above the wall","dir":"East (E) · low angle 10°","time":"Right at opening · Golden hour · Daytime","lensTip":"1× for spires + wall, 3× for the golden ornament detail","tip":"Shoot the spires against the sky at a 10° low angle, and drop exposure −0.7 EV in the strong morning light to keep the gold rich.","caution":"Strict dress code (shoulders and knees covered), no-photo areas inside, check admission on site.","f":"Public transit (Sanam Luang / Tha Chang Pier)"}}]}
+{
+ "meta": {
+  "name": "TapAngle",
+  "nameKo": "탭앵글",
+  "version": "2.0.0",
+  "updated": "2026-12-24",
+  "coordSource": "Google Maps geocode verified 2026-12-24 (curated 17 of 33 verified spots)",
+  "license": "TapAngle (c) BACOI-Server. Spot photos: AI-generated preview images (AI 예시) + own photos of Iodaege Hajeo (실사). Basemap (c) Esri, Maxar, Earthstar Geographics | Esri World Imagery + World Boundaries and Places.",
+  "contact": "bacoi.io001@gmail.com"
+ },
+ "langs": [
+  {
+   "code": "ko",
+   "native": "한국어",
+   "label": "Korean"
+  },
+  {
+   "code": "en",
+   "native": "English",
+   "label": "English"
+  },
+  {
+   "code": "ja",
+   "native": "日本語",
+   "label": "Japanese"
+  },
+  {
+   "code": "zh",
+   "native": "中文",
+   "label": "Chinese"
+  },
+  {
+   "code": "es",
+   "native": "Español",
+   "label": "Spanish"
+  },
+  {
+   "code": "fr",
+   "native": "Français",
+   "label": "French"
+  },
+  {
+   "code": "de",
+   "native": "Deutsch",
+   "label": "German"
+  },
+  {
+   "code": "hi",
+   "native": "हिन्दी",
+   "label": "Hindi"
+  },
+  {
+   "code": "pt",
+   "native": "Português",
+   "label": "Portuguese"
+  },
+  {
+   "code": "ar",
+   "native": "العربية",
+   "label": "Arabic"
+  },
+  {
+   "code": "it",
+   "native": "Italiano",
+   "label": "Italian"
+  },
+  {
+   "code": "th",
+   "native": "ไทย",
+   "label": "Thai"
+  },
+  {
+   "code": "vi",
+   "native": "Tiếng Việt",
+   "label": "Vietnamese"
+  },
+  {
+   "code": "id",
+   "native": "Bahasa Indonesia",
+   "label": "Indonesian"
+  },
+  {
+   "code": "ru",
+   "native": "Русский",
+   "label": "Russian"
+  },
+  {
+   "code": "tr",
+   "native": "Türkçe",
+   "label": "Turkish"
+  }
+ ],
+ "cities": {
+  "yeongdeok": {
+   "country": "KR",
+   "lng": 129.402,
+   "lat": 36.392,
+   "zoom": 11.55,
+   "pitch": 54,
+   "bearing": -14
+  },
+  "seoul": {
+   "country": "KR",
+   "lng": 126.98,
+   "lat": 37.57,
+   "zoom": 11.2,
+   "pitch": 52,
+   "bearing": 0
+  },
+  "jeju": {
+   "country": "KR",
+   "lng": 126.9,
+   "lat": 33.42,
+   "zoom": 10.4,
+   "pitch": 52,
+   "bearing": 0
+  },
+  "tokyo": {
+   "country": "JP",
+   "lng": 139.74,
+   "lat": 35.68,
+   "zoom": 11.4,
+   "pitch": 52,
+   "bearing": 0
+  },
+  "paris": {
+   "country": "FR",
+   "lng": 2.32,
+   "lat": 48.86,
+   "zoom": 11.7,
+   "pitch": 52,
+   "bearing": 0
+  },
+  "newyork": {
+   "country": "US",
+   "lng": -73.98,
+   "lat": 40.73,
+   "zoom": 11.5,
+   "pitch": 52,
+   "bearing": 0
+  },
+  "london": {
+   "country": "GB",
+   "lng": -0.1,
+   "lat": 51.505,
+   "zoom": 11.8,
+   "pitch": 52,
+   "bearing": 0
+  },
+  "rome": {
+   "country": "IT",
+   "lng": 12.49,
+   "lat": 41.895,
+   "zoom": 12.4,
+   "pitch": 52,
+   "bearing": 0
+  },
+  "bangkok": {
+   "country": "TH",
+   "lng": 100.489,
+   "lat": 13.747,
+   "zoom": 12.6,
+   "pitch": 52,
+   "bearing": 0
+  }
+ },
+ "spots": [
+  {
+   "id": "yd-ioedaege",
+   "city": "yeongdeok",
+   "country": "KR",
+   "lat": 36.385935,
+   "lng": 129.406111,
+   "az": 95,
+   "time": "sunrise",
+   "clock": "06:40",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "photo",
+   "sponsor": true,
+   "featured": false,
+   "zoom": 14.2,
+   "photo": "assets/spots/yd-ioedaege.webp",
+   "thumb": "assets/spots/yd-ioedaege-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "이오대게 하저점",
+     "t": "창가 자리에서 동해 수평선과 대게 한 상을 0.5× 한 컷에 담아요."
+    },
+    "en": {
+     "n": "Iodaege Hajeo",
+     "t": "Window seat — East Sea horizon and a full crab table in one 0.5× frame."
+    },
+    "ja": {
+     "n": "Iodaege Hajeo",
+     "t": "窓際の席から東海の水平線とカニの食卓を0.5×で一枚に。"
+    },
+    "zh": {
+     "n": "Iodaege Hajeo",
+     "t": "靠窗落座，用 0.5× 把东海海平线与满桌大蟹一起收进画面。"
+    },
+    "es": {
+     "n": "Iodaege Hajeo",
+     "t": "Siéntate junto a la ventana: horizonte del mar del Este y mesa de cangrejo en un solo plano 0.5×."
+    },
+    "fr": {
+     "n": "Iodaege Hajeo",
+     "t": "Placez-vous près de la fenêtre : horizon de la mer de l'Est et table de crabe dans un seul cadre 0.5×."
+    },
+    "de": {
+     "n": "Iodaege Hajeo",
+     "t": "Setzt euch ans Fenster – Ostmeer-Horizont und volle Krabbe-Tafel in einem 0.5×-Bild."
+    },
+    "hi": {
+     "n": "Iodaege Hajeo",
+     "t": "खिड़की की सीट से पूर्वी सागर की क्षितिज रेखा और केकड़े की पूरी थाली 0.5× में एक साथ।"
+    },
+    "pt": {
+     "n": "Iodaege Hajeo",
+     "t": "Sente-se à janela: horizonte do mar do Leste e a mesa cheia de caranguejo num só quadro 0.5×."
+    },
+    "ar": {
+     "n": "Iodaege Hajeo",
+     "t": "اجلس بجانب النافذة: أفق بحر الشرق وطاولة الكابوريا كاملة في لقطة 0.5× واحدة."
+    },
+    "it": {
+     "n": "Iodaege Hajeo",
+     "t": "Siediti alla finestra: orizzonte del Mar dell'Est e tavolata di granchio in un solo scatto 0.5×."
+    },
+    "th": {
+     "n": "Iodaege Hajeo",
+     "t": "นั่งริมหน้าต่าง เก็บเส้นขอบฟ้าทะเลตะวันออกพร้อมโต๊ะปูทั้งชุดในช็อต 0.5× เดียว"
+    },
+    "vi": {
+     "n": "Iodaege Hajeo",
+     "t": "Ngồi sát cửa sổ, gói đường chân trời Biển Đông và mâm cua đầy đủ vào một khung 0.5×."
+    },
+    "id": {
+     "n": "Iodaege Hajeo",
+     "t": "Duduk di dekat jendela: horizon Laut Timur dan meja kepiting penuh dalam satu bidikan 0.5×."
+    },
+    "ru": {
+     "n": "Iodaege Hajeo",
+     "t": "Сядьте у окна: горизонт Восточного моря и полный стол крабов в одном кадре 0.5×."
+    },
+    "tr": {
+     "n": "Iodaege Hajeo",
+     "t": "Pencere kenarına oturun: Doğu Denizi ufku ve dolu yengeç sofrası tek 0.5× karede."
+    }
+   }
+  },
+  {
+   "id": "yd-haemaji",
+   "city": "yeongdeok",
+   "country": "KR",
+   "lat": 36.4284426,
+   "lng": 129.4346376,
+   "az": 85,
+   "time": "sunrise",
+   "clock": "06:45",
+   "lens": [
+    "1×",
+    "3×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 14.6,
+   "photo": "assets/spots/yd-haemaji.webp",
+   "thumb": "assets/spots/yd-haemaji-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "해맞이공원 등대",
+     "t": "등대 아래 데크에서 해가 수평선 위로 떠오르는 순간을 3×로 압축해요."
+    },
+    "en": {
+     "n": "Haemaji Park Lighthouse",
+     "t": "From the deck below the lighthouse, compress the rising sun with 3×."
+    },
+    "ja": {
+     "n": "ヘマジ公園灯台",
+     "t": "灯台下のデッキから、水平線に昇る朝日を3×で切り取る。"
+    },
+    "zh": {
+     "n": "海迎公园灯塔",
+     "t": "在灯塔下的观景台，用 3× 拉近海平线上跃出的朝阳。"
+    },
+    "es": {
+     "n": "Faro del Parque Haemaji",
+     "t": "Desde la pasarela bajo el faro, acerca el sol naciente sobre el horizonte con 3×."
+    },
+    "fr": {
+     "n": "Phare du parc Haemaji",
+     "t": "Depuis la passerelle sous le phare, rapprochez le soleil levant à l'horizon au 3×."
+    },
+    "de": {
+     "n": "Leuchtturm Haemaji-Park",
+     "t": "Von der Terrasse unter dem Leuchtturm die aufgehende Sonne mit 3× heranholen."
+    },
+    "hi": {
+     "n": "हेमाजी पार्क लाइटहाउस",
+     "t": "लाइटहाउस के नीचे डेक से क्षितिज पर उगते सूरज को 3× से पास लाएँ।"
+    },
+    "pt": {
+     "n": "Farol do Parque Haemaji",
+     "t": "Do deck sob o farol, aproxime o sol nascente no horizonte com 3×."
+    },
+    "ar": {
+     "n": "منارة حديقة هيماي",
+     "t": "من المنصة تحت المنارة، قرّب الشمس المشرقة فوق الأفق بعدسة 3×."
+    },
+    "it": {
+     "n": "Faro del Parco Haemaji",
+     "t": "Dal terrazzo sotto il faro, avvicina il sole nascente sull'orizzonte con 3×."
+    },
+    "th": {
+     "n": "ประภาคารสวนเฮมาจี",
+     "t": "จากระเบียงใต้ประภาคาร ซูมพระอาทิตย์ขึ้นเหนือขอบฟ้าด้วย 3×"
+    },
+    "vi": {
+     "n": "Hải đăng công viên Haemaji",
+     "t": "Từ sàn gỗ dưới chân hải đăng, kéo gần mặt trời mọc trên đường chân trời bằng 3×."
+    },
+    "id": {
+     "n": "Mercusuar Taman Haemaji",
+     "t": "Dari dek di bawah mercusuar, dekatkan matahari terbit di cakrawala dengan 3×."
+    },
+    "ru": {
+     "n": "Маяк парка Хэмаджи",
+     "t": "С площадки под маяком приблизьте восход над горизонтом на 3×."
+    },
+    "tr": {
+     "n": "Haemaji Parkı Feneri",
+     "t": "Fenerin altındaki terastan doğan güneşi 3× ile ufka sığdırın."
+    }
+   }
+  },
+  {
+   "id": "yd-ganggu-bridge",
+   "city": "yeongdeok",
+   "country": "KR",
+   "lat": 36.3603644,
+   "lng": 129.3806903,
+   "az": 265,
+   "time": "night",
+   "clock": "20:00",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": false,
+   "zoom": 15.0,
+   "photo": "assets/spots/yd-ganggu-bridge.webp",
+   "thumb": "assets/spots/yd-ganggu-bridge-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "강구대교",
+     "t": "강구항 북단 보도에서 조명 켜진 다리가 바다에 비치는 야경을 1×로."
+    },
+    "en": {
+     "n": "Ganggu Bridge",
+     "t": "From the north quay walkway, the lit bridge melts into the harbour at 1×."
+    },
+    "ja": {
+     "n": "カング橋",
+     "t": "カング港北側の遊歩道から、灯りのともる橋と海への反射を1×で。"
+    },
+    "zh": {
+     "n": "江口大桥",
+     "t": "在江口港北侧步道，用 1× 拍下灯火大桥倒映在海面的夜景。"
+    },
+    "es": {
+     "n": "Puente de Ganggu",
+     "t": "Desde el paseo del muelle norte, el puente iluminado se refleja en el puerto con 1×."
+    },
+    "fr": {
+     "n": "Pont de Ganggu",
+     "t": "Depuis le quai nord, le pont illuminé se reflète dans le port au 1×."
+    },
+    "de": {
+     "n": "Ganggu-Brücke",
+     "t": "Vom Nordkai aus die beleuchtete Brücke samt Spiegelung im Hafen mit 1×."
+    },
+    "hi": {
+     "n": "गैंगगु पुल",
+     "t": "उत्तरी घाट की पगडंडी से रोशनी में नहा पुल और पानी में उसकी परछाई 1× में।"
+    },
+    "pt": {
+     "n": "Ponte de Ganggu",
+     "t": "Do cais norte, a ponte iluminada refletida no porto em 1×."
+    },
+    "ar": {
+     "n": "جسر غانغو",
+     "t": "من ممشى الرصيف الشمالي، الجسر المضاء وانعكاسه على الميناء بعدسة 1×."
+    },
+    "it": {
+     "n": "Ponte di Ganggu",
+     "t": "Dal molo nord, il ponte illuminato riflesso nel porto con 1×."
+    },
+    "th": {
+     "n": "สะพานคังกู",
+     "t": "จากทางเดินริมท่าเรือด้านเหนือ เก็บสะพานไฟสว่างพร้อมเงาสะท้อนในทะเลด้วย 1×"
+    },
+    "vi": {
+     "n": "Cầu Ganggu",
+     "t": "Từ lối đi bờ bắc cảng, cầu lên đèn soi bóng xuống mặt biển trong khung 1×."
+    },
+    "id": {
+     "n": "Jembatan Ganggu",
+     "t": "Dari jalur dermaga utara, jembatan berlampu dan pantulannya di pelabuhan dengan 1×."
+    },
+    "ru": {
+     "n": "Мост Кангу",
+     "t": "С северного причала: мост в огнях и его отражение в бухте на 1×."
+    },
+    "tr": {
+     "n": "Ganggu Köprüsü",
+     "t": "Kuzey iskele yürüyüş yolundan, ışıklı köprü ve limana yansıması 1× ile."
+    }
+   }
+  },
+  {
+   "id": "yd-windfarm",
+   "city": "yeongdeok",
+   "country": "KR",
+   "lat": 36.4184622,
+   "lng": 129.4163664,
+   "az": 120,
+   "time": "golden",
+   "clock": "17:40",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": false,
+   "zoom": 13.8,
+   "photo": "assets/spots/yd-windfarm.webp",
+   "thumb": "assets/spots/yd-windfarm-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "풍력발전단지",
+     "t": "능선 아래에서 로우앵글로 거대한 날개와 골든아워 바다를 함께."
+    },
+    "en": {
+     "n": "Wind Farm",
+     "t": "Low angle from below the ridge — giant blades sweeping over a golden-hour sea."
+    },
+    "ja": {
+     "n": "風力発電団地",
+     "t": "尾根の下からローアングルで、巨大な羽根とゴールデンアワーの海を一緒に。"
+    },
+    "zh": {
+     "n": "风力发电园区",
+     "t": "在岭下线处低角度仰拍，让巨大风叶与金色海面同框。"
+    },
+    "es": {
+     "n": "Parque eólico",
+     "t": "Ángulo bajo bajo la cresta: aspas gigantes y mar en hora dorada en un solo plano."
+    },
+    "fr": {
+     "n": "Parc éolien",
+     "t": "En contre-plongée sous la crête : pales géantes et mer à l'heure dorée."
+    },
+    "de": {
+     "n": "Windpark",
+     "t": "Aus der Froschperspektive unter dem Grat: riesige Rotoren über dem Meer zur goldenen Stunde."
+    },
+    "hi": {
+     "n": "पवन ऊर्जा पार्क",
+     "t": "चोटी के नीचे से लो-एंगल में विशाल पंख और सुनहरे घंटे का समुद्र एक साथ।"
+    },
+    "pt": {
+     "n": "Parque eólico",
+     "t": "Ângulo baixo abaixo da crista: pás gigantes e mar na hora dourada."
+    },
+    "ar": {
+     "n": "مزرعة الرياح",
+     "t": "من أسفل التلة بزاوية منخفضة: شفرات عملاقة وبحر الساعة الذهبية معًا."
+    },
+    "it": {
+     "n": "Parco eolico",
+     "t": "Dal basso sotto il crinale: pale giganti e mare dell'ora dorata nella stessa inquadratura."
+    },
+    "th": {
+     "n": "ฟาร์มกังหันลม",
+     "t": "ถ่ายมุมต่ำใต้สันเขา ให้ใบพัดยักษ์คู่กับทะเลช่วงแสงทอง"
+    },
+    "vi": {
+     "n": "Trang trại điện gió",
+     "t": "Góc thấp dưới sống núi, cánh quạt khổng lồ quét trên mặt biển giờ vàng."
+    },
+    "id": {
+     "n": "Ladang Angin",
+     "t": "Sudut rendah dari bawah bukit: bilah raksasa dan laut jam emas dalam satu bingkai."
+    },
+    "ru": {
+     "n": "Ветропарк",
+     "t": "Снизу под гребнем: гигантские лопасти над морем в золотой час."
+    },
+    "tr": {
+     "n": "Rüzgâr Santrali",
+     "t": "Sırtın altından düşük açıyla: dev kanatlar ve altın saatte deniz bir arada."
+    }
+   }
+  },
+  {
+   "id": "yd-chuksan",
+   "city": "yeongdeok",
+   "country": "KR",
+   "lat": 36.5078074,
+   "lng": 129.4515419,
+   "az": 150,
+   "time": "blue",
+   "clock": "18:10",
+   "lens": [
+    "1×",
+    "3×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": false,
+   "zoom": 14.2,
+   "photo": "assets/spots/yd-chuksan.webp",
+   "thumb": "assets/spots/yd-chuksan-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "축산항 전망대",
+     "t": "죽도산 정자에서 블루아워 어선 불빛과 항구 물결을 3×로 담아요."
+    },
+    "en": {
+     "n": "Chuksan Port",
+     "t": "From Jukdosan pavilion, 3× stacks blue-hour fishing boats and harbour lights."
+    },
+    "ja": {
+     "n": "チュクサン港",
+     "t": "竹島山の東屋から、ブルーアワーの漁船の灯りと港の水面を3×で。"
+    },
+    "zh": {
+     "n": "丑山港",
+     "t": "在竹岛山观景亭用 3× 压缩蓝调时刻的渔船灯火与港湾水波。"
+    },
+    "es": {
+     "n": "Puerto de Chuksan",
+     "t": "Desde el pabellón de Jukdosan, 3× comprime barcos y luces del puerto en la hora azul."
+    },
+    "fr": {
+     "n": "Port de Chuksan",
+     "t": "Depuis le pavillon de Jukdosan, le 3× empile bateaux et lumières du port à l'heure bleue."
+    },
+    "de": {
+     "n": "Hafen Chuksan",
+     "t": "Vom Pavillon auf dem Jukdosan stapelt 3× Fischerboote und Hafenlichter zur blauen Stunde."
+    },
+    "hi": {
+     "n": "चुकसान बंदरगाह",
+     "t": "जुकदोसन मंडप से 3× पर ब्लू-आवर की नावें और बंदरगाह की रोशनियाँ।"
+    },
+    "pt": {
+     "n": "Porto de Chuksan",
+     "t": "Do pavilhão de Jukdosan, o 3× empilha barcos e luzes do porto na hora azul."
+    },
+    "ar": {
+     "n": "ميناء تشوكسان",
+     "t": "من شرفة جكدوسان، عدسة 3× تجمع قوارب الساعة الزرقاء وأضواء الميناء."
+    },
+    "it": {
+     "n": "Porto di Chuksan",
+     "t": "Dal padiglione di Jukdosan, il 3× comprime barche e luci del porto nell'ora blu."
+    },
+    "th": {
+     "n": "ท่าเรือชุกซาน",
+     "t": "จากศาลาจุกโดซาน ใช้ 3× อัดเรือประมงกับแสงไฟท่าเรือยามブルーอาวเวอร์"
+    },
+    "vi": {
+     "n": "Cảng Chuksan",
+     "t": "Từ đình Jukdosan, 3× nén thuyền cá và ánh đèn cảng giờ xanh vào một khung."
+    },
+    "id": {
+     "n": "Pelabuhan Chuksan",
+     "t": "Dari paviliun Jukdosan, 3× merapatkan perahu dan lampu pelabuhan di jam biru."
+    },
+    "ru": {
+     "n": "Порт Чхуксан",
+     "t": "С беседки Чукдосан: 3× сжимает рыбацкие лодки и огни порта в синий час."
+    },
+    "tr": {
+     "n": "Chuksan Limanı",
+     "t": "Jukdosan köşkünden 3× ile mavi saatte balıkçı tekneleri ve liman ışıkları."
+    }
+   }
+  },
+  {
+   "id": "yd-goesiri",
+   "city": "yeongdeok",
+   "country": "KR",
+   "lat": 36.5439505,
+   "lng": 129.4168267,
+   "az": 250,
+   "time": "golden",
+   "clock": "15:30",
+   "lens": [
+    "1×",
+    "3×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": false,
+   "zoom": 15.0,
+   "photo": "assets/spots/yd-goesiri.webp",
+   "thumb": "assets/spots/yd-goesiri-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "괴시리 전통마을",
+     "t": "400년 느티나무 아래 골목에서 담장과 기와지붕을 1×로 천천히."
+    },
+    "en": {
+     "n": "Goesiri Hanok Village",
+     "t": "Under the 400-year zelkova, frame stone walls and tiled roofs at 1×."
+    },
+    "ja": {
+     "n": "クェシリ伝統村",
+     "t": "樹齢400年のケヤキの下、石垣と瓦屋根を1×でゆったりと。"
+    },
+    "zh": {
+     "n": "槐市里传统村",
+     "t": "在四百年榉树下，用 1× 慢慢收下石墙与青瓦屋檐。"
+    },
+    "es": {
+     "n": "Aldea Hanok de Goesiri",
+     "t": "Bajo el olmo de 400 años, encuadra muros de piedra y tejados a 1×."
+    },
+    "fr": {
+     "n": "Village hanok de Goesiri",
+     "t": "Sous le zelkova de 400 ans, cadrez murets de pierre et toits de tuiles au 1×."
+    },
+    "de": {
+     "n": "Hanok-Dorf Goesiri",
+     "t": "Unter der 400 Jahre alten Zelkove Steinmauern und Ziegeldächer mit 1× einfangen."
+    },
+    "hi": {
+     "n": "ग्वेसिरि हानोक गाँव",
+     "t": "400 साल पुराने ज़ेल्कोवा के नीचे पत्थर की दीवारें और खपरैल 1× में।"
+    },
+    "pt": {
+     "n": "Vila Hanok de Goesiri",
+     "t": "Sob a zelkova de 400 anos, enquadre muros de pedra e telhados em 1×."
+    },
+    "ar": {
+     "n": "قرية غويسيري",
+     "t": "تحت شجرة الزلكوفا العريقة، أطّر الجدران الحجرية والأسقف القرميدية بـ1×."
+    },
+    "it": {
+     "n": "Villaggio hanok di Goesiri",
+     "t": "Sotto lo zelkova di 400 anni, inquadra muri di pietra e tetti in 1×."
+    },
+    "th": {
+     "n": "หมู่บ้านฮันอกกวีซีรี",
+     "t": "ใต้ต้นเซลโควาอายุ 400 ปี จัดกรอบกำแพงหินกับหลังคากระเบื้องด้วย 1×"
+    },
+    "vi": {
+     "n": "Làng hanok Goesiri",
+     "t": "Dưới cây sồi 400 năm, gói tường đá và mái ngói trong khung 1×."
+    },
+    "id": {
+     "n": "Desa Hanok Goesiri",
+     "t": "Di bawah pohon zelkova berusia 400 tahun, bingkai dinding batu dan atap genteng dengan 1×."
+    },
+    "ru": {
+     "n": "Ханок-деревня Квесири",
+     "t": "Под 400-летней дзельковой: каменные стены и черепичные крыши на 1×."
+    },
+    "tr": {
+     "n": "Goesiri Hanok Köyü",
+     "t": "400 yıllık zelkova ağacının altında taş duvarlar ve kiremit çatılar 1× ile."
+    }
+   }
+  },
+  {
+   "id": "yd-beoryeong",
+   "city": "yeongdeok",
+   "country": "KR",
+   "lat": 36.5317367,
+   "lng": 129.389017,
+   "az": 180,
+   "time": "golden",
+   "clock": "16:30",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": false,
+   "zoom": 14.8,
+   "photo": "assets/spots/yd-beoryeong.webp",
+   "thumb": "assets/spots/yd-beoryeong-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "벌영리 메타세쿼이아숲",
+     "t": "숲길 한가운데서 로우앵글로 빛내림과 나무 터널을 0.5×에."
+    },
+    "en": {
+     "n": "Beoryeong Metasequoia Forest",
+     "t": "Mid-path, low angle — sunbeams and a towering tree tunnel at 0.5×."
+    },
+    "ja": {
+     "n": "ポリョンリ・メタセコイア林",
+     "t": "並木の真ん中からローアングルで、光の筋と木のトンネルを0.5×に。"
+    },
+    "zh": {
+     "n": "筏荣里水杉林",
+     "t": "站在林道中央低角度仰拍，把光束与高耸树隧道收进 0.5×。"
+    },
+    "es": {
+     "n": "Bosque de Metasecuoyas de Beoryeong",
+     "t": "En mitad del sendero y a ras del suelo: rayos de sol y túnel de árboles con 0.5×."
+    },
+    "fr": {
+     "n": "Forêt de métaséquoias de Beoryeong",
+     "t": "Au milieu de l'allée, en contre-plongée : rayons de lumière et tunnel d'arbres au 0.5×."
+    },
+    "de": {
+     "n": "Metasequoia-Wald Beoryeong",
+     "t": "Mitten auf dem Weg, aus der Froschperspektive: Lichtstrahlen und Baumtunnel mit 0.5×."
+    },
+    "hi": {
+     "n": "बोरयोंग मेटासेक्वाया वन",
+     "t": "पगडंडी के बीच से लो-एंगल में सूर्य की किरणें और ऊँचा पेड़-सुरंग 0.5× में।"
+    },
+    "pt": {
+     "n": "Floresta de Metasequoias de Beoryeong",
+     "t": "No meio da trilha, ângulo baixo: raios de sol e túnel de árvores em 0.5×."
+    },
+    "ar": {
+     "n": "غابة ميتاسيكويا بيوريونغ",
+     "t": "من منتصف الدرب بزاوية منخفضة: أشعة الشمس ونفق الأشجار العالي بـ0.5×."
+    },
+    "it": {
+     "n": "Foresta di metasequoie di Beoryeong",
+     "t": "A metà sentiero, dal basso: raggi di sole e tunnel di alberi con 0.5×."
+    },
+    "th": {
+     "n": "ป่าเมตาเซควอยาของบอรยอง",
+     "t": "กลางทางเดินถ่ายมุมต่ำ เก็บลำแสงและอุโมงค์ต้นไม้สูงด้วย 0.5×"
+    },
+    "vi": {
+     "n": "Rừng metasequoia Beoryeong",
+     "t": "Giữa lối đi, góc thấp: tia nắng xuyên tán và đường hầm cây cao trong 0.5×."
+    },
+    "id": {
+     "n": "Hutan Metasequoia Beoryeong",
+     "t": "Di tengah jalur, sudut rendah: berkas cahaya dan terowongan pohon dengan 0.5×."
+    },
+    "ru": {
+     "n": "Лес метасеквой Беорён",
+     "t": "С середины тропы, снизу: лучи света и тоннель высоких деревьев на 0.5×."
+    },
+    "tr": {
+     "n": "Beoryeong Metasekoya Ormanı",
+     "t": "Yolun ortasından düşük açıyla: ışık huzmeleri ve dev ağaç tüneli 0.5× ile."
+    }
+   }
+  },
+  {
+   "id": "yd-koraebul",
+   "city": "yeongdeok",
+   "country": "KR",
+   "lat": 36.5998363,
+   "lng": 129.411597,
+   "az": 90,
+   "time": "sunrise",
+   "clock": "06:35",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": false,
+   "zoom": 13.8,
+   "photo": "assets/spots/yd-koraebul.webp",
+   "thumb": "assets/spots/yd-koraebul-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "고래불해수욕장",
+     "t": "젖은 모래에 하늘이 통째로 비치는 일출을 수평선 낮게 0.5×로."
+    },
+    "en": {
+     "n": "Goraebul Beach",
+     "t": "Keep the horizon low at 0.5× — wet sand mirrors the whole sunrise sky."
+    },
+    "ja": {
+     "n": "コレブル海水浴場",
+     "t": "濡れた砂に空が映る日の出を、水平線を低く抑えて0.5×で。"
+    },
+    "zh": {
+     "n": "鲸佛海水浴场",
+     "t": "把海平线压低，用 0.5× 拍下湿沙如镜、倒映整片日出的画面。"
+    },
+    "es": {
+     "n": "Playa de Goraebul",
+     "t": "Baja el horizonte con 0.5×: la arena mojada refleja todo el amanecer."
+    },
+    "fr": {
+     "n": "Plage de Goraebul",
+     "t": "Baissez l'horizon au 0.5× : le sable mouillé reflète tout le lever du soleil."
+    },
+    "de": {
+     "n": "Goraebul-Strand",
+     "t": "Horizont tief halten bei 0.5× – nasser Sand spiegelt den ganzen Sonnenaufgang."
+    },
+    "hi": {
+     "n": "गोराएबुल समुद्रतट",
+     "t": "0.5× के साथ क्षितिज नीचे रखें — गीली रेत पूरे सूर्योदय आकाश को दर्शाती है।"
+    },
+    "pt": {
+     "n": "Praia de Goraebul",
+     "t": "Baixe o horizonte em 0.5×: a areia molhada espelha todo o nascer do sol."
+    },
+    "ar": {
+     "n": "شاطئ غورايبل",
+     "t": "اجعل خط الأفق منخفضًا بـ0.5×: الرمال المبللة تعكس سماء الشروق كاملة."
+    },
+    "it": {
+     "n": "Spiaggia di Goraebul",
+     "t": "Tieni l'orizzonte basso con 0.5×: la sabbia bagnata riflette tutta l'alba."
+    },
+    "th": {
+     "n": "หาดโกราเอบุล",
+     "t": "วางเส้นขอบฟ้าให้ต่ำด้วย 0.5× ทรายเปียกสะท้อนท้องฟ้ายามพระอาทิตย์ขึ้นทั้งผืน"
+    },
+    "vi": {
+     "n": "Bãi biển Goraebul",
+     "t": "Hạ đường chân trời ở 0.5× — cát ướt soi trọn bầu trời bình minh."
+    },
+    "id": {
+     "n": "Pantai Goraebul",
+     "t": "Turunkan cakrawala dengan 0.5×: pasir basah memantulkan seluruh langit fajar."
+    },
+    "ru": {
+     "n": "Пляж Кораэбуль",
+     "t": "Держите горизонт низко на 0.5× — мокрый песок отражает всё небо рассвета."
+    },
+    "tr": {
+     "n": "Goraebul Plajı",
+     "t": "Ufku 0.5× ile alçak tutun: ıslak kum tüm gün doğumu gökyüzünü yansıtır."
+    }
+   }
+  },
+  {
+   "id": "paris-eiffel",
+   "city": "paris",
+   "country": "FR",
+   "lat": 48.8583701,
+   "lng": 2.2944813,
+   "az": 140,
+   "time": "golden",
+   "clock": "20:30",
+   "lens": [
+    "0.5×",
+    "1×",
+    "3×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 14.8,
+   "photo": "assets/spots/paris-eiffel.webp",
+   "thumb": "assets/spots/paris-eiffel-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "에펠탑 · 트로카데로",
+     "t": "트로카데로 중앙 계단에서 분수 위로 솟은 에펠탑을 1×로, 해 질 녘에."
+    },
+    "en": {
+     "n": "Eiffel Tower · Trocadéro",
+     "t": "Stand mid-stairs at Trocadéro and frame the tower over the fountain at 1×."
+    },
+    "ja": {
+     "n": "エッフェル塔・トロカデロ",
+     "t": "トロカデロの中央階段から、噴水の向こうにそびえる塔を1×で。"
+    },
+    "zh": {
+     "n": "埃菲尔铁塔·特罗卡德罗",
+     "t": "站在特罗卡德罗中央阶梯，用 1× 把喷泉之上的铁塔收入画面。"
+    },
+    "es": {
+     "n": "Torre Eiffel · Trocadero",
+     "t": "En las escaleras del Trocadero, encuadra la torre sobre la fuente con 1×."
+    },
+    "fr": {
+     "n": "Tour Eiffel · Trocadéro",
+     "t": "Au milieu des marches du Trocadéro, cadrez la tour au-dessus de la fontaine au 1×."
+    },
+    "de": {
+     "n": "Eiffelturm · Trocadéro",
+     "t": "Mitten auf der Treppe des Trocadéro den Turm über dem Brunnen mit 1× einrahmen."
+    },
+    "hi": {
+     "n": "एफिल टॉवर · ट्रॉकाडेरो",
+     "t": "ट्रॉकाडेरो की सीढ़ियों के बीच से फव्वारे के ऊपर उठा टॉवर 1× में।"
+    },
+    "pt": {
+     "n": "Torre Eiffel · Trocadéro",
+     "t": "No meio da escadaria do Trocadéro, enquadre a torre sobre a fonte em 1×."
+    },
+    "ar": {
+     "n": "برج إيفل · تروكاديرو",
+     "t": "من منتصف درج تروكاديرو، أطّر البرج فوق النافورة بـ1×."
+    },
+    "it": {
+     "n": "Torre Eiffel · Trocadéro",
+     "t": "A metà scalinata del Trocadéro, inquadra la torre sopra la fontana con 1×."
+    },
+    "th": {
+     "n": "หอไอเฟล · ทร็อกกาเดโร",
+     "t": "ยืนกลางบันไดทร็อกกาเดโร จัดกรอบหอคอยเหนือน้ำพุด้วย 1×"
+    },
+    "vi": {
+     "n": "Tháp Eiffel · Trocadéro",
+     "t": "Đứng giữa bậc thang Trocadéro, đưa tháp Eiffel trên đài phun nước vào khung 1×."
+    },
+    "id": {
+     "n": "Menara Eiffel · Trocadéro",
+     "t": "Berdiri di tengah tangga Trocadéro, bingkai menara di atas air mancur dengan 1×."
+    },
+    "ru": {
+     "n": "Эйфелева башня · Трокадеро",
+     "t": "С середины лестницы Трокадеро: башня над фонтаном на 1×."
+    },
+    "tr": {
+     "n": "Eyfel Kulesi · Trocadéro",
+     "t": "Trocadéro merdivenlerinin ortasından kuleyi fıskiyenin üzerine 1× ile yerleştirin."
+    }
+   }
+  },
+  {
+   "id": "tokyo-shibuya",
+   "city": "tokyo",
+   "country": "JP",
+   "lat": 35.6584638,
+   "lng": 139.7022621,
+   "az": 340,
+   "time": "night",
+   "clock": "19:30",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 15.4,
+   "photo": "assets/spots/tokyo-shibuya.webp",
+   "thumb": "assets/spots/tokyo-shibuya-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "시부야 스크램블",
+     "t": "높은 곳에서 내려다보며 대각선 횡단보도와 네온을 0.5× 한 컷에."
+    },
+    "en": {
+     "n": "Shibuya Scramble",
+     "t": "Shoot from above — diagonal crosswalks and neon signs in one 0.5× frame."
+    },
+    "ja": {
+     "n": "渋谷スクランブル交差点",
+     "t": "高い場所から見下ろし、斜め横断とネオンを0.5×で一気に。"
+    },
+    "zh": {
+     "n": "涩谷全向十字路口",
+     "t": "从高处俯拍，用 0.5× 把对角斑马线与霓虹灯一并收下。"
+    },
+    "es": {
+     "n": "Cruce de Shibuya",
+     "t": "Desde arriba: pasos diagonales y neones en un solo cuadro 0.5×."
+    },
+    "fr": {
+     "n": "Carrefour de Shibuya",
+     "t": "En plongée : passages diagonaux et néons dans un seul cadre 0.5×."
+    },
+    "de": {
+     "n": "Shibuya-Kreuzung",
+     "t": "Von oben herab: Diagonalzebrastreifen und Neon in einem 0.5×-Bild."
+    },
+    "hi": {
+     "n": "शिबुया क्रॉसिंग",
+     "t": "ऊपर से नीचे देखते हुए तिरछी ज़ेब्रा क्रॉसिंग और नियॉन 0.5× के एक फ्रेम में।"
+    },
+    "pt": {
+     "n": "Cruzamento de Shibuya",
+     "t": "De cima: faixas diagonais e néons num só quadro 0.5×."
+    },
+    "ar": {
+     "n": "تقاطع شيبويا",
+     "t": "صوّر من الأعلى: الممرات القطرية وأضواء النيون في إطار 0.5× واحد."
+    },
+    "it": {
+     "n": "Incrocio di Shibuya",
+     "t": "Dall'alto: strisce diagonali e neon in un solo scatto 0.5×."
+    },
+    "th": {
+     "n": "สี่แยกชิบูยะ",
+     "t": "ถ่ายจากมุมสูง ให้ทางม้าลายทแยงและไฟนีออนอยู่ในเฟรม 0.5× เดียว"
+    },
+    "vi": {
+     "n": "Ngã tư Shibuya",
+     "t": "Chụp từ trên cao: vạch sang đường chéo và đèn neon gọn trong một khung 0.5×."
+    },
+    "id": {
+     "n": "Simpang Shibuya",
+     "t": "Ambil dari atas: zebra cross diagonal dan neon dalam satu bingkai 0.5×."
+    },
+    "ru": {
+     "n": "Перекрёсток Сибуя",
+     "t": "Сверху: диагональные переходы и неон в одном кадре 0.5×."
+    },
+    "tr": {
+     "n": "Shibuya Kavşağı",
+     "t": "Yukarıdan: çapraz yaya geçitleri ve neonlar tek 0.5× karede."
+    }
+   }
+  },
+  {
+   "id": "tokyo-sensoji",
+   "city": "tokyo",
+   "country": "JP",
+   "lat": 35.7147651,
+   "lng": 139.7966553,
+   "az": 350,
+   "time": "sunrise",
+   "clock": "06:00",
+   "lens": [
+    "1×",
+    "0.5×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": false,
+   "zoom": 15.6,
+   "photo": "assets/spots/tokyo-sensoji.webp",
+   "thumb": "assets/spots/tokyo-sensoji-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "센소지",
+     "t": "이른 아침 본당 마당에서 오층탑과 본당을 0.5×로 나란히 담아요."
+    },
+    "en": {
+     "n": "Senso-ji",
+     "t": "Early morning from the courtyard — five-story pagoda and main hall at 0.5×."
+    },
+    "ja": {
+     "n": "浅草寺",
+     "t": "早朝の境内から、五重塔と本堂を0.5×で並べて。"
+    },
+    "zh": {
+     "n": "浅草寺",
+     "t": "清晨在本堂院内，用 0.5× 让五重塔与大殿同框。"
+    },
+    "es": {
+     "n": "Senso-ji",
+     "t": "De mañana temprano en el patio, pagoda de cinco pisos y salón principal con 0.5×."
+    },
+    "fr": {
+     "n": "Senso-ji",
+     "t": "Tôt le matin dans la cour : pagode à cinq étages et salle principale au 0.5×."
+    },
+    "de": {
+     "n": "Senso-ji",
+     "t": "Frühmorgens im Hof: fünfstöckige Pagode und Haupthalle mit 0.5× nebeneinander."
+    },
+    "hi": {
+     "n": "सेंसो-जी",
+     "t": "सुबह-सुबह प्रांगण से पाँच मंज़िला पगोडा और मुख्य हॉल 0.5× में साथ-साथ।"
+    },
+    "pt": {
+     "n": "Senso-ji",
+     "t": "De manhã cedo no pátio: pagode de cinco andares e salão principal em 0.5×."
+    },
+    "ar": {
+     "n": "معبد سينسو-جي",
+     "t": "في الصباح الباكر من الساحة: الباغودا الخماسية والقاعة الرئيسية بـ0.5×."
+    },
+    "it": {
+     "n": "Senso-ji",
+     "t": "Di primo mattino nel cortile: pagoda a cinque piani e sala principale con 0.5×."
+    },
+    "th": {
+     "n": "วัดเซ็นโซจิ",
+     "t": "เช้าตรู่จากลานวัด เก็บเจดีย์ห้าชั้นคู่กับพระอุโบสถด้วย 0.5×"
+    },
+    "vi": {
+     "n": "Chùa Senso-ji",
+     "t": "Sáng sớm từ sân chùa: tháp năm tầng và chính điện trong khung 0.5×."
+    },
+    "id": {
+     "n": "Senso-ji",
+     "t": "Pagi-pagi dari halaman: pagoda lima tingkat dan aula utama dengan 0.5×."
+    },
+    "ru": {
+     "n": "Сэнсо-дзи",
+     "t": "Ранним утром со двора: пятиярусная пагода и главный зал на 0.5×."
+    },
+    "tr": {
+     "n": "Senso-ji",
+     "t": "Sabah erkenden avludan: beş katlı pagoda ve ana salon 0.5× ile yan yana."
+    }
+   }
+  },
+  {
+   "id": "nyc-brooklyn-bridge",
+   "city": "newyork",
+   "country": "US",
+   "lat": 40.7060855,
+   "lng": -73.9968643,
+   "az": 280,
+   "time": "sunrise",
+   "clock": "06:15",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 14.8,
+   "photo": "assets/spots/nyc-brooklyn-bridge.webp",
+   "thumb": "assets/spots/nyc-brooklyn-bridge-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "브루클린 브리지",
+     "t": "브루클린 브리지 파크에서 고딕 아치와 맨해튼 스카이라인을 0.5×로."
+    },
+    "en": {
+     "n": "Brooklyn Bridge",
+     "t": "From Brooklyn Bridge Park, Gothic arches and the Manhattan skyline at 0.5×."
+    },
+    "ja": {
+     "n": "ブルックリン橋",
+     "t": "ブルックリン・ブリッジ・パークから、ゴシックのアーチとマンハッタンの街並みを0.5×で。"
+    },
+    "zh": {
+     "n": "布鲁克林大桥",
+     "t": "在布鲁克林大桥公园，用 0.5× 拍下哥特式拱门与曼哈顿天际线。"
+    },
+    "es": {
+     "n": "Puente de Brooklyn",
+     "t": "Desde Brooklyn Bridge Park, arcos góticos y el perfil de Manhattan con 0.5×."
+    },
+    "fr": {
+     "n": "Pont de Brooklyn",
+     "t": "Depuis Brooklyn Bridge Park, arches gothiques et skyline de Manhattan au 0.5×."
+    },
+    "de": {
+     "n": "Brooklyn Bridge",
+     "t": "Vom Brooklyn Bridge Park: gotische Bögen und Manhattan-Skyline mit 0.5×."
+    },
+    "hi": {
+     "n": "ब्रुकलिन ब्रिज",
+     "t": "ब्रुकलिन ब्रिज पार्क से गॉथिक मेहराबें और मैनहट्टन की स्काईलाइन 0.5× में।"
+    },
+    "pt": {
+     "n": "Ponte do Brooklyn",
+     "t": "Do Brooklyn Bridge Park, arcos góticos e o skyline de Manhattan em 0.5×."
+    },
+    "ar": {
+     "n": "جسر بروكلين",
+     "t": "من حديقة جسر بروكلين: الأقواس القوطية وأفق مانهاتن بـ0.5×."
+    },
+    "it": {
+     "n": "Ponte di Brooklyn",
+     "t": "Da Brooklyn Bridge Park, archi gotici e skyline di Manhattan con 0.5×."
+    },
+    "th": {
+     "n": "สะพานบรูคลิน",
+     "t": "จากสวนสะพานบรูคลิน เก็บซุ้มโกธิกกับเส้นขอบฟ้าแมนฮัตตันด้วย 0.5×"
+    },
+    "vi": {
+     "n": "Cầu Brooklyn",
+     "t": "Từ công viên Cầu Brooklyn: vòm Gothic và đường chân trời Manhattan trong 0.5×."
+    },
+    "id": {
+     "n": "Jembatan Brooklyn",
+     "t": "Dari Brooklyn Bridge Park: lengkungan Gotik dan siluet Manhattan dengan 0.5×."
+    },
+    "ru": {
+     "n": "Бруклинский мост",
+     "t": "Из Бруклин-Бридж-парка: готические арки и силуэт Манхэттена на 0.5×."
+    },
+    "tr": {
+     "n": "Brooklyn Köprüsü",
+     "t": "Brooklyn Bridge Park'tan: Gotik kemerler ve Manhattan silueti 0.5× ile."
+    }
+   }
+  },
+  {
+   "id": "seoul-gyeongbokgung",
+   "city": "seoul",
+   "country": "KR",
+   "lat": 37.579617,
+   "lng": 126.977041,
+   "az": 350,
+   "time": "golden",
+   "clock": "08:10",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 15.2,
+   "photo": "assets/spots/seoul-gyeongbokgung.webp",
+   "thumb": "assets/spots/seoul-gyeongbokgung-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "경복궁 근정전",
+     "t": "근정문 앞 마당에서 북악산을 배경으로 근정전을 0.5×로 꽉 차게."
+    },
+    "en": {
+     "n": "Gyeongbokgung · Geunjeongjeon",
+     "t": "From the courtyard, fill the 0.5× frame with the throne hall and Bugaksan behind."
+    },
+    "ja": {
+     "n": "景福宮・勤政殿",
+     "t": "勤政門前の中庭から、北岳山を背に勤政殿を0.5×で大きく。"
+    },
+    "zh": {
+     "n": "景福宫·勤政殿",
+     "t": "在勤政门前广场，以北极山为背景用 0.5× 拍满勤政殿。"
+    },
+    "es": {
+     "n": "Gyeongbokgung · Geunjeongjeon",
+     "t": "Desde el patio, llena el cuadro 0.5× con el salón del trono y el monte Bugak detrás."
+    },
+    "fr": {
+     "n": "Gyeongbokgung · Geunjeongjeon",
+     "t": "Depuis la cour, remplissez le cadre 0.5× avec la salle du trône et le mont Bugak derrière."
+    },
+    "de": {
+     "n": "Gyeongbokgung · Geunjeongjeon",
+     "t": "Vom Hof aus den Thronsaal mit dem Bugaksan im Rücken das 0.5×-Bild füllen."
+    },
+    "hi": {
+     "n": "ग्योंगबोकगुंग · ग्योंजोंजॉन",
+     "t": "प्रांगण से बुगाकसान को पीछे रखकर सिंहासन भवन को 0.5× फ्रेम में भरें।"
+    },
+    "pt": {
+     "n": "Gyeongbokgung · Geunjeongjeon",
+     "t": "Do pátio, preencha o quadro 0.5× com o salão do trono e o monte Bugak atrás."
+    },
+    "ar": {
+     "n": "قصر غيونغبوك · غيونجونغجون",
+     "t": "من الساحة، املأ إطار 0.5× بقاعة العرش وجبل بوغاك في الخلف."
+    },
+    "it": {
+     "n": "Gyeongbokgung · Geunjeongjeon",
+     "t": "Dal cortile, riempi il fotogramma 0.5× con la sala del trono e il monte Bugak dietro."
+    },
+    "th": {
+     "n": "พระราชวังคยองบกกุง",
+     "t": "จากลานหน้าประตู จัดให้โถงท้องพระโรงเต็มเฟรม 0.5× โดยมีภูเขาบูกักอยู่ด้านหลัง"
+    },
+    "vi": {
+     "n": "Cung Gyeongbokgung",
+     "t": "Từ sân, lấp đầy khung 0.5× bằng điện Cần Chính với núi Bugak phía sau."
+    },
+    "id": {
+     "n": "Gyeongbokgung · Geunjeongjeon",
+     "t": "Dari halaman, isi bingkai 0.5× dengan aula singgasana dan Gunung Bugak di belakang."
+    },
+    "ru": {
+     "n": "Кёнбоккун · Кынджонджеон",
+     "t": "Со двора заполните кадр 0.5× тронным залом, а за ним — гора Пугаксан."
+    },
+    "tr": {
+     "n": "Gyeongbokgung · Geunjeongjeon",
+     "t": "Avludan 0.5× kareyi taht salonu ve arkada Bugaksan dağıyla doldurun."
+    }
+   }
+  },
+  {
+   "id": "jeju-seongsan",
+   "city": "jeju",
+   "country": "KR",
+   "lat": 33.458056,
+   "lng": 126.9425,
+   "az": 80,
+   "time": "sunrise",
+   "clock": "06:50",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 14.0,
+   "photo": "assets/spots/jeju-seongsan.webp",
+   "thumb": "assets/spots/jeju-seongsan-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "성산일출봉",
+     "t": "광치기 해변에서 분화구 능선 위로 오르는 해를 0.5×로, 로우앵글."
+    },
+    "en": {
+     "n": "Seongsan Ilchulbong",
+     "t": "From Gwangchigi Beach, low angle — the sun rising over the crater rim at 0.5×."
+    },
+    "ja": {
+     "n": "城山日出峰",
+     "t": "広峙基（クァンチギ）海岸からローアングルで、火口の稜線に昇る朝日を0.5×に。"
+    },
+    "zh": {
+     "n": "城山日出峰",
+     "t": "在广峙其海边低角度仰拍，用 0.5× 收下从火山口棱线升起的朝阳。"
+    },
+    "es": {
+     "n": "Seongsan Ilchulbong",
+     "t": "Desde la playa de Gwangchigi, ángulo bajo: el sol sobre el cráter con 0.5×."
+    },
+    "fr": {
+     "n": "Seongsan Ilchulbong",
+     "t": "Depuis la plage de Gwangchigi, en contre-plongée : le soleil sur le cratère au 0.5×."
+    },
+    "de": {
+     "n": "Seongsan Ilchulbong",
+     "t": "Vom Gwangchigi-Strand, aus der Froschperspektive: die Sonne über dem Kraterrand mit 0.5×."
+    },
+    "hi": {
+     "n": "सियोंगसान इल्चुलबोंग",
+     "t": "ग्वांगचिगी समुद्रतट से लो-एंगल में क्रेटर किनारे पर उगता सूरज 0.5× में।"
+    },
+    "pt": {
+     "n": "Seongsan Ilchulbong",
+     "t": "Da praia de Gwangchigi, ângulo baixo: o sol sobre a cratera em 0.5×."
+    },
+    "ar": {
+     "n": "سيونغسان إلتشولبونغ",
+     "t": "من شاطئ غوانغتشيغي بزاوية منخفضة: الشمس تشرق فوق حافة الفوهة بـ0.5×."
+    },
+    "it": {
+     "n": "Seongsan Ilchulbong",
+     "t": "Dalla spiaggia di Gwangchigi, dal basso: il sole sul cratere con 0.5×."
+    },
+    "th": {
+     "n": "ซองซานอิลชุลบง",
+     "t": "จากหาดกวางชีกี ถ่ายมุมต่ำ เก็บพระอาทิตย์ขึ้นเหนือขอบปล่องภูเขาไฟด้วย 0.5×"
+    },
+    "vi": {
+     "n": "Seongsan Ilchulbong",
+     "t": "Từ bãi biển Gwangchigi, góc thấp: mặt trời nhô trên miệng núi lửa trong 0.5×."
+    },
+    "id": {
+     "n": "Seongsan Ilchulbong",
+     "t": "Dari Pantai Gwangchigi, sudut rendah: matahari terbit di atas bibir kawah dengan 0.5×."
+    },
+    "ru": {
+     "n": "Сонсан Ильчульбон",
+     "t": "С пляжа Кванчхиги, снизу: солнце над кратером на 0.5×."
+    },
+    "tr": {
+     "n": "Seongsan Ilchulbong",
+     "t": "Gwangchigi Plajı'ndan düşük açıyla: krater kenarından doğan güneş 0.5× ile."
+    }
+   }
+  },
+  {
+   "id": "london-towerbridge",
+   "city": "london",
+   "country": "GB",
+   "lat": 51.5054564,
+   "lng": -0.0753565,
+   "az": 215,
+   "time": "blue",
+   "clock": "17:00",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 15.0,
+   "photo": "assets/spots/london-towerbridge.webp",
+   "thumb": "assets/spots/london-towerbridge-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "타워 브리지",
+     "t": "템스강 남쪽 부두에서 조명 켜진 다리와 수면 반영을 0.5×로."
+    },
+    "en": {
+     "n": "Tower Bridge",
+     "t": "From the south bank of the Thames, the lit bridge and its mirror on the water at 0.5×."
+    },
+    "ja": {
+     "n": "タワーブリッジ",
+     "t": "テムズ川南岸から、灯りのともる橋と水面の反射を0.5×で。"
+    },
+    "zh": {
+     "n": "伦敦塔桥",
+     "t": "在泰晤士河南岸，用 0.5× 拍下灯火中的塔桥与水面倒影。"
+    },
+    "es": {
+     "n": "Tower Bridge",
+     "t": "Desde la orilla sur del Támesis, el puente iluminado y su reflejo con 0.5×."
+    },
+    "fr": {
+     "n": "Tower Bridge",
+     "t": "Depuis la rive sud de la Tamise, le pont illuminé et son reflet au 0.5×."
+    },
+    "de": {
+     "n": "Tower Bridge",
+     "t": "Vom Südufer der Themse: die beleuchtete Brücke und ihre Spiegelung mit 0.5×."
+    },
+    "hi": {
+     "n": "टावर ब्रिज",
+     "t": "टेम्स के दक्षिणी तट से रोशनी से सजा पुल और पानी में उसका प्रतिबिंब 0.5× में।"
+    },
+    "pt": {
+     "n": "Tower Bridge",
+     "t": "Da margem sul do Tâmisa, a ponte iluminada e o reflexo na água em 0.5×."
+    },
+    "ar": {
+     "n": "جسر البرج",
+     "t": "من الضفة الجنوبية لنهر التايمز: الجسر المضاء وانعكاسه على الماء بـ0.5×."
+    },
+    "it": {
+     "n": "Tower Bridge",
+     "t": "Dalla riva sud del Tamigi, il ponte illuminato e il riflesso sull'acqua con 0.5×."
+    },
+    "th": {
+     "n": "ทาวเวอร์บริดจ์",
+     "t": "จากฝั่งใต้ของแม่น้ำเทมส์ เก็บสะพานไฟสว่างกับเงาสะท้อนบนผิวน้ำด้วย 0.5×"
+    },
+    "vi": {
+     "n": "Cầu Tower",
+     "t": "Từ bờ nam sông Thames: cây cầu lên đèn và bóng phản chiếu trên mặt nước trong 0.5×."
+    },
+    "id": {
+     "n": "Tower Bridge",
+     "t": "Dari tepi selatan Sungai Thames: jembatan berlampu dan pantulannya di air dengan 0.5×."
+    },
+    "ru": {
+     "n": "Тауэрский мост",
+     "t": "С южного берега Темзы: мост в огнях и его отражение в воде на 0.5×."
+    },
+    "tr": {
+     "n": "Tower Bridge",
+     "t": "Thames'in güney kıyısından: ışıklı köprü ve suya yansıması 0.5× ile."
+    }
+   }
+  },
+  {
+   "id": "rome-colosseum",
+   "city": "rome",
+   "country": "IT",
+   "lat": 41.8902102,
+   "lng": 12.4922309,
+   "az": 80,
+   "time": "golden",
+   "clock": "17:30",
+   "lens": [
+    "0.5×",
+    "1×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 15.2,
+   "photo": "assets/spots/rome-colosseum.webp",
+   "thumb": "assets/spots/rome-colosseum-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "콜로세움",
+     "t": "콜로세움 광장에서 골든아워 석조 아치를 0.5×로 가득 채워요."
+    },
+    "en": {
+     "n": "Colosseum",
+     "t": "From the plaza, fill the 0.5× frame with golden-hour stone arches."
+    },
+    "ja": {
+     "n": "コロッセオ",
+     "t": "コロッセオ広場から、ゴールデンアワーの石のアーチで0.5×をいっぱいに。"
+    },
+    "zh": {
+     "n": "罗马斗兽场",
+     "t": "在斗兽场广场，用 0.5× 让金色阳光下的石拱填满画面。"
+    },
+    "es": {
+     "n": "Coliseo",
+     "t": "Desde la plaza, llena el cuadro 0.5× con los arcos de piedra en la hora dorada."
+    },
+    "fr": {
+     "n": "Colisée",
+     "t": "Depuis la place, remplissez le cadre 0.5× avec les arches de pierre à l'heure dorée."
+    },
+    "de": {
+     "n": "Kolosseum",
+     "t": "Vom Platz aus den 0.5×-Rahmen mit den Steinbögen zur goldenen Stunde füllen."
+    },
+    "hi": {
+     "n": "कोलोज़ियम",
+     "t": "चौक से सुनहरे घंटे में पत्थर के मेहराबों से 0.5× फ्रेम भरें।"
+    },
+    "pt": {
+     "n": "Coliseu",
+     "t": "Da praça, preencha o quadro 0.5× com os arcos de pedra na hora dourada."
+    },
+    "ar": {
+     "n": "الكولوسيوم",
+     "t": "من الساحة، املأ إطار 0.5× بأقواس الحجر في الساعة الذهبية."
+    },
+    "it": {
+     "n": "Colosseo",
+     "t": "Dalla piazza, riempi il fotogramma 0.5× con gli archi di pietra all'ora dorata."
+    },
+    "th": {
+     "n": "โคลอสเซียม",
+     "t": "จากลานกว้าง จัดให้ซุ้มหินช่วงแสงทองเต็มเฟรม 0.5×"
+    },
+    "vi": {
+     "n": "Đấu trường Colosseum",
+     "t": "Từ quảng trường, lấp đầy khung 0.5× bằng những vòm đá giờ vàng."
+    },
+    "id": {
+     "n": "Colosseum",
+     "t": "Dari plaza, isi bingkai 0.5× dengan lengkungan batu di jam emas."
+    },
+    "ru": {
+     "n": "Колизей",
+     "t": "С площади заполните кадр 0.5× каменными арками в золотой час."
+    },
+    "tr": {
+     "n": "Kolezyum",
+     "t": "Meydandan 0.5× kareyi altın saatte taş kemerlerle doldurun."
+    }
+   }
+  },
+  {
+   "id": "bangkok-watarun",
+   "city": "bangkok",
+   "country": "TH",
+   "lat": 13.7437024,
+   "lng": 100.4860282,
+   "az": 270,
+   "time": "sunset",
+   "clock": "18:20",
+   "lens": [
+    "1×",
+    "3×"
+   ],
+   "credit": "ai",
+   "sponsor": false,
+   "featured": true,
+   "zoom": 15.2,
+   "photo": "assets/spots/bangkok-watarun.webp",
+   "thumb": "assets/spots/bangkok-watarun-m.webp",
+   "i18n": {
+    "ko": {
+     "n": "왓 아룬",
+     "t": "짜오프라야강 건너 타하톈 부두에서 일몰에 물든 첨탑을 3×로."
+    },
+    "en": {
+     "n": "Wat Arun",
+     "t": "From Tha Tien pier across the Chao Phraya, 3× the sunset-lit spire."
+    },
+    "ja": {
+     "n": "ワット・アルン",
+     "t": "チャオプラヤー川対岸のターティエン埠頭から、夕日に染まる尖塔を3×で。"
+    },
+    "zh": {
+     "n": "郑王庙",
+     "t": "在湄南河对岸的塔田码头，用 3× 拉近被落日染金的佛塔。"
+    },
+    "es": {
+     "n": "Wat Arun",
+     "t": "Desde el muelle Tha Tien, al otro lado del Chao Phraya, la aguja al atardecer con 3×."
+    },
+    "fr": {
+     "n": "Wat Arun",
+     "t": "Depuis le quai Tha Tien, de l'autre côté du Chao Phraya, la flèche au coucher du soleil au 3×."
+    },
+    "de": {
+     "n": "Wat Arun",
+     "t": "Vom Tha-Tien-Pier gegenüber dem Chao Phraya die abendrotliche Spitze mit 3×."
+    },
+    "hi": {
+     "n": "वाट अरुण",
+     "t": "चाओ फ्राया के पार था तिएन घाट से सूर्यास्त में रंगी मीनार 3× में।"
+    },
+    "pt": {
+     "n": "Wat Arun",
+     "t": "Do cais Tha Tien, do outro lado do Chao Phraya, a torre ao pôr do sol em 3×."
+    },
+    "ar": {
+     "n": "وات أرون",
+     "t": "من رصيف ثا تيان عبر نهر تشاو فرايا: البرج المضاء بغروب الشمس بـ3×."
+    },
+    "it": {
+     "n": "Wat Arun",
+     "t": "Dal molo Tha Tien, oltre il Chao Phraya, la guglia al tramonto con 3×."
+    },
+    "th": {
+     "n": "วัดอรุณ",
+     "t": "จากท่าเตียนฝั่งตรงข้ามเจ้าพระยา ซูมพระปรางค์ยามอาทิตย์ตกด้วย 3×"
+    },
+    "vi": {
+     "n": "Wat Arun",
+     "t": "Từ bến Tha Tien bên kia sông Chao Phraya, kéo gần ngọn tháp nhuộm hoàng hôn bằng 3×."
+    },
+    "id": {
+     "n": "Wat Arun",
+     "t": "Dari dermaga Tha Tien seberang Chao Phraya, dekatkan puncak menara saat matahari terbenam dengan 3×."
+    },
+    "ru": {
+     "n": "Ват Арун",
+     "t": "С причала Тха Тьен через Чао Прайю: шпиль в лучах заката на 3×."
+    },
+    "tr": {
+     "n": "Wat Arun",
+     "t": "Chao Phraya'nın karşısındaki Tha Tien iskelesinden gün batımıyla renlenen kuleyi 3× ile."
+    }
+   }
+  }
+ ]
+}
