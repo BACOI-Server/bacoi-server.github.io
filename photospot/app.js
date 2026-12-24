@@ -2427,6 +2427,11 @@
     }
     const cx = d0.cx, cy = d0.cy, r = d0.r;
     const DOT_MIN = 0.16;                               // 전면 반구: cos θ > 0.16
+    // v5.2 — 반대편(뒷면) 유령 핀 제거: 화면상 거리 |sin θ| 만으로는 앞·뒤를 구분할 수 없어(정투영),
+    //   지구본 중심(카메라가 보는 지점)과의 실제 구면 내적(cos θ, 부호 있음)으로 전면 반구만 표시한다.
+    const ctr = map.getCenter();
+    const D2R = Math.PI / 180;
+    const sinC = Math.sin(ctr.lat * D2R), cosC = Math.cos(ctr.lat * D2R);
     const SIN_MAX = Math.sqrt(1 - DOT_MIN * DOT_MIN);  // 0.987
     const t0 = performance.now();
     let shown = 0;
@@ -2441,10 +2446,14 @@
       try { p = map.project([cn.lng, cn.lat]); } catch (e) { p = null; }
       if (!p || !isFinite(p.x) || !isFinite(p.y)) show = false;
       if (show) {
+        const phi = (cn.lat || 0) * D2R;
+        const cosAng = sinC * Math.sin(phi) + cosC * Math.cos(phi) * Math.cos(((cn.lng || 0) - ctr.lng) * D2R);
+        if (cosAng <= DOT_MIN) show = false;            // 뒷면(cos θ < 0) · 지평선 근처 제외
+      }
+      if (show) {
         const d = Math.hypot(p.x - cx, p.y - cy);
         const sinTh = Math.min(1, d / r);
-        const dot = Math.sqrt(Math.max(0, 1 - sinTh * sinTh));
-        if (dot <= DOT_MIN || sinTh > SIN_MAX) show = false;
+        if (sinTh > SIN_MAX) show = false;
         if (show) {
           // 핀 자체(사진 원 + 그림자)가 구체 원 안에 들어오는 위치까지만. 가장자리는 페이드아웃.
           const half = tier === 1 ? 40 : tier === 2 ? 34 : 27;   // 사진 원의 모서리(대각)까지 구체 원 안에 들어오도록
