@@ -572,6 +572,12 @@
       });
       if (best && bestD < boxW * 1.25) clusters[best.id] = (clusters[best.id] || 0) + 1;
     });
+    // hide the 'you' dot when a spot pin sits right on top of it
+    if (userMarker && userLoc) {
+      const up = map.project([userLoc.lng, userLoc.lat]);
+      const overlapping = placed.some(pl => Math.hypot(pl.x - up.x, pl.y - up.y) < Math.round(92 * ps) * 0.75);
+      userMarker.getElement().classList.toggle('me-hidden', overlapping);
+    }
     markers.forEach((mk, id) => {
       const el = mk.getElement();
       const badge = el.querySelector('.pin-cluster');

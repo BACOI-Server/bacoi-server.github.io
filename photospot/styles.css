@@ -8,7 +8,7 @@
   --accent: #ffb454;
   --accent2: #ff7a59;
   --cyan: #7fd8ff;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Pretendard", "Apple SD Gothic Neo",
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Pretendard", "Apple SD Gothic Neo",
     "Noto Sans KR", "Hiragino Sans", "Noto Sans JP", "PingFang SC", "Microsoft YaHei", "Noto Sans Arabic",
     "Noto Sans Devanagari", "Noto Sans Thai", "Noto Sans", system-ui, sans-serif;
 }
@@ -203,6 +203,7 @@ body.intro-active .pin, body.intro-active .me-dot-wrap { opacity: 0 !important; 
 
 /* user location dot */
 .me-dot-wrap { pointer-events: none; display: flex; flex-direction: column; align-items: center; z-index: 1; }
+.me-dot-wrap.me-hidden { opacity: 0 !important; }
 .me-dot { width: 18px; height: 18px; border-radius: 50%; background: #4da3ff; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(77, 163, 255, .28), 0 4px 14px rgba(0, 0, 0, .5); position: relative; }
 .me-dot::after {
   content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid rgba(77, 163, 255, .55);
