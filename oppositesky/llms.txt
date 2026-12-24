@@ -1,0 +1,14 @@
+# OppositeSky
+
+> Your sky and the sky on the exact opposite side of the world, side by side, right now.
+
+OppositeSky is a free, no-sign-up web experience: it finds the city exactly 12 hours away (or the nearest city to your exact antipode) and draws both skies in real time — sun altitude, moon phase, stars, clouds, rain, snow, fog — with live weather.
+
+- URL: https://bacoi-server.github.io/oppositesky/
+- Modes: "12 hours apart" (a city whose clock is exactly 12h from yours, closest to your antipode) and "Exact opposite" (nearest city to the antipode point -lat, lng+180), with distance in km from the antipode point.
+- Inputs: nothing required. Uses the browser time zone by default; "My location" (GPS) is optional and only sent as coordinates rounded to 2 decimals.
+- Weather: Open-Meteo (CC BY 4.0). Astronomy: SunCalc (BSD-2). Cities: GeoNames cities15000 (CC BY 4.0).
+- No accounts, no cookies, no ads, no tracking, no server-side storage.
+- Languages: 16 UI languages (ko, en, ja, zh, es, fr, de, hi, pt, ar, it, th, vi, id, ru, tr) with automatic detection; other languages via a one-tap Google Translate link.
+- Share card: download a 1080x1920 PNG of today's two skies.
+- Examples: Seoul (37.57, 126.98) ↔ Maldonado, Uruguay (343 km from antipode, -12h); London ↔ Dunedin; Madrid ↔ Palmerston North; Tokyo ↔ Sidreira; Sydney ↔ Ponta Delgada.

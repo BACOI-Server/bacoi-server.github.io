@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>OppositeSky — 지금 내 하늘과 지구 반대편의 하늘</title>
+<meta name="description" content="OppositeSky — 지금 내 하늘과 지구 정반대편(정확히 12시간 차 도시·안티포드)의 하늘을 한 화면에 실시간으로. 설치·가입 없이 무료, 16개 언어. Your sky and the sky on the other side of the world, right now.">
+<meta name="theme-color" content="#05070f">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="canonical" href="https://bacoi-server.github.io/oppositesky/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OppositeSky">
+<meta property="og:title" content="OppositeSky — Your sky and the sky on the other side of the world">
+<meta property="og:description" content="See your sky and the sky on the exact opposite side of the world, side by side, in real time. Free · no sign-up · 16 languages.">
+<meta property="og:url" content="https://bacoi-server.github.io/oppositesky/">
+<meta property="og:image" content="https://bacoi-server.github.io/oppositesky/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OppositeSky — Your sky and the sky on the other side of the world">
+<meta name="twitter:description" content="See your sky and the sky on the exact opposite side of the world, side by side, in real time.">
+<meta name="twitter:image" content="https://bacoi-server.github.io/oppositesky/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb36b'/%3E%3Cstop offset='1' stop-color='%235b8cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070b18'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M32 14a18 18 0 0 1 0 36z' fill='url(%23g)'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "OppositeSky",
+  "alternateName": ["정반대 하늘", "안티포드 하늘", "Antipode Sky"],
+  "url": "https://bacoi-server.github.io/oppositesky/",
+  "applicationCategory": "LifestyleApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": ["ko","en","ja","zh","es","fr","de","hi","pt","ar","it","th","vi","id","ru","tr"],
+  "description": "Your sky and the sky on the exact opposite side of the world, side by side, in real time: sun altitude, moon phase, stars and live weather for your city and its 12-hours-apart or antipode twin city. Free, no sign-up, 16 languages.",
+  "featureList": [
+    "Automatic twin city: exactly 12 hours apart or the nearest antipode city",
+    "Real-time half-and-half sky canvas: sun, moon phase, stars, clouds, rain, snow, fog",
+    "Live weather from Open-Meteo",
+    "Share card PNG (9:16) of today's two skies",
+    "16 UI languages with automatic detection"
+  ],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "publisher": { "@type": "Organization", "name": "BACOI-Server" }
+}
+</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      <span>Opposite<span class="brand-lite">Sky</span></span>
+    </div>
+    <div class="top-actions">
+      <button class="chip-btn" id="sugChip" type="button" hidden></button>
+      <button class="chip-btn" id="transChip" type="button" hidden></button>
+      <button class="lang-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-controls="langModal">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>
+        <span id="langCode">EN</span>
+      </button>
+    </div>
+  </header>
+
+  <p class="tagline" id="tagline"></p>
+
+  <!-- my sky -->
+  <section class="panel" id="panelA" aria-live="off">
+    <div class="p-head">
+      <span class="p-city"><span id="aName"></span><span class="p-cc" id="aCC"></span></span>
+      <span class="p-day" id="aDay" hidden></span>
+    </div>
+    <div class="p-time" id="aTime">--:--</div>
+    <div class="p-meta">
+      <span class="p-icon" id="aIcon" aria-hidden="true"></span>
+      <span class="p-temp" id="aTemp">—</span>
+    </div>
+    <div class="p-sun"><span id="aRise"></span><span id="aSet"></span></div>
+  </section>
+
+  <!-- seam badge -->
+  <div class="seam" aria-hidden="false">
+    <span class="badge" id="badge" dir="ltr">·</span>
+  </div>
+
+  <!-- the other side -->
+  <section class="panel" id="panelB" aria-live="off">
+    <div class="p-head">
+      <span class="p-city"><span id="bName"></span><span class="p-cc" id="bCC"></span></span>
+      <span class="p-day" id="bDay" hidden></span>
+    </div>
+    <div class="p-time" id="bTime">--:--</div>
+    <div class="p-meta">
+      <span class="p-icon" id="bIcon" aria-hidden="true"></span>
+      <span class="p-temp" id="bTemp">—</span>
+    </div>
+    <div class="p-sun"><span id="bRise"></span><span id="bSet"></span></div>
+  </section>
+
+  <footer class="bar" role="toolbar">
+    <button id="btnLoc" type="button">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <span id="lblLoc"></span>
+    </button>
+    <button id="btnSwap" type="button">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/></svg>
+      <span id="lblSwap"></span>
+    </button>
+    <button id="btnCard" type="button" class="primary">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.6"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.4 3.4 2.7L16 12l4 4.6"/></svg>
+      <span id="lblCard"></span>
+    </button>
+  </footer>
+
+  <div class="attr" id="attr">
+    <span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></span>
+    <span class="dot">·</span>
+    <span>City data: <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0)</span>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <!-- language sheet -->
+  <div class="modal" id="langModal" hidden role="dialog" aria-modal="true" aria-labelledby="langTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="langTitle"></h2>
+        <button class="close-btn" id="langClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <input id="langSearch" type="search" autocomplete="off" spellcheck="false" aria-label="Search languages">
+      <div class="lang-list" id="langList"></div>
+      <div class="sec-title" id="langMoreTitle"></div>
+      <div class="lang-list rare" id="rareList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="vendor/suncalc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
