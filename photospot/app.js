@@ -2215,7 +2215,7 @@
   const V5D = {
     countries: null, call: [], cbycc: new Map(),
     admin1: null, citiesIdx: null, cityById: null, top600: null, top600ByCC: {},
-    cityCache: new Map(), tileCache: new Map(), tileLoading: new Set(), cityLoading: new Set(),
+    cityCache: new Map(), tileCache: new Map(), tileLoading: new Set(), cityLoading: new Set(), tileIndex: null,
     borders: null, borders50: null, borders50Loading: false, borderDataKey: '',
     hoverCC: null,
     lod: { level: 0, items: [], byId: new Map(), markers: new Map(), timer: 0, loading: false, shown: 0 },
@@ -2257,7 +2257,8 @@
         j.cities.forEach(c => { V5D.cityById[c.id] = c; });
       }),
       jget('data/v4/world_top600.json').then(j => { V5D.top600 = j.spots; }),
-      jget('data/v4/country_admin1.json').then(j => { V5D.admin1 = j.c; })
+      jget('data/v4/country_admin1.json').then(j => { V5D.admin1 = j.c; }),
+      jget('data/tiles/index.json').then(j => { V5D.tileIndex = {}; j.forEach(id => { V5D.tileIndex[id] = 1; }); }).catch(() => { V5D.tileIndex = null; })
     ]).then(() => {
       const bycc = {};
       if (V5D.top600) V5D.top600.forEach(s => { const c = V5D.cityById && V5D.cityById[s.city_id]; const cc = c ? c.country : ''; if (cc) { (bycc[cc] = bycc[cc] || []).push(s); } });
@@ -2649,6 +2650,7 @@
   }
   function ensureTile(id) {
     if (V5D.tileCache.has(id)) return true;
+    if (V5D.tileIndex && !V5D.tileIndex[id]) { V5D.tileCache.set(id, { t: Date.now(), id: id, spots: [], missing: true }); return true; }
     if (V5D.tileLoading.has(id)) return false;
     V5D.tileLoading.add(id);
     jget('data/tiles/' + id + '.json').then(j => {
