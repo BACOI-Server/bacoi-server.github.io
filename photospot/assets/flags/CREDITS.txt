@@ -1,0 +1,2 @@
+TapAngle v4 — country flag icons (assets/flags/*.svg)
+Source: flagcdn.com (free, public-domain flag artwork; https://flagcdn.com). Downloaded 2026-12-24 for offline use.

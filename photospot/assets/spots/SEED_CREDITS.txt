@@ -1,0 +1,48 @@
+TapAngle v4 — world-preset seed landmark photos (assets/spots/seed-*.webp)
+Source: Wikimedia Commons / Wikipedia page images (CC licenses) or TapAngle country thumbs.
+id	wiki_file	page_url	source_url	license
+sagrada	(reuse country ES)	-	assets/country/es.webp	see assets/country/CREDITS.txt
+neuschwanstein	(reuse country DE)	-	assets/country/de.webp	see assets/country/CREDITS.txt
+oia-santorini	(reuse country GR)	-	assets/country/gr.webp	see assets/country/CREDITS.txt
+christ-redeemer	(reuse country BR)	-	assets/country/br.webp	see assets/country/CREDITS.txt
+machu-picchu	(reuse country PE)	-	assets/country/pe.webp	see assets/country/CREDITS.txt
+sydney-opera	(reuse country AU)	-	assets/country/au.webp	see assets/country/CREDITS.txt
+burj-khalifa	(reuse country AE)	-	assets/country/ae.webp	see assets/country/CREDITS.txt
+petra	(reuse country JO)	-	assets/country/jo.webp	see assets/country/CREDITS.txt
+giza-pyramids	(reuse country EG)	-	assets/country/eg.webp	see assets/country/CREDITS.txt
+hagia-sophia	(reuse country TR)	-	assets/country/tr.webp	see assets/country/CREDITS.txt
+ha-long-bay	(reuse country VN)	-	assets/country/vn.webp	see assets/country/CREDITS.txt
+borobudur	(reuse country ID)	-	assets/country/id.webp	see assets/country/CREDITS.txt
+marina-bay-sands	(reuse country SG)	-	assets/country/sg.webp	see assets/country/CREDITS.txt
+tokyo-tower	(reuse country JP)	-	assets/country/jp.webp	see assets/country/CREDITS.txt
+great-wall	(reuse country CN)	-	assets/country/cn.webp	see assets/country/CREDITS.txt
+niagara	(reuse country CA)	-	assets/country/ca.webp	see assets/country/CREDITS.txt
+louvre	Louvre_Museum_Wikimedia_Commons.jpg	https://en.wikipedia.org/wiki/Louvre	https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Louvre_Museum_Wikimedia_Commons.jpg/1280px-Louvre_Museum_Wikimedia_Commons.jpg	CC via Wikipedia/Commons
+notre-dame	Notre-Dame_de_Paris,_4_October_2017.jpg	https://en.wikipedia.org/wiki/Notre-Dame_de_Paris	https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Notre-Dame_de_Paris%2C_4_October_2017.jpg/1280px-Notre-Dame_de_Paris%2C_4_October_2017.jpg	CC via Wikipedia/Commons
+sacre-coeur	Le_sacre_coeur.jpg	https://en.wikipedia.org/wiki/Sacr%C3%A9-C%C5%93ur,_Paris	https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Le_sacre_coeur.jpg/1280px-Le_sacre_coeur.jpg	CC via Wikipedia/Commons
+arc-triomphe	Arc_de_Triomphe_-_Août_2026.jpg	https://en.wikipedia.org/wiki/Arc_de_Triomphe	https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Arc_de_Triomphe_-_Ao%C3%BBt_2026.jpg/1280px-Arc_de_Triomphe_-_Ao%C3%BBt_2026.jpg	CC via Wikipedia/Commons
+brandenburg	Brandenburger_Tor_abends.jpg	https://en.wikipedia.org/wiki/Brandenburg_Gate	https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Brandenburger_Tor_abends.jpg/1280px-Brandenburger_Tor_abends.jpg	CC via Wikipedia/Commons
+trevi	Trevi_Fountain_-_Roma_cropped.jpg	https://en.wikipedia.org/wiki/Trevi_Fountain	https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Trevi_Fountain_-_Roma_cropped.jpg/1280px-Trevi_Fountain_-_Roma_cropped.jpg	CC via Wikipedia/Commons
+duomo-milano	Milan_Cathedral_from_Piazza_del_Duomo.jpg	https://en.wikipedia.org/wiki/Milan_Cathedral	https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Milan_Cathedral_from_Piazza_del_Duomo.jpg/1280px-Milan_Cathedral_from_Piazza_del_Duomo.jpg	CC via Wikipedia/Commons
+rialto	Rialto_2025_4.jpg	https://en.wikipedia.org/wiki/Rialto_Bridge	https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Rialto_2025_4.jpg/1280px-Rialto_2025_4.jpg	CC via Wikipedia/Commons
+parthenon	The_Parthenon_in_Athens.jpg	https://en.wikipedia.org/wiki/Parthenon	https://upload.wikimedia.org/wikipedia/commons/d/da/The_Parthenon_in_Athens.jpg	CC via Wikipedia/Commons
+big-ben	Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg	https://en.wikipedia.org/wiki/Big_Ben	https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/1280px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg	CC via Wikipedia/Commons
+times-square	New_york_times_square-terabass.jpg	https://en.wikipedia.org/wiki/Times_Square	https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/New_york_times_square-terabass.jpg/1280px-New_york_times_square-terabass.jpg	CC via Wikipedia/Commons
+central-park	Global_Citizen_Festival_Central_Park_New_York_City_from_NYonAir_(15351915006).jpg	https://en.wikipedia.org/wiki/Central_Park	https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Global_Citizen_Festival_Central_Park_New_York_City_from_NYonAir_%2815351915006%29.jpg/1280px-Global_Citizen_Festival_Central_Park_New_York_City_from_NYonAir_%2815351915006%29.jpg	CC via Wikipedia/Commons
+statue-liberty	Front_view_of_Statue_of_Liberty_(cropped).jpg	https://en.wikipedia.org/wiki/Statue_of_Liberty	https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/1280px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg	CC via Wikipedia/Commons
+empire-state	Empire_State_Building_(aerial_view).jpg	https://en.wikipedia.org/wiki/Empire_State_Building	https://upload.wikimedia.org/wikipedia/commons/1/10/Empire_State_Building_%28aerial_view%29.jpg	CC via Wikipedia/Commons
+golden-gate	Golden_Gate_Bridge_as_seen_from_Battery_East.jpg	https://en.wikipedia.org/wiki/Golden_Gate_Bridge	https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg/1280px-Golden_Gate_Bridge_as_seen_from_Battery_East.jpg	CC via Wikipedia/Commons
+hollywood	Hollywood_Sign,_Los_Angeles,_California.jpg	https://en.wikipedia.org/wiki/File:Hollywood_Sign,_Los_Angeles,_California.jpg	https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Hollywood_Sign%2C_Los_Angeles%2C_California.jpg/1280px-Hollywood_Sign%2C_Los_Angeles%2C_California.jpg	CC via Wikipedia/Commons
+grand-canyon	Canyon_River_Tree_(165872763).jpeg	https://en.wikipedia.org/wiki/Grand_Canyon	https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Canyon_River_Tree_%28165872763%29.jpeg/1280px-Canyon_River_Tree_%28165872763%29.jpeg	CC via Wikipedia/Commons
+iguazu-falls	Aerial_Foz_de_Iguaçu_26_Nov_2005.jpg	https://en.wikipedia.org/wiki/Iguazu_Falls	https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg/1280px-Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg	CC via Wikipedia/Commons
+sydney-harbour-bridge	Sydney_Harbour_Bridge-16_October_2025.jpg	https://en.wikipedia.org/wiki/Sydney_Harbour_Bridge	https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Sydney_Harbour_Bridge-16_October_2025.jpg/1280px-Sydney_Harbour_Bridge-16_October_2025.jpg	CC via Wikipedia/Commons
+uluru	ULURU.jpg	https://en.wikipedia.org/wiki/Uluru	https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/ULURU.jpg/1280px-ULURU.jpg	CC via Wikipedia/Commons
+namsan-tower	Namsan Tower sunset, Seoul.jpg	https://commons.wikimedia.org/wiki/File:Namsan_Tower_sunset,_Seoul.jpg	https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Namsan_Tower_sunset%2C_Seoul.jpg/1280px-Namsan_Tower_sunset%2C_Seoul.jpg	CC BY-SA 4.0
+bukhon	Bukchon_Hanok_Village_01.jpg	https://en.wikipedia.org/wiki/Bukchon_Hanok_Village	https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Bukchon_Hanok_Village_01.jpg/1280px-Bukchon_Hanok_Village_01.jpg	CC via Wikipedia/Commons
+haeundae	Haeundae_Beach_May_2024.jpg	https://en.wikipedia.org/wiki/Haeundae_Beach	https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Haeundae_Beach_May_2024.jpg/1280px-Haeundae_Beach_May_2024.jpg	CC via Wikipedia/Commons
+tokyo-skytree	Tokyo_Skytree_2014_Ⅲ.jpg	https://en.wikipedia.org/wiki/Tokyo_Skytree	https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Tokyo_Skytree_2014_%E2%85%A2.jpg/1280px-Tokyo_Skytree_2014_%E2%85%A2.jpg	CC via Wikipedia/Commons
+meiji-jingu	Meiji_Jingu_2023-3.jpg	https://en.wikipedia.org/wiki/Meiji_Shrine	https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Meiji_Jingu_2023-3.jpg/1280px-Meiji_Jingu_2023-3.jpg	CC via Wikipedia/Commons
+fushimi-inari	Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine,_Kyoto,_Japan.jpg	https://en.wikipedia.org/wiki/Fushimi_Inari-taisha	https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine%2C_Kyoto%2C_Japan.jpg/1280px-Torii_path_with_lantern_at_Fushimi_Inari_Taisha_Shrine%2C_Kyoto%2C_Japan.jpg	CC via Wikipedia/Commons
+kinkakuji	Golden_Pavilion_Kinkaku-ji_water_mirror_2024.jpg	https://en.wikipedia.org/wiki/Kinkaku-ji	https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Golden_Pavilion_Kinkaku-ji_water_mirror_2024.jpg/1280px-Golden_Pavilion_Kinkaku-ji_water_mirror_2024.jpg	CC via Wikipedia/Commons
+victoria-peak	High_West_and_Victoria_Peak_from_Victoria_Gap_(crop1).jpg	https://en.wikipedia.org/wiki/Victoria_Peak	https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg/1280px-High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg	CC via Wikipedia/Commons
+angkor-wat	Angkor_Wat.jpg	https://en.wikipedia.org/wiki/Angkor_Wat	https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Angkor_Wat.jpg/1280px-Angkor_Wat.jpg	CC via Wikipedia/Commons
