@@ -536,7 +536,7 @@
   }
 
   // ============================================== v3: free sources (Wikipedia / OSM Overpass)
-  const WP_BAD = /station|metro|subway|railway|railroad|university|college|school|academy|kindergarten|district|municipality|county|province|prefecture|\bward\b|borough|township|subdistrict|administrative|arrondissement|company|corporation|broadcasting|television|newspaper|political party|organization|agency|association|airport|air base|bus terminal|football club|baseball club|olympics|championship|disambiguation|list of|lists of|hospital|clinic|police|fire station|prison|apartment|skyscraper|residential|research institute|laboratory|battle|siege|rebellion|revolution|commune|empire|treaty|massacre|dynasty|expedition|power station|capital|city in|city of|town in|village of|\bcity\b|festival|metropolis|역$|철도역|지하철|전철|우체국|교육지원청|경찰서|시청|군청|구청|법원|세무서|검찰|우정|학교|대학교|대학|고등학교|중학교|초등학교|행정구역|자치구|병원|소방서|아파트|기업|은행|방송|정당|협회|공항|동음이의|목록|사건|전투|전쟁|반란|혁명|왕조|연구소|연구원|수도|일보|신문|축제|大学|大學|学校|學校|行政|鉄道|駅$|университет|школ|станция|вокзал|битва|война|революция/i;
+  const WP_BAD = /station|metro|subway|railway|railroad|university|college|school|academy|kindergarten|district|municipality|county|province|prefecture|\bward\b|borough|township|subdistrict|administrative|arrondissement|company|corporation|broadcasting|television|newspaper|political party|organization|agency|association|airport|air base|bus terminal|football club|baseball club|olympics|championship|disambiguation|list of|lists of|hospital|clinic|police|fire station|prison|apartment|skyscraper|residential|research institute|laboratory|battle|siege|rebellion|revolution|commune|empire|treaty|massacre|dynasty|expedition|power station|capital|city in|city of|town in|village of|\bcity\b|ancient city|former city|roman city|predecessor of|festival|metropolis|역$|철도역|지하철|전철|우체국|교육지원청|경찰서|시청|군청|구청|법원|세무서|검찰|우정|학교|대학교|대학|고등학교|중학교|초등학교|행정구역|자치구|병원|소방서|아파트|기업|은행|방송|정당|협회|공항|동음이의|목록|사건|전투|전쟁|반란|혁명|왕조|연구소|연구원|수도|의 도시|전신|일보|신문|축제|고대 도시|옛 도시|大学|大學|学校|學校|行政|鉄道|駅$|университет|школ|станция|вокзал|битва|война|революция/i;
   const WP_BAD_SUFFIX = /(?:시|군|구|부|도|읍|면|동|시청|군청|구청)$/;
   const WP_BAD_IMG = /replace_this_image|location_map|locator|flag_of|symbol|pictogram|logo|icon|seal|emblem|coat_of_arms|blank|commons-logo|question_book|wiki|map_|_map|diagram|chart|skyscraper/i;
   function wpGood(title, desc) {
@@ -544,6 +544,10 @@
     if (WP_BAD.test(t) || WP_BAD.test(d)) return false;
     if (t.length <= 14 && WP_BAD_SUFFIX.test(t)) return false;
     return true;
+  }
+  function isAbortErr(err) {
+    if (!err) return false;
+    return err.name === 'AbortError' || err.message === 'aborted' || /abort/i.test(String(err.message || ''));
   }
 
   function fetchJson(url, opts, timeoutMs, outerSignal) {
@@ -744,7 +748,7 @@
     const q = (kind === 'walk' ? OV_WALK : OV_LAND).replace(/\{r\}/g, String(Math.round(radius))).replace(/\{lat\}/g, center.lat.toFixed(5)).replace(/\{lng\}/g, center.lng.toFixed(5));
     const attempt = () => overpassQuery(q, signal).then(j => overpassItems(j, center, radius, kind));
     return attempt().catch(err => {
-      if ((signal && signal.aborted) || (err && err.message === 'aborted')) throw err;
+      if ((signal && signal.aborted) || isAbortErr(err)) throw err;
       // one quiet retry — a mirror can be briefly rate-limited (HTTP 504) and come back seconds later
       return new Promise(r => setTimeout(r, 1400)).then(() => {
         if (signal && signal.aborted) throw err;
@@ -952,7 +956,7 @@
       }).catch(err => {
         if (run !== DIS.run) return;
         DIS.wikiOk = false;
-        if (err && err.message === 'aborted') return;
+        if (isAbortErr(err)) return;
         if (window.console) console.warn('[TapAngle wiki]', err && err.message);
       }));
     }
@@ -965,7 +969,7 @@
       }).catch(err => {
         if (run !== DIS.run) return;
         DIS.osmOk = false;
-        if (err && err.message === 'aborted') return;
+        if (isAbortErr(err)) return;
         if (window.console) console.warn('[TapAngle osm]', err && err.message);
       }));
     }
