@@ -125,6 +125,9 @@
 <!-- Live discovery status pill (v3) -->
 <div id="statusPill" class="status-pill" role="status" aria-live="polite" hidden></div>
 
+<!-- v5: current zoom-pyramid level badge (L1 국가 대표 → L5 내 주변 도보) -->
+<div id="lvlBadge" class="lvl-badge" role="status" aria-live="polite" hidden></div>
+
 <!-- v4: idle globe auto-spin toggle (world view only) -->
 <button id="btnSpin" class="spin-btn glass" type="button" aria-label="Auto rotate" aria-pressed="true" title="Auto rotate">
   <svg class="ic-pause" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
@@ -202,9 +205,10 @@
   </div>
 </article>
 
-<div class="attrib">Map © Esri · Photos © Wikimedia (CC) · TapAngle</div>
+<div class="attrib">Map © Esri · Photos © Wikimedia (CC) · Places © GeoNames (CC BY 4.0) · Borders © Natural Earth · TapAngle</div>
 
 <script src="data.js"></script>
+<script src="i18n_v5.js"></script>
 <script src="seed_world.js"></script>
 <script src="country_pins.js"></script>
 <script src="vendor/maplibre-gl.js"></script>

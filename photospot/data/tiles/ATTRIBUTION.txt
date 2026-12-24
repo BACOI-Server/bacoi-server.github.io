@@ -1,0 +1,19 @@
+TapAngle v4 — 100,000 Photo-Spot Tile DB
+========================================
+Data from GeoNames (https://www.geonames.org)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+         https://creativecommons.org/licenses/by/4.0/
+
+Source files (downloaded 2026-12-24):
+- https://download.geonames.org/export/dump/allCountries.zip
+- https://download.geonames.org/export/dump/alternateNames.zip
+- https://download.geonames.org/export/dump/countryInfo.txt
+- https://download.geonames.org/export/dump/featureCodes_en.txt
+
+Modifications (CC BY 4.0, Sec. 3(a)(1)(B)): filtered by feature class/code,
+scored and balanced globally, coordinates rounded to 4 decimal places, names kept
+as published in GeoNames, re-packed as compact 5-degree grid tiles and a flat
+JSON backup.
+
+Keep this attribution (with a link to the CC BY 4.0 license) wherever the data
+is displayed or redistributed.

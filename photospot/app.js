@@ -86,7 +86,7 @@
     }
     try { localStorage.setItem(LS_CACHE3, JSON.stringify(dynCache)); } catch (e) { /* quota — memory cache keeps working */ }
   }
-  function getSpot(id) { return SPOT_BY_ID[id] || DYN.get(id) || CSPOT.get(id) || null; }
+  function getSpot(id) { return SPOT_BY_ID[id] || DYN.get(id) || CSPOT.get(id) || V5D.lod.byId.get(id) || null; }
   function dynList() { return Array.from(DYN.values()); }
   function wrapLng(l) { return ((l + 180) % 360 + 360) % 360 - 180; }
 
@@ -221,6 +221,7 @@
     paintStatus();
     try { syncCountryLang(); } catch (e) { /* ignore */ }
     try { updateSpinBtn(); } catch (e) { /* ignore */ }
+    try { if (lvlNow) updateLevelBadge(lvlNow); } catch (e) { /* ignore */ }
     if (mapReady) scheduleDiscovery(0);
     document.title = 'TapAngle · ' + U('tagline');
   }
@@ -830,9 +831,7 @@
   function updateAttrib() {
     const el = document.querySelector('.attrib');
     if (!el) return;
-    el.textContent = DYN.size > 0
-      ? 'Map © Esri · Spots © Wikimedia (CC) / © OpenStreetMap contributors · TapAngle'
-      : 'Map © Esri · Photos © Wikimedia (CC) · TapAngle';
+    el.textContent = 'Map © Esri · Photos © Wikimedia (CC) · Places © GeoNames (CC BY 4.0) · Borders © Natural Earth · TapAngle';
   }
   function paintStatus() {
     const el = document.querySelector('#statusPill');
@@ -996,7 +995,7 @@
       DIS.loading = false; DIS.wikiLoading = false; DIS.osmLoading = false; DIS.state = 'zoom';
       DIS.lastWiki = []; DIS.lastOsm = []; DIS.lastSeed = [];
       clearDynAll();
-      setStatus('zoom');
+      setStatus(z < 4.5 ? 'zoom' : 'idle');
       return;
     }
     if (DIS.ctrl) { try { DIS.ctrl.abort(); } catch (e) { /* ignore */ } }
@@ -1113,111 +1112,29 @@
   }
   function buildCountrySpots() {
     COUNTRY.forEach(c => {
-      const id = 'c:' + c.cc;
-      CSPOT.set(id, finalizeDyn({
-        id: id, src: 'country', cc: c.cc, flag: c.flag, lat: c.lat, lng: c.lng,
-        names: { ko: c.ko, en: c.en }, name: lang === 'ko' ? c.ko : c.en, desc: '',
-        thumb: c.thumb, photo: c.photo || null, credit: c.credit || 'TapAngle Pick', link: null,
-        cat: c.cat || 'attraction', emoji: CAT_EMOJI[c.cat] || '📸', time: c.time || CAT_TIME[c.cat] || 'golden',
-        kind: 'landmark', zoom: c.zoom || 12.8, featured: true, distM: 0, score: 900,
-        countryName: countryLabel(c.cc)
-      }));
+      const sp = buildCountrySpotV5(curatedToV5(c));
+      CSPOT.set(sp.id, sp);
+      if (!cpinMarkers.has(sp.id) && map) createCountryMarkerV5(curatedToV5(c), sp);
     });
+    if (!V5D.call.length) V5D.call = COUNTRY.map(curatedToV5);
   }
   function syncCountryLang() {
-    COUNTRY.forEach(c => {
+    const list = V5D.call.length ? V5D.call : COUNTRY.map(curatedToV5);
+    list.forEach(c => {
       const sp = CSPOT.get('c:' + c.cc); if (!sp) return;
-      sp.name = lang === 'ko' ? c.ko : c.en;
+      sp.name = (lang === 'ko' && c.name_ko) ? c.name_ko : c.name;
       sp.countryName = countryLabel(c.cc);
-      const mk = cpinMarkers.get(sp.id);
-      if (!mk) return;
+      const mk = cpinMarkers.get(sp.id); if (!mk) return;
       const el = mk.getElement();
-      const lab = el.querySelector('.cpin-cc');
-      if (lab) lab.textContent = sp.countryName;
-      const al = c.flag + ' ' + sp.countryName + ' · ' + sp.name;
+      const lab = el.querySelector('.cpin-cc'); if (lab) lab.textContent = sp.countryName;
+      const al = (c.flag ? c.flag + ' ' : '') + sp.countryName + ' · ' + sp.name;
       el.setAttribute('aria-label', al); el.title = al;
     });
   }
   function createCountryMarkers() {
-    if (!map || !COUNTRY.length) return;
-    COUNTRY.forEach(c => {
-      const id = 'c:' + c.cc;
-      const sp = CSPOT.get(id);
-      if (!sp) return;
-      const el = document.createElement('button');
-      el.type = 'button'; el.className = 'cpin cpin-hidden'; el.dataset.cc = c.cc; el.dataset.id = id; el.dataset.time = sp.time;
-      const al = c.flag + ' ' + sp.countryName + ' · ' + sp.name;
-      el.setAttribute('aria-label', al); el.title = al;
-      el.innerHTML =
-        '<span class="cpin-dot" aria-hidden="true"></span>' +
-        '<span class="cpin-shift"><span class="cpin-inner">' +
-          '<span class="cpin-frame">' +
-            '<img src="' + esc(c.thumb) + '" alt="" width="96" height="96" decoding="async" fetchpriority="high">' +
-            '<img class="cpin-flag" src="assets/flags/' + c.cc.toLowerCase() + '.svg" alt="' + esc(c.flag) + '" width="24" height="17">' +
-          '</span>' +
-          '<span class="cpin-label"><span class="cpin-cc"></span></span>' +
-        '</span></span>';
-      el.querySelector('.cpin-cc').textContent = sp.countryName;
-      el.addEventListener('click', e => { e.stopPropagation(); openSpot(id, { fly: true }); });
-      el.addEventListener('pointerenter', () => { el.classList.add('is-top'); });
-      el.addEventListener('pointerleave', () => { el.classList.remove('is-top'); });
-      const mk = new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, 0] }).setLngLat([c.lng, c.lat]).addTo(map);
-      cpinMarkers.set(id, mk);
-    });
-  }
-  // Globe view layout: every front-hemisphere country stays visible (never '+N' hidden across countries).
-  // Overlapping pins are fanned out radially around their true anchor; the anchor dot marks the real spot.
-  function layoutCountryPins(w, h) {
-    const cs = getComputedStyle(document.documentElement);
-    const sz = parseFloat(cs.getPropertyValue('--cpsz')) || 54;
-    const minX = sz + 16, minY = sz + 42;
-    const ratio = minX / minY;
-    const occ = !!(map.transform && typeof map.transform.isLocationOccluded === 'function');
-    const pts = [];
-    COUNTRY.forEach(cn => {
-      const id = 'c:' + cn.cc;
-      const mk = cpinMarkers.get(id);
-      if (!mk) return;
-      const el = mk.getElement();
-      let show = true;
-      if (occ) { try { if (map.transform.isLocationOccluded(new maplibregl.LngLat(cn.lng, cn.lat))) show = false; } catch (e) { /* ignore */ } }
-      let p = null;
-      if (show) {
-        try { p = map.project([cn.lng, cn.lat]); } catch (e) { p = null; }
-        if (!p || !isFinite(p.x) || !isFinite(p.y) || p.x < 18 || p.x > w - 18 || p.y < 62 || p.y > h - 52) show = false;
-      }
-      if (activeId === id) show = true;
-      el.classList.toggle('cpin-hidden', !show);
-      if (show && p) pts.push({ el: el, ax: p.x, ay: p.y, x: p.x, y: p.y });
-    });
-    for (let it = 0; it < 160; it++) {
-      let moved = false;
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          const a = pts[i], b = pts[j];
-          const dx = b.x - a.x, dy = (b.y - a.y) * ratio;
-          let d = Math.hypot(dx, dy);
-          if (d >= minX) continue;
-          let ux, uy;
-          if (d < 0.01) { const ang = i * 2.399 + j * 1.7; ux = Math.cos(ang); uy = Math.sin(ang); d = 1; }
-          else { ux = dx / d; uy = dy / d; }
-          const push = (minX - d) * 0.5 * 0.6;
-          a.x -= ux * push; a.y -= (uy / ratio) * push;
-          b.x += ux * push; b.y += (uy / ratio) * push;
-          moved = true;
-        }
-      }
-      if (!moved) break;
-    }
-    const mx = 30, mTop = 62, mBot = 40, maxOff = minX * 1.9;
-    pts.forEach(pt => {
-      let x = Math.max(mx, Math.min(w - mx, pt.x));
-      let y = Math.max(mTop, Math.min(h - mBot, pt.y));
-      const ox = x - pt.ax, oy = y - pt.ay, od = Math.hypot(ox, oy);
-      if (od > maxOff) { x = pt.ax + ox * maxOff / od; y = pt.ay + oy * maxOff / od; }
-      pt.el.style.setProperty('--cx', (x - pt.ax).toFixed(1) + 'px');
-      pt.el.style.setProperty('--cy', (y - pt.ay).toFixed(1) + 'px');
-    });
+    if (!map) return;
+    const list = V5D.call.length ? V5D.call : COUNTRY.map(curatedToV5);
+    list.forEach(c => { const sp = CSPOT.get('c:' + c.cc); if (sp) createCountryMarkerV5(c, sp); });
   }
 
   // -------------------------------------------------------------------- map
@@ -1285,7 +1202,7 @@
       goToUser: goToUser, goToWorld: goToWorld, refreshPins: updatePinVisibility,
       goArea: goArea, discoverNow: runDiscovery,
       countryPins: () => Array.from(document.querySelectorAll('.cpin')).map(e => ({
-        id: e.dataset.id, cc: e.dataset.cc, shown: !e.classList.contains('cpin-hidden'),
+        id: e.dataset.id, cc: e.dataset.cc, tier: e.dataset.tier || '1', shown: !e.classList.contains('cpin-hidden'),
         label: (e.querySelector('.cpin-cc') || {}).textContent || '',
         flag: (e.querySelector('.cpin-flag') || {}).getAttribute ? e.querySelector('.cpin-flag').getAttribute('alt') : '',
         ox: parseFloat(e.style.getPropertyValue('--cx')) || 0, oy: parseFloat(e.style.getPropertyValue('--cy')) || 0
@@ -1319,9 +1236,38 @@
           blue: [fmtClock(s.t.sunset, lng), fmtClock(s.t.dusk, lng)],
           srAz: Math.round(s.srAz), ssAz: Math.round(s.ssAz), nowAz: Math.round(s.nowAz)
         };
+      },
+      v5: () => {
+        const L = V5D.lod;
+        const cps = [...document.querySelectorAll('.cpin')];
+        const shown = cps.filter(e => !e.classList.contains('cpin-hidden'));
+        const m = map;
+        return {
+          level: lvlNow, countries: V5D.cbycc.size, callSize: V5D.call.length,
+          pins: cps.length, pinsShown: shown.length,
+          tiers: { t1: cps.filter(e => e.dataset.tier === '1').length, t2: cps.filter(e => e.dataset.tier === '2').length, t3: cps.filter(e => e.dataset.tier === '3').length },
+          pinsImages: [...document.querySelectorAll('.cpin-frame img:first-child, .cpin-flagpic, .cpin-flag')].filter(i => i.complete && i.naturalWidth > 0).length,
+          pinImgsTotal: document.querySelectorAll('.cpin-frame img:first-child, .cpin-flagpic, .cpin-flag').length,
+          lodTotal: L.items.length, lodShown: L.shown, lodLoading: !!L.loading, lodMarkers: L.markers.size,
+          lodItems: L.items.slice(0, 90).map(x => ({ id: x.id, name: x.name, level: x.level, distM: x.distM != null ? Math.round(x.distM) : null, thumb: !!x.thumb, photo: !!x.photo, cc: x.cc || null, lat: x.lat, lng: x.lng, desc: (x.desc || '').slice(0, 40), link: x.link || '', credit: x.credit || '', kind: x.kind })),
+          borders: (() => { try { return !!m.getSource('v5-borders'); } catch (e) { return false; } })(),
+          borderLayers: (() => { try { return ['v5-border-line', 'v5-border-hl', 'v5-country-fill'].map(id => !!m.getLayer(id)); } catch (e) { return []; } })(),
+          bordersData: V5D.borderDataKey, hl: V5D.hoverCC || activeCC(),
+          tilesLoaded: V5D.tileCache.size, citiesLoaded: V5D.cityCache.size,
+          atmo: { ok: atmoState.ok, cx: Math.round(atmoState.cx), cy: Math.round(atmoState.cy), r: Math.round(atmoState.r) },
+          atmoVars: (() => { const cs = getComputedStyle(document.documentElement); return [cs.getPropertyValue('--globe-d').trim(), cs.getPropertyValue('--globe-cx').trim(), cs.getPropertyValue('--globe-cy').trim()]; })(),
+          worldView: document.body.classList.contains('world-view'), noFit: document.body.classList.contains('atmo-nofit'), zoomLabels: document.body.classList.contains('cpin-zoomlabels'),
+          lastLayoutMs: V5D.lastLayoutMs || null
+        };
       }
     };
     map.on('load', onMapLoad);
+    // v5: keep the atmosphere ring glued to the rendered globe disc on every frame; lock pitch in globe view
+    map.on('render', () => { if (mapReady && map.getZoom() < 4.6) { try { syncAtmo(); } catch (e) { /* ignore */ } } });
+    map.on('style.load', () => { try { addBorderLayers(); } catch (e) { /* ignore */ } });
+    map.on('move', () => { if (mapReady && map.getZoom() < 4.5 && map.getPitch() > 0.01) { try { map.setPitch(0); } catch (e) { /* ignore */ } } });
+    map.on('mousemove', hoverCountryAt);
+    map.getCanvas().addEventListener('mouseleave', () => { try { setHoverCC(null); } catch (e) { /* ignore */ } });
     map.on('move', updatePinVisibility);
     // v4: MapLibre blends mercator↔globe over a projection transition — re-run the country layout when it settles
     map.on('projectiontransition', () => { try { updatePinVisibility(true); } catch (e) { /* ignore */ } });
@@ -1364,7 +1310,7 @@
     const st = baseMode === 'sat' ? SAT_STYLE : (darkStyleJson || SAT_STYLE);
     if (baseMode === 'dark' && !darkStyleJson) return;
     map.setStyle(st, { diff: baseMode === 'sat' ? false : true });
-    map.once('styledata', () => { updatePinVisibility(); });
+    map.once('styledata', () => { try { addBorderLayers(); } catch (e) { /* ignore */ } updatePinVisibility(); });
   }
   function toggleBase() {
     baseMode = baseMode === 'dark' ? 'sat' : 'dark';
@@ -1408,21 +1354,20 @@
     if (spinning && force !== true && nowMs - lastVisAt < 110) return;   // light throttled refresh while auto-spinning
     lastVisAt = nowMs;
     const z = map.getZoom();
-    const world = z < 5;                     // v4: globe (country pins) below z5, area spots at z>=5
+    const world = z < 4.5;                   // v5: globe (L1 · country representatives) below z4.5
     document.body.classList.toggle('world-view', world);
     const showAll = !world && z >= 4.6;
+    // v5: pyramid level badge + lazy data loading
+    try {
+      const lv = levelFor(z);
+      if (lv !== lvlNow) { lvlNow = lv; updateLevelBadge(lv); scheduleLod(0); }
+      if (z >= 4.4) ensureV5Mid();
+      if (z >= 4.2 && !V5D.borders50) loadBorders50();
+      if (z < 4.2 && V5D.borderDataKey === '50' && V5D.borders) refreshBorderSource();
+    } catch (e) { /* ignore */ }
     const c = map.getCenter();
     const w = window.innerWidth, h = window.innerHeight;
-    if (world) {
-      // keep the blue atmosphere ring glued to the rendered globe disc + exact viewport centre
-      const gd = GLOBE_K * Math.pow(2, z - 1.5);
-      let pc = { x: w / 2, y: h / 2 };
-      try { pc = map.project([c.lng, c.lat]); } catch (e) { /* ignore */ }
-      const root = document.documentElement.style;
-      root.setProperty('--globe-d', gd.toFixed(1) + 'px');
-      root.setProperty('--globe-cx', pc.x.toFixed(1) + 'px');
-      root.setProperty('--globe-cy', pc.y.toFixed(1) + 'px');
-    }
+    if (world) { try { syncAtmo(); } catch (e) { /* ignore */ } }
     let ps = 0.86;
     if (z >= 14) ps = 0.92;
     else if (z >= 10) ps = 0.82;
@@ -1501,7 +1446,7 @@
       if (best && bestD < boxW * 1.25) clusters[best.id] = (clusters[best.id] || 0) + 1;
     });
     // ---- v4: country representative pins on the globe — one per country, fanned out when close, never '+N' hidden
-    if (world && cpinMarkers.size) layoutCountryPins(w, h);
+    if (world && cpinMarkers.size) { try { layoutCountryPinsV5(w, h); } catch (e) { /* ignore */ } }
     else if (!world && cpinMarkers.size) cpinMarkers.forEach(mk => mk.getElement().classList.add('cpin-hidden'));
     // ---- v3: dynamic pins (Wikimedia / OSM) — intent filter, declutter, cap
     const dynOn = z >= 5 && DYN.size > 0;
@@ -1535,6 +1480,8 @@
     } else {
       dynMarkers.forEach(mk => mk.getElement().classList.add('dpin-hidden'));
     }
+    // ---- v5: LOD pins (L2–L5) — photo pins when a CC thumb exists, clean category badge otherwise
+    try { applyLodVisibility(w, h, z, placed); } catch (err) { if (window.console) console.warn('[TapAngle lod-vis]', err && err.message); }
     // hide the 'you' dot when a spot pin sits right on top of it
     if (userMarker && userLoc) {
       const up = map.project([userLoc.lng, userLoc.lat]);
@@ -1604,6 +1551,7 @@
     } catch (e) { /* ignore */ }
     try { previewSeeds(); } catch (err) { if (window.console) console.error('preview', err && err.message); }
     try { updatePinVisibility(); } catch (err) { if (window.console) console.error('pinUpdate', err && err.message); }
+    try { scheduleLod(140); } catch (e) { /* ignore */ }
     // user-driven move (drag / wheel / pinch) → the bottom strip follows this area
     try {
       if (performance.now() - lastCanvasGesture < 4500 && !activeId && map.getZoom() >= 8) {
@@ -1966,8 +1914,8 @@
       photo.classList.add('no-photo');
     }
     const credit = $('#sheetCredit');
-    credit.textContent = d.src === 'wiki' ? 'Wikimedia · CC' : d.src === 'seed' ? 'TapAngle Pick' : d.src === 'country' ? (d.credit || 'TapAngle Pick') : 'OpenStreetMap';
-    credit.classList.toggle('is-photo', d.src === 'wiki' || (d.src === 'country' && /Wikimedia/.test(d.credit || '')));
+    credit.textContent = d.src === 'wiki' ? 'Wikimedia · CC' : d.src === 'seed' ? 'TapAngle Pick' : d.src === 'country' ? (d.credit || 'TapAngle Pick') : d.src === 'lod' ? (d.credit || (pic ? 'Wikimedia · CC' : U5('geoCredit'))) : 'OpenStreetMap';
+    credit.classList.toggle('is-photo', d.src === 'wiki' || (d.src === 'lod' && !!pic) || (d.src === 'country' && /Wikimedia/.test(d.credit || '')));
     $('#sheetName').textContent = d.name || '';
     $('#sheetTimePill').innerHTML = '<span>' + D.timeIcon[d.time] + ' ' + esc(D.timeNames[d.time][lang]) + '</span> <bdi>' + esc(d.clock) + '</bdi>';
     const az = ((d.az || 0) % 360 + 360) % 360;
@@ -1982,6 +1930,7 @@
     const sun = d.sun && d.sun.valid ? d.sun : sunTimesAt(d.lat, d.lng);
     const srcLabel = d.src === 'wiki' ? 'Wikimedia · CC' : d.src === 'seed' ? '★ ' + esc(U('topPicks'))
       : d.src === 'country' ? '<img class="pill-flag" src="assets/flags/' + String(d.cc || '').toLowerCase() + '.svg" alt="' + esc(d.flag || '') + '">' + esc((d.flag ? d.flag + ' ' : '') + (d.countryName || ''))
+      : d.src === 'lod' ? '<b>L' + (d.level || 2) + '</b> · ' + esc(U5(levelKey(d.level || 2)))
       : 'OpenStreetMap';
     const kindBadge = '<span class="pill pill-kind' + (d.kind === 'walk' ? ' is-walk' : '') + '">' + (d.kind === 'walk' ? '🚶 ' + esc(U('walk')) : '🏛 ' + esc(U('landmark'))) + '</span>' +
       '<span class="pill pill-src">' + srcLabel + '</span>';
@@ -2017,13 +1966,13 @@
     $('#linkKakao').href = 'https://map.kakao.com/link/to/' + encodeURIComponent(d.name || '') + ',' + d.lat + ',' + d.lng;
     $('#sponsorChip').hidden = true;
     const src = $('#sheetSource');
-    if (d.src === 'seed' || d.src === 'country') {
+    if (d.src === 'seed' || ((d.src === 'country' || d.src === 'lod') && !d.link)) {
       src.hidden = true;
       src.removeAttribute('href');
     } else {
       src.hidden = false;
       src.href = d.link || '#';
-      src.textContent = U('sourceLink') + ' · ' + (d.src === 'wiki' ? 'Wikimedia' : 'OpenStreetMap (ODbL)') + ' ↗';
+      src.textContent = U('sourceLink') + ' · ' + (d.src === 'wiki' ? 'Wikimedia' : (d.src === 'lod' || d.src === 'country') ? 'Wikipedia' : 'OpenStreetMap (ODbL)') + ' ↗';
       src.target = '_blank';
     }
     const multi = activeList.length > 1;
@@ -2034,6 +1983,11 @@
   }
   function listForSpot(spot, provided) {
     if (provided && provided.length > 1 && provided.indexOf(spot.id) !== -1) return provided.slice();
+    if (spot.src === 'lod') {
+      const l = V5D.lod.items.map(d => d.id);
+      if (l.indexOf(spot.id) !== -1) return l;
+      return [spot.id];
+    }
     if (spot.src) {
       const l = dynList().sort((a, b) => dynRank(b, map.getZoom()) - dynRank(a, map.getZoom())).map(d => d.id).slice(0, 20);
       return l.indexOf(spot.id) !== -1 ? l : [spot.id];
@@ -2078,6 +2032,8 @@
     dynMarkers.forEach((m, k) => m.getElement().classList.toggle('active', k === id));
     cpinMarkers.forEach((m, k) => m.getElement().classList.toggle('active', k === id));
     renderSheet(id);
+    try { if (s.src && !s.photo && !s.thumb) enrichPhoto(s); } catch (e) { /* ignore */ }
+    try { applyHighlight(); } catch (e) { /* ignore */ }
     const sheet = $('#sheet');
     sheet.hidden = false;
     // make sure the opening transition plays
@@ -2118,6 +2074,7 @@
     markers.forEach(m => m.getElement().classList.remove('active'));
     dynMarkers.forEach(m => m.getElement().classList.remove('active'));
     cpinMarkers.forEach(m => m.getElement().classList.remove('active'));
+    try { applyHighlight(); } catch (e) { /* ignore */ }
     zeroPad();
     const sheet = $('#sheet');
     sheet.classList.remove('open');
@@ -2252,6 +2209,993 @@
     });
   }
 
+  // ============================================================ v5: 251-country globe + 5-level zoom pyramid + borders
+  const V5 = window.TAPANGLE_V5 || { ui: {} };
+  const U5 = key => { const m = V5.ui[key]; return (m && (m[lang] || m.en)) || key; };
+  const V5D = {
+    countries: null, call: [], cbycc: new Map(),
+    admin1: null, citiesIdx: null, cityById: null, top600: null, top600ByCC: {},
+    cityCache: new Map(), tileCache: new Map(), tileLoading: new Set(), cityLoading: new Set(),
+    borders: null, borders50: null, borders50Loading: false, borderDataKey: '',
+    hoverCC: null,
+    lod: { level: 0, items: [], byId: new Map(), markers: new Map(), timer: 0, loading: false, shown: 0 },
+    livePhoto: new Map()
+  };
+  let lvlNow = 0;
+  let v5BasePromise = null, v5MidPromise = null;
+  let atmoState = { ok: false, cx: 0, cy: 0, r: 0 };
+
+  function jget(url) {
+    return fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function levelFor(z) { return z < 4.5 ? 1 : z < 6.8 ? 2 : z < 9.5 ? 3 : z < 12.5 ? 4 : 5; }
+  function levelKey(l) { return 'lvl' + l; }
+  function updateLevelBadge(l) {
+    const el = $('#lvlBadge');
+    if (!el) return;
+    el.dataset.lvl = String(l);
+    el.hidden = false;
+    el.innerHTML = '<b>L' + l + '</b><i aria-hidden="true"></i><span>' + esc(U5(levelKey(l))) + '</span>' + (V5D.lod.loading ? '<em class="lvl-spin" aria-hidden="true"></em>' : '');
+    el.setAttribute('aria-label', 'L' + l + ' · ' + U5(levelKey(l)));
+  }
+
+  // ------------------------------------------------------------ data loading
+  function ensureV5Base() {
+    if (v5BasePromise) return v5BasePromise;
+    v5BasePromise = Promise.all([
+      jget('data/v4/country_all.json').then(j => { mergeCountriesV5(j); }).catch(e => { if (window.console) console.warn('[TapAngle v5] country_all', e && e.message); }),
+      jget('data/borders.geojson').then(j => { V5D.borders = j; addBorderLayers(); }).catch(e => { if (window.console) console.warn('[TapAngle v5] borders', e && e.message); })
+    ]).then(() => { try { updatePinVisibility(true); } catch (e) { /* ignore */ } });
+    return v5BasePromise;
+  }
+  function ensureV5Mid() {
+    if (v5MidPromise) return v5MidPromise;
+    v5MidPromise = Promise.all([
+      jget('data/v4/index_cities.json').then(j => {
+        V5D.citiesIdx = j.cities;
+        V5D.cityById = {};
+        j.cities.forEach(c => { V5D.cityById[c.id] = c; });
+      }),
+      jget('data/v4/world_top600.json').then(j => { V5D.top600 = j.spots; }),
+      jget('data/v4/country_admin1.json').then(j => { V5D.admin1 = j.c; })
+    ]).then(() => {
+      const bycc = {};
+      if (V5D.top600) V5D.top600.forEach(s => { const c = V5D.cityById && V5D.cityById[s.city_id]; const cc = c ? c.country : ''; if (cc) { (bycc[cc] = bycc[cc] || []).push(s); } });
+      V5D.top600ByCC = bycc;
+      scheduleLod(0);
+    }).catch(e => { if (window.console) console.warn('[TapAngle v5] mid data', e && e.message); v5MidPromise = null; });
+    return v5MidPromise;
+  }
+  function loadBorders50() {
+    if (V5D.borders50 || V5D.borders50Loading) return;
+    V5D.borders50Loading = true;
+    jget('data/borders_50m.geojson').then(j => {
+      V5D.borders50 = j;
+      V5D.borders50Loading = false;
+      refreshBorderSource();
+    }).catch(e => { V5D.borders50Loading = false; if (window.console) console.warn('[TapAngle v5] borders50', e && e.message); });
+  }
+
+  // ------------------------------------------------------------ country spots (251)
+  function curatedToV5(c) {
+    return { cc: c.cc, flag: c.flag, tier: 1, lat: c.lat, lng: c.lng, name: c.en, name_ko: c.ko, cat: c.cat || 'attraction', time: c.time || 'golden', zoom: c.zoom || 12.8, thumb: c.thumb, photo: c.photo || '', credit: c.credit || 'TapAngle Pick', desc: '', wiki: '', n: 0, a1: 0, area: 0 };
+  }
+  function buildCountrySpotV5(c) {
+    const id = 'c:' + c.cc;
+    const cat = c.cat || 'attraction';
+    const nm = (lang === 'ko' && c.name_ko) ? c.name_ko : c.name;
+    return finalizeDyn({
+      id: id, src: 'country', cc: c.cc, flag: c.flag || '', lat: c.lat, lng: c.lng,
+      names: { ko: c.name_ko || c.name, en: c.name }, name: nm, nameKo: c.name_ko || '', nameEn: c.name,
+      desc: c.desc || '', thumb: c.thumb || '', photo: c.photo || '', credit: c.credit || '', link: c.wiki || '',
+      cat: cat, emoji: CAT_EMOJI[cat] || '📸', time: c.time || CAT_TIME[cat] || 'golden',
+      kind: 'landmark', zoom: c.zoom || 12.8, featured: true, distM: 0, score: 900,
+      countryName: countryLabel(c.cc), tier: c.tier || 1
+    });
+  }
+  function countryFlagSrc(cc) { return 'assets/flags/' + String(cc || '').toLowerCase() + '.svg'; }
+  function createCountryMarkerV5(c, sp) {
+    if (!map || cpinMarkers.has(sp.id)) return;
+    const tier = c.tier || 1;
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'cpin cpin-t' + tier + ' cpin-hidden';
+    el.dataset.cc = c.cc; el.dataset.id = sp.id; el.dataset.time = sp.time; el.dataset.tier = String(tier);
+    const al = (c.flag ? c.flag + ' ' : '') + sp.countryName + ' · ' + sp.name;
+    el.setAttribute('aria-label', al); el.title = al;
+    const flag = countryFlagSrc(c.cc);
+    const noFlag = c.cc === 'AN';
+    if (noFlag) el.classList.add('cpin-noflag');
+    if (tier === 1) {
+      el.innerHTML =
+        '<span class="cpin-dot" aria-hidden="true"></span>' +
+        '<span class="cpin-shift"><span class="cpin-inner">' +
+          '<span class="cpin-frame">' +
+            '<img src="' + esc(sp.thumb) + '" alt="" width="96" height="96" decoding="async" fetchpriority="high">' +
+            '<img class="cpin-flag" src="' + flag + '" alt="' + esc(c.flag || '') + '" width="24" height="17">' +
+          '</span>' +
+          '<span class="cpin-label"><span class="cpin-cc"></span></span>' +
+        '</span></span>';
+    } else if (tier === 2) {
+      el.innerHTML =
+        '<span class="cpin-dot" aria-hidden="true"></span>' +
+        '<span class="cpin-shift"><span class="cpin-inner">' +
+          '<span class="cpin-frame">' +
+            '<img src="' + esc(sp.thumb || sp.photo || '') + '" alt="" width="72" height="72" decoding="async" loading="lazy">' +
+            '<img class="cpin-flag" src="' + flag + '" alt="' + esc(c.flag || '') + '" width="20" height="14">' +
+          '</span>' +
+          '<span class="cpin-label"><span class="cpin-cc"></span></span>' +
+        '</span></span>';
+    } else {
+      el.innerHTML =
+        '<span class="cpin-dot" aria-hidden="true"></span>' +
+        '<span class="cpin-shift"><span class="cpin-inner">' +
+          '<span class="cpin-frameflag">' + (noFlag ? '<b class="cpin-ccflag">AN</b>' : '<img class="cpin-flagpic" src="' + flag + '" alt="' + esc(c.flag || '') + '" width="22" height="15" decoding="async" loading="lazy">') + '</span>' +
+          '<span class="cpin-label"><span class="cpin-cc"></span></span>' +
+        '</span></span>';
+    }
+    const ccEl = el.querySelector('.cpin-cc');
+    if (ccEl) ccEl.textContent = sp.countryName;
+    const fimg = el.querySelector('.cpin-flag, .cpin-flagpic');
+    if (fimg) fimg.addEventListener('error', () => { el.classList.add('cpin-noflag'); });
+    el.addEventListener('click', e => { e.stopPropagation(); openSpot(sp.id, { fly: true }); });
+    el.addEventListener('pointerenter', () => { el.classList.add('is-top'); setHoverCC(c.cc); });
+    el.addEventListener('pointerleave', () => { el.classList.remove('is-top'); setHoverCC(null); });
+    const mk = new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, 0] }).setLngLat([c.lng, c.lat]).addTo(map);
+    cpinMarkers.set(sp.id, mk);
+  }
+  function mergeCountriesV5(j) {
+    if (!j || !Array.isArray(j.countries)) return;
+    V5D.countries = j.countries;
+    V5D.cbycc.clear();
+    j.countries.forEach(c => { V5D.cbycc.set(c.cc, c); });
+    V5D.call = j.countries.slice().sort((a, b) => ((a.tier || 1) - (b.tier || 1)) || ((b.n || 0) - (a.n || 0)));
+    j.countries.forEach(c => {
+      const sp = buildCountrySpotV5(c);
+      CSPOT.set(sp.id, sp);
+      if (map && !cpinMarkers.has(sp.id)) createCountryMarkerV5(c, sp);
+    });
+    syncCountryLang();
+  }
+
+  // ------------------------------------------------------------ globe layout (all 251 countries, never hidden)
+  function layoutCountryPinsV5(w, h) {
+    const list = V5D.call.length ? V5D.call : COUNTRY.map(curatedToV5);
+    if (!list.length) return;
+    const cs = getComputedStyle(document.documentElement);
+    const sz1 = parseFloat(cs.getPropertyValue('--cpsz')) || 54;
+    const mobGlobe = w <= 560;
+    const sizeOf = t => t === 3 ? (mobGlobe ? 14 : 18) : t === 2 ? Math.round(sz1 * 0.63) : sz1;
+    const occ = !!(map.transform && typeof map.transform.isLocationOccluded === 'function');
+    const pts = [];
+    for (const cn of list) {
+      const id = 'c:' + cn.cc;
+      const mk = cpinMarkers.get(id);
+      if (!mk) continue;
+      const el = mk.getElement();
+      const tier = cn.tier || 1;
+      const sz = sizeOf(tier);
+      let show = true;
+      if (occ) { try { if (map.transform.isLocationOccluded(new maplibregl.LngLat(cn.lng, cn.lat))) show = false; } catch (e) { /* ignore */ } }
+      let p = null;
+      if (show) {
+        try { p = map.project([cn.lng, cn.lat]); } catch (e) { p = null; }
+        const mx = tier === 3 ? 10 : 16, myT = tier === 3 ? 42 : 54, myB = tier === 3 ? 34 : 46;
+        if (!p || !isFinite(p.x) || !isFinite(p.y) || p.x < mx || p.x > w - mx || p.y < myT || p.y > h - myB) show = false;
+      }
+      if (activeId === id) show = true;
+      el.classList.toggle('cpin-hidden', !show);
+      if (show && p) pts.push({
+        el: el, cc: cn.cc, tier: tier, sz: sz, ax: p.x, ay: p.y, x: p.x, y: p.y,
+        r: tier === 1 ? sz * 0.5 + 6 : tier === 2 ? sz * 0.5 + 5 : sz * 0.62 + 4,
+        mob: tier === 1 ? 0.30 : tier === 2 ? 0.46 : 0.72
+      });
+    }
+    const n = pts.length;
+    const t0 = performance.now();
+    let maxR = 0;
+    for (const pt of pts) { if (pt.r > maxR) maxR = pt.r; }
+    const sweep = 2 * maxR;
+    const order = pts.map((_, i) => i);
+    for (let it = 0; it < 700; it++) {
+      let moved = false;
+      order.sort((i, j) => pts[i].x - pts[j].x);
+      for (let ii = 0; ii < n; ii++) {
+        const i = order[ii], a = pts[i];
+        for (let jj = ii + 1; jj < n; jj++) {
+          const j = order[jj], b = pts[j];
+          const dx = b.x - a.x;
+          if (dx > sweep) break;
+          const dy = b.y - a.y;
+          const md = a.r + b.r;
+          if (dx > md || dy > md || dy < -md) continue;
+          const d2 = dx * dx + dy * dy;
+          if (d2 >= md * md) continue;
+          let d = Math.sqrt(d2), ux, uy;
+          if (d < 0.01) { const ang = (i * 2.399 + j * 1.7) % 6.283; ux = Math.cos(ang); uy = Math.sin(ang); d = 1; }
+          else { ux = dx / d; uy = dy / d; }
+          const push = (md - d) * 0.6;
+          const wa = a.mob / (a.mob + b.mob);
+          a.x -= ux * push * wa; a.y -= uy * push * wa;
+          b.x += ux * push * (1 - wa); b.y += uy * push * (1 - wa);
+          moved = true;
+        }
+      }
+      if (it < 420) for (const pt of pts) { pt.x += (pt.ax - pt.x) * 0.0016; pt.y += (pt.ay - pt.y) * 0.0016; }
+      for (const pt of pts) {
+        const bmx = pt.tier === 3 ? 8 : 14, bt = pt.tier === 3 ? 38 : 46, bb = pt.tier === 3 ? 26 : 28;
+        pt.x = Math.max(bmx, Math.min(w - bmx, pt.x));
+        pt.y = Math.max(bt, Math.min(h - bb, pt.y));
+      }
+      if (!moved && it > 20) break;
+    }
+    V5D.lastLayoutMs = Math.round((performance.now() - t0) * 10) / 10;
+    for (const pt of pts) {
+      const mx = pt.tier === 3 ? 12 : 22, mTop = pt.tier === 3 ? 40 : 56, mBot = pt.tier === 3 ? 30 : 36;
+      let x = Math.max(mx, Math.min(w - mx, pt.x));
+      let y = Math.max(mTop, Math.min(h - mBot, pt.y));
+      const gR = atmoState.ok ? atmoState.r : 300;
+      const baseOff = pt.tier === 1 ? 190 : pt.tier === 2 ? (w <= 560 ? 175 : 150) : (w <= 560 ? 185 : 140);
+      const maxOff = w <= 560 ? baseOff : Math.min(baseOff, Math.max(60, gR * 0.62));
+      const ox = x - pt.ax, oy = y - pt.ay, od = Math.hypot(ox, oy);
+      if (od > maxOff) { x = pt.ax + ox * maxOff / od; y = pt.ay + oy * maxOff / od; }
+      pt.el.style.setProperty('--cx', (x - pt.ax).toFixed(1) + 'px');
+      pt.el.style.setProperty('--cy', (y - pt.ay).toFixed(1) + 'px');
+    }
+    document.body.classList.toggle('cpin-zoomlabels', !!map && map.getZoom() >= 3.45);
+  }
+
+  // ------------------------------------------------------------ atmosphere ring synced to the rendered globe disc (every frame)
+  function destPoint(lat, lng, brg, dd) {
+    const R = Math.PI / 180;
+    const d = dd * R, br = brg * R, la1 = lat * R, lo1 = lng * R;
+    const la2 = Math.asin(Math.max(-1, Math.min(1, Math.sin(la1) * Math.cos(d) + Math.cos(la1) * Math.sin(d) * Math.cos(br))));
+    const lo2 = lo1 + Math.atan2(Math.sin(br) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
+    return [lo2 / R, la2 / R];
+  }
+  function globeDiscNow() {
+    if (!map || !mapReady) return null;
+    const z = map.getZoom();
+    if (z >= 5.0) return null;
+    const c = map.getCenter();
+    let p0;
+    try { p0 = map.project([c.lng, c.lat]); } catch (e) { return null; }
+    if (!p0 || !isFinite(p0.x) || !isFinite(p0.y)) return null;
+    const TH = [60, 66, 72, 76, 79, 82, 85, 88];
+    const BR = [0, 45, 90, 135, 180, 225, 270, 315];
+    const sil = [];
+    for (const b of BR) {
+      let best = null, bestR = 0;
+      for (const th of TH) {
+        let q = null;
+        try { q = map.project(destPoint(c.lat, c.lng, b, th)); } catch (e) { continue; }
+        if (!q || !isFinite(q.x) || !isFinite(q.y)) continue;
+        const r = Math.hypot(q.x - p0.x, q.y - p0.y);
+        if (r > bestR) { bestR = r; best = q; }
+      }
+      if (best && bestR > 20) sil.push(best);
+    }
+    if (sil.length < 6) return null;
+    let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0, sz = 0;
+    const n = sil.length;
+    for (const q of sil) { const x = q.x, y = q.y, zz = x * x + y * y; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; sxz += x * zz; syz += y * zz; sz += zz; }
+    const M = [[sxx, sxy, sx, sxz], [sxy, syy, sy, syz], [sx, sy, n, sz]];
+    for (let i = 0; i < 3; i++) {
+      const piv = M[i][i];
+      if (Math.abs(piv) < 1e-9) return null;
+      for (let j = i; j < 4; j++) M[i][j] /= piv;
+      for (let k = 0; k < 3; k++) { if (k !== i) { const f = M[k][i]; for (let j = i; j < 4; j++) M[k][j] -= f * M[i][j]; } }
+    }
+    const A = M[0][3], B = M[1][3], C = M[2][3];
+    const cx = A / 2, cy = B / 2, rr = C + cx * cx + cy * cy;
+    if (!isFinite(rr) || rr <= 0) return null;
+    const r = Math.sqrt(rr);
+    if (r < 60 || r > Math.max(window.innerWidth, window.innerHeight) * 3) return null;
+    let bad = 0;
+    for (const q of sil) { const d = Math.hypot(q.x - cx, q.y - cy); if (Math.abs(d - r) > r * 0.14) bad++; }
+    if (bad > 2) return null;
+    return { cx: cx, cy: cy, r: r };
+  }
+  function syncAtmo() {
+    if (!mapReady || !map) return;
+    const z = map.getZoom();
+    const world = z < 4.5;
+    document.body.classList.toggle('world-view', world);
+    if (!world) return;
+    const d = globeDiscNow();
+    const root = document.documentElement.style;
+    if (!d) { document.body.classList.add('atmo-nofit'); atmoState.ok = false; return; }
+    document.body.classList.remove('atmo-nofit');
+    atmoState = { ok: true, cx: d.cx, cy: d.cy, r: d.r };
+    root.setProperty('--globe-cx', d.cx.toFixed(1) + 'px');
+    root.setProperty('--globe-cy', d.cy.toFixed(1) + 'px');
+    root.setProperty('--globe-d', (d.r * 2).toFixed(1) + 'px');
+  }
+
+  // ------------------------------------------------------------ country borders (Natural Earth, local geojson)
+  function currentBorderData() {
+    if (map && map.getZoom && map.getZoom() >= 4.2 && V5D.borders50) return V5D.borders50;
+    return V5D.borders || null;
+  }
+  function firstSymbolLayerId() {
+    try {
+      const layers = map.getStyle().layers || [];
+      for (const l of layers) { if (l.type === 'symbol') return l.id; }
+    } catch (e) { /* ignore */ }
+    return undefined;
+  }
+  function addBorderLayers() {
+    if (!map || !mapReady) return;
+    const data = currentBorderData();
+    if (!data) return;
+    try {
+      if (!map.getSource('v5-borders')) map.addSource('v5-borders', { type: 'geojson', data: data });
+      V5D.borderDataKey = data === V5D.borders50 ? '50' : '110';
+      if (!map.getSource('v5-hl')) map.addSource('v5-hl', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      const before = firstSymbolLayerId();
+      if (!map.getLayer('v5-country-fill')) map.addLayer({ id: 'v5-country-fill', type: 'fill', source: 'v5-borders', paint: { 'fill-color': '#8fcaff', 'fill-opacity': 0.001 } }, before);
+      if (!map.getLayer('v5-border-line')) map.addLayer({
+        id: 'v5-border-line', type: 'line', source: 'v5-borders',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': 'rgba(196, 228, 255, 0.62)',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.7, 3.5, 0.9, 5, 1.1, 7, 1.35, 10, 1.75, 14, 2.15],
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.95, 6, 0.86, 12, 0.66],
+          'line-blur': 0.15
+        }
+      }, before);
+      if (!map.getLayer('v5-border-hl')) map.addLayer({
+        id: 'v5-border-hl', type: 'line', source: 'v5-hl',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': 'rgba(232, 246, 255, 0.96)', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.5, 5, 2.0, 10, 2.6], 'line-blur': 0.15 }
+      }, before);
+      applyHighlight();
+    } catch (e) { /* style not ready */ }
+  }
+  function refreshBorderSource() {
+    if (!map || !mapReady) return;
+    const data = currentBorderData();
+    if (!data) return;
+    try {
+      const src = map.getSource('v5-borders');
+      const key = data === V5D.borders50 ? '50' : '110';
+      if (src) { if (V5D.borderDataKey !== key) { src.setData(data); V5D.borderDataKey = key; } }
+      else addBorderLayers();
+      applyHighlight();
+    } catch (e) { /* ignore */ }
+  }
+  function activeCC() {
+    if (!activeId) return null;
+    const s = getSpot(activeId);
+    if (!s) return null;
+    if (s.cc) return s.cc;
+    if (s.country) return s.country;
+    return null;
+  }
+  function setHoverCC(cc) {
+    if (V5D.hoverCC === cc) return;
+    V5D.hoverCC = cc;
+    applyHighlight();
+  }
+  function applyHighlight() {
+    if (!map || !mapReady) return;
+    try {
+      const src = map.getSource('v5-hl');
+      if (!src) return;
+      const cc = V5D.hoverCC || activeCC();
+      const feats = [];
+      if (cc) {
+        const data = V5D.borders50 || V5D.borders;
+        if (data) { for (const f of data.features) { if (f.properties && f.properties.iso === cc) feats.push(f); } }
+      }
+      src.setData({ type: 'FeatureCollection', features: feats });
+    } catch (e) { /* ignore */ }
+  }
+  function hoverCountryAt(e) {
+    if (!map || !mapReady) return;
+    const z = map.getZoom();
+    if (z > 9.5) { setHoverCC(null); return; }
+    try {
+      const fs = map.queryRenderedFeatures(e.point, { layers: ['v5-country-fill'] });
+      const cc = (fs && fs.length && fs[0].properties) ? (fs[0].properties.iso || '') : '';
+      setHoverCC(cc || null);
+      map.getCanvas().style.cursor = cc ? 'pointer' : '';
+    } catch (err) { /* ignore */ }
+  }
+
+  // ------------------------------------------------------------ LOD data helpers
+  const GEO_CAT = { CA: 'castle', HI: 'historic', RE: 'temple', CU: 'museum', LM: 'tower', MT: 'peak', WA: 'waterfall', CO: 'beach', PK: 'park' };
+  function geoRefineCat(g, name) {
+    const t = String(name || '');
+    if (/bridge|viaduct|pont\b|puente\b/i.test(t)) return 'bridge';
+    if (/lighthouse|phare|faro\b/i.test(t)) return 'lighthouse';
+    if (/church|cathedral|basilica|chapel|mosque|masjid|abbey|monastery|kirche/i.test(t)) return 'church';
+    if (/temple|shrine|pagoda|\bwat\b|stupa/i.test(t)) return 'temple';
+    if (/lake\b|\bloch\b|\blac\b/i.test(t)) return 'lake';
+    if (/falls\b|waterfall/i.test(t)) return 'waterfall';
+    if (/beach/i.test(t)) return 'beach';
+    if (/island|\bisle\b|atoll|reef/i.test(t)) return 'island';
+    if (/museum|gallery/i.test(t)) return 'museum';
+    if (/palace|citadel|kremlin|fortress|\bfort\b|castle/i.test(t)) return 'castle';
+    if (/tower|spire|obelisk/i.test(t)) return 'tower';
+    if (/mountain|\bmt\.?\b|peak|volcano|summit/i.test(t)) return 'peak';
+    if (/park|reserve|garden/i.test(t)) return 'park';
+    if (/ruin|archaeolog|ancient|monument|memorial|tomb|pyramid/i.test(t)) return 'historic';
+    return GEO_CAT[g] || 'landmark';
+  }
+  function tileIdAt(lat, lng) {
+    const s = Math.floor(lat / 5) * 5, w = Math.floor(lng / 5) * 5;
+    const ns = s < 0 ? 'S' + String(Math.abs(s)).padStart(2, '0') : 'N' + String(s).padStart(2, '0');
+    const ew = w < 0 ? 'W' + String(Math.abs(w)).padStart(3, '0') : 'E' + String(w).padStart(3, '0');
+    return ns + ew;
+  }
+  function tileIdsForBounds(b) {
+    let s = Math.max(-89, b.getSouth()), n = Math.min(89, b.getNorth());
+    const spanL = Math.abs(b.getEast() - b.getWest());
+    const padLat = Math.min(3, Math.max(0, n - s) * 0.12), padLng = Math.min(3, spanL * 0.12);
+    s -= padLat; n += padLat;
+    let w = b.getWest() - padLng, e = b.getEast() + padLng;
+    if (spanL >= 359) { w = -180; e = 180; }
+    const ids = [];
+    const a = Math.floor(s / 5) * 5, bt = Math.floor((n - 0.0001) / 5) * 5;
+    const l0 = Math.floor(w / 5) * 5, l1 = Math.floor((e - 0.0001) / 5) * 5;
+    for (let la = a; la <= bt; la += 5) {
+      for (let lo = l0; lo <= l1; lo += 5) {
+        ids.push(tileIdAt(la + 0.01, (((lo + 0.01) + 180) % 360 + 360) % 360 - 180));
+        if (ids.length > 40) return Array.from(new Set(ids));
+      }
+    }
+    return Array.from(new Set(ids));
+  }
+  function ensureTile(id) {
+    if (V5D.tileCache.has(id)) return true;
+    if (V5D.tileLoading.has(id)) return false;
+    V5D.tileLoading.add(id);
+    jget('data/tiles/' + id + '.json').then(j => {
+      const spots = (j && Array.isArray(j.s)) ? j.s.map((a, i) => ({ i: i, name: a[0], lat: a[1], lng: a[2], gcat: a[3], cc: a[4] })) : [];
+      V5D.tileCache.set(id, { t: Date.now(), id: id, spots: spots });
+    }).catch(() => { V5D.tileCache.set(id, { t: Date.now(), id: id, spots: [], missing: true }); })
+      .then(() => { V5D.tileLoading.delete(id); scheduleLod(40); });
+    return false;
+  }
+  function ensureCity(id) {
+    if (V5D.cityCache.has(id)) return true;
+    if (V5D.cityLoading.has(id)) return false;
+    V5D.cityLoading.add(id);
+    jget('data/v4/cities/' + id + '.json').then(j => {
+      V5D.cityCache.set(id, { t: Date.now(), spots: (j && j.spots) || [] });
+    }).catch(() => { V5D.cityCache.set(id, { t: Date.now(), spots: [] }); })
+      .then(() => { V5D.cityLoading.delete(id); scheduleLod(40); });
+    return false;
+  }
+  function scheduleLod(delay) {
+    clearTimeout(V5D.lod.timer);
+    V5D.lod.timer = setTimeout(() => { try { computeLod(); } catch (e) { if (window.console) console.warn('[TapAngle lod]', e && e.message); } }, delay == null ? 140 : delay);
+  }
+  function boundsBox(b) {
+    let w = b.getWest(), e = b.getEast();
+    if (e < w) e += 360;
+    return { s: b.getSouth(), n: b.getNorth(), w: w, e: e };
+  }
+  function inBox(lat, lng, box, pad) {
+    const p = pad || 0;
+    const dLat = Math.abs(box.n - box.s) * p, dLng = Math.abs(box.e - box.w) * p;
+    if (lat < box.s - dLat || lat > box.n + dLat) return false;
+    let lo = lng;
+    while (lo < box.w - dLng) lo += 360;
+    while (lo > box.e + dLng + 360) lo -= 360;
+    if (lo > box.e + dLng && lo - 360 >= box.w - dLng) lo -= 360;
+    return lo >= box.w - dLng && lo <= box.e + dLng;
+  }
+  function metersPerPx(z, lat) {
+    return 40075016.7 * Math.max(0.08, Math.cos(lat * Math.PI / 180)) / (512 * Math.pow(2, z));
+  }
+  function citiesInView(b) {
+    if (!V5D.citiesIdx) return [];
+    const box = boundsBox(b);
+    const out = [];
+    for (const c of V5D.citiesIdx) {
+      const padKm = (c.bbox_km || 10) + 2;
+      const dLat = padKm / 111, dLng = padKm / (111 * Math.max(0.2, Math.cos(c.lat * Math.PI / 180)));
+      if (c.lat < box.s - dLat || c.lat > box.n + dLat) continue;
+      let lo = c.lng;
+      while (lo < box.w - 180) lo += 360;
+      while (lo > box.w + 180) lo -= 360;
+      if (lo < box.w - dLng || lo > box.e + dLng) continue;
+      out.push(c);
+    }
+    out.sort((a, b) => b.n - a.n);
+    return out;
+  }
+  function ticketMeta(cc) {
+    const c = V5D.cbycc.get(cc);
+    const a = V5D.admin1 && V5D.admin1[cc];
+    return { a1: (c && c.a1) || (a && a.a1) || 1, area: (c && c.area) || 0, n: (c && c.n) || (a && a.n) || 0 };
+  }
+  function capForCountry(cc, vA1) {
+    const m = ticketMeta(cc);
+    const bigA1 = Math.sqrt(Math.max(1, m.a1) / 10);
+    const bigArea = Math.sqrt(Math.max(1, m.area) / 400000);
+    const factor = Math.max(1, Math.pow(bigA1, 0.7) * Math.max(1, Math.pow(bigArea, 0.45)));
+    let cap = Math.round(10 * factor);
+    cap = Math.max(cap, 10 + Math.min(8, vA1 || 0));
+    return Math.max(10, Math.min(48, cap));
+  }
+  const LOD_BAD = /shootings?|mid-air|collision|disaster|theft|riots?|massacre|bombing|crash|murder|kidnap|protest|election|treaty|hostage|battle|assassination|explosion|accident|incident|church of christ|kingdom hall|westboro|bureau|prison|cemetery|hospital|high school|university|etched in stone|memorial to|\bwar\b/i;
+  function finishLodItems(raws) {
+    const items = [];
+    const seen = new Set();
+    for (const r of raws) {
+      const id = 'lod:' + r.key;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      if (r.level === 2 && LOD_BAD.test(r.name || '')) continue;
+      const it = Object.assign({}, r, { id: id, src: 'lod' });
+      if (!it.cat) it.cat = geoRefineCat(it.geoCat, it.name);
+      if (!it.emoji) it.emoji = CAT_EMOJI[it.cat] || '📸';
+      if (!it.time) it.time = CAT_TIME[it.cat] || 'golden';
+      if (!it.photo && it.thumb) it.photo = it.thumb;
+      const lp = V5D.livePhoto.get(id);
+      if (lp) {
+        if (!it.photo) it.photo = lp.thumb;
+        if (!it.thumb) it.thumb = lp.thumb;
+        if (!it.desc && lp.desc) it.desc = lp.desc;
+        if ((!it.credit || it.src === 'lod') && lp) it.credit = 'Wikimedia · CC';
+        if (!it.link && lp.pageid) it.link = 'https://en.wikipedia.org/?curid=' + lp.pageid;
+      }
+      if (!it.credit) it.credit = it.thumb ? (it.thumb.indexOf('assets/') === 0 ? 'TapAngle Pick' : 'Wikimedia · CC') : '';
+      finalizeDyn(it);
+      items.push(it);
+    }
+    return items;
+  }
+  function lodApply(items) {
+    const L = V5D.lod;
+    const keep = new Map();
+    items.forEach(it => keep.set(it.id, it));
+    L.markers.forEach((mk, id) => { if (!keep.has(id)) { try { mk.remove(); } catch (e) { /* ignore */ } L.markers.delete(id); } });
+    L.items = items;
+    L.byId = keep;
+    L.items.forEach(it => { if (!L.markers.has(it.id)) createLodMarker(it); else syncLodMarker(it); });
+    L.loading = false;
+    updateLevelBadge(lvlNow);
+    updatePinVisibility();
+  }
+  function createLodMarker(it) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'dpin lpin ' + (it.thumb ? 'dpin-photo' : 'dpin-badge') + (it.kind === 'landmark' ? ' dpin-landmark' : '');
+    el.dataset.id = it.id; el.dataset.time = it.time || 'golden'; el.dataset.lvl = String(it.level || lvlNow);
+    if ((it.level || 0) >= 5) el.classList.add('lpin-lab');
+    const hasDist = it.distM != null && (it.level || 0) >= 4;
+    el.innerHTML =
+      '<span class="dpin-kind" aria-hidden="true">★</span>' +
+      (hasDist ? '<span class="lpin-dist">' + esc(fmtDist(it.distM / 1000)) + '</span>' : '') +
+      '<span class="dpin-inner">' +
+        '<span class="dpin-frame">' +
+          (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" width="96" height="96" decoding="async" loading="lazy">' : '') +
+          '<span class="dpin-emoji" aria-hidden="true">' + (it.emoji || '📸') + '</span>' +
+        '</span>' +
+        '<span class="dpin-label"></span>' +
+      '</span>';
+    const lbl = el.querySelector('.dpin-label');
+    if (lbl) lbl.textContent = it.name || '';
+    el.setAttribute('aria-label', it.name || '');
+    const im = el.querySelector('img');
+    if (im) im.addEventListener('error', () => { el.classList.add('dpin-noimg'); });
+    el.addEventListener('click', e => { e.stopPropagation(); openSpot(it.id, { fly: true, list: V5D.lod.items.map(x => x.id) }); });
+    el.addEventListener('pointerenter', () => { if (it.cc) setHoverCC(it.cc); });
+    el.addEventListener('pointerleave', () => { if (it.cc) setHoverCC(null); });
+    const mk = new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, 0] }).setLngLat([it.lng, it.lat]).addTo(map);
+    V5D.lod.markers.set(it.id, mk);
+  }
+  function syncLodMarker(it) {
+    const mk = V5D.lod.markers.get(it.id);
+    if (!mk) return;
+    const el = mk.getElement();
+    el.dataset.time = it.time || 'golden';
+    el.classList.toggle('dpin-landmark', it.kind === 'landmark');
+    el.classList.toggle('lpin-lab', (it.level || 0) >= 5);
+    const lbl = el.querySelector('.dpin-label');
+    if (lbl) lbl.textContent = it.name || '';
+    const dis = el.querySelector('.lpin-dist');
+    if (dis) dis.textContent = (it.distM != null && (it.level || 0) >= 4) ? fmtDist(it.distM / 1000) : '';
+    if (it.thumb && !el.classList.contains('dpin-photo')) {
+      el.classList.remove('dpin-badge'); el.classList.add('dpin-photo'); el.classList.remove('dpin-noimg');
+      const frame = el.querySelector('.dpin-frame');
+      if (frame && !frame.querySelector('img')) {
+        const im = document.createElement('img');
+        im.src = it.thumb; im.alt = ''; im.width = 96; im.height = 96; im.loading = 'lazy'; im.decoding = 'async';
+        im.addEventListener('error', () => el.classList.add('dpin-noimg'));
+        frame.insertBefore(im, frame.firstChild);
+      }
+    }
+  }
+  function coveredByDyn(d, dlist) {
+    for (const o of dlist) { if (o && Math.abs(o.lat - d.lat) < 0.003 && Math.abs(o.lng - d.lng) < 0.003 && haversine(o.lat, o.lng, d.lat, d.lng) * 1000 < 130) return true; }
+    return false;
+  }
+  function coveredByCurated(d) {
+    for (const s of SPOTS) { if (Math.abs(s.lat - d.lat) < 0.003 && Math.abs(s.lng - d.lng) < 0.003 && haversine(s.lat, s.lng, d.lat, d.lng) * 1000 < 220) return true; }
+    return false;
+  }
+  function lodRank(d, z) {
+    let s = d.score || 0;
+    if (activeId === d.id) s += 2000;
+    if (d.thumb) s += 15;
+    if ((d.level || 0) >= 4) s -= (d.distM || 0) * ((d.level || 0) >= 5 ? 0.012 : 0.002);
+    return s;
+  }
+  function applyLodVisibility(w, h, z, placed) {
+    const L = V5D.lod;
+    if (!L.items.length) {
+      if (L.markers.size) L.markers.forEach(mk => mk.getElement().classList.add('dpin-hidden'));
+      L.shown = 0;
+      return;
+    }
+    const mobile = w <= 560;
+    const dCap = lvlNow === 2 ? (mobile ? 34 : 56) : lvlNow === 3 ? (mobile ? 24 : 44) : lvlNow === 4 ? (mobile ? 14 : 22) : (mobile ? 9 : 14);
+    const ds = z >= 15 ? 50 : z >= 13 ? 42 : 36;
+    const sorted = L.items.slice().sort((a, b) => lodRank(b, z) - lodRank(a, z));
+    const dPlaced = [];
+    const dlist = DYN.size ? dynList() : [];
+    let shown = 0;
+    for (const d of sorted) {
+      let show = true;
+      const p = map.project([d.lng, d.lat]);
+      if (p.x < -40 || p.x > w + 40 || p.y < 28 || p.y > h + 40) show = false;
+      if (show && activeIntent && !dynMatchesIntent(d)) show = false;
+      if (show && d.id !== activeId) {
+        if (coveredByDyn(d, dlist) || coveredByCurated(d)) show = false;
+      }
+      if (show && d.id !== activeId && shown >= dCap) show = false;
+      if (show) {
+        const bw = z < 15 ? ds + 8 : ds + 26, bh = z < 15 ? ds + 8 : ds + 30;
+        const r = { x1: p.x - bw / 2, x2: p.x + bw / 2, y1: p.y - ds / 2 - 4, y2: p.y + bh - ds / 2 };
+        for (const q of placed) { if (r.x1 < q.r.x2 + 2 && r.x2 > q.r.x1 - 2 && r.y1 < q.r.y2 + 2 && r.y2 > q.r.y1 - 2) { show = false; break; } }
+        if (show) for (const q of dPlaced) { if (r.x1 < q.x2 + 2 && r.x2 > q.x1 - 2 && r.y1 < q.y2 + 2 && r.y2 > q.y1 - 2) { show = false; break; } }
+        if (show) { dPlaced.push(r); shown++; }
+      }
+      if (d.id === activeId) show = true;
+      const mk = L.markers.get(d.id);
+      if (mk) mk.getElement().classList.toggle('dpin-hidden', !show);
+    }
+    L.shown = shown;
+  }
+
+  // ------------------------------------------------------------ LOD compute per level
+  function computeLod() {
+    if (!mapReady || !map) return;
+    const z = map.getZoom();
+    const lv = levelFor(z);
+    const L = V5D.lod;
+    if (lv !== lvlNow) { lvlNow = lv; updateLevelBadge(lv); }
+    if (lv === 1) { if (L.items.length || L.markers.size) lodApply([]); else { L.loading = false; } return; }
+    if (!V5D.admin1 || !V5D.top600 || !V5D.citiesIdx) {
+      L.loading = true; updateLevelBadge(lv);
+      ensureV5Mid();
+      return;
+    }
+    let b;
+    try { b = map.getBounds(); } catch (e) { return; }
+    const box = boundsBox(b);
+    const center = map.getCenter();
+    let missing = 0;
+    if (lv >= 3) {
+      const cities = citiesInView(b);
+      cities.slice(0, 8).forEach(c => { if (!V5D.cityCache.has(c.id)) { if (!ensureCity(c.id)) missing++; } });
+      const tids = tileIdsForBounds(b);
+      tids.forEach(t => { if (!V5D.tileCache.has(t)) { if (!ensureTile(t)) missing++; } });
+      if (missing) { L.loading = true; updateLevelBadge(lv); return; }
+    }
+    let raws = [];
+    if (lv === 2) raws = lodL2(z, box, center);
+    else if (lv === 3) raws = lodL3(z, box, center);
+    else if (lv === 4) raws = lodL4(z, box, center);
+    else raws = lodL5(z, box, center);
+    lodApply(finishLodItems(raws));
+  }
+
+  function lodL2(z, box, center) {
+    const mobile = window.innerWidth <= 560;
+    const globalCap = mobile ? 26 : 64;
+    const groups = {};
+    const g = cc => (groups[cc] = groups[cc] || { admin1: {}, cands: [] });
+    // admin1 reps in view (1 per admin1 code)
+    for (const cc in V5D.admin1) {
+      const a = V5D.admin1[cc];
+      if (!a || !a.r) continue;
+      for (const r of a.r) {
+        if (!inBox(r[2], r[3], box, 0.1)) continue;
+        const e = g(cc);
+        const code = r[0] || '0';
+        if (!e.admin1[code] || r[5] > e.admin1[code].score) e.admin1[code] = { name: r[1], lat: r[2], lng: r[3], gcat: r[4], score: r[5] || 0, wiki: r[6] };
+      }
+    }
+    // world_top600 CC spots in view
+    for (const cc in V5D.top600ByCC) {
+      for (const s of V5D.top600ByCC[cc]) {
+        if (!inBox(s.lat, s.lng, box, 0.1)) continue;
+        g(cc).cands.push(s);
+      }
+    }
+    const out = [];
+    for (const cc in groups) {
+      const e = groups[cc];
+      const vA1 = Object.keys(e.admin1).length;
+      const cap = capForCountry(cc, vA1);
+      const used = [];
+      const dup = (lat, lng, m) => used.some(u => haversine(u[0], u[1], lat, lng) * 1000 < m);
+      const list = [];
+      const codes = Object.keys(e.admin1).sort((a, b) => e.admin1[b].score - e.admin1[a].score);
+      for (const code of codes) {
+        const r = e.admin1[code];
+        let pick = null, src = 'a';
+        for (const s of e.cands) {
+          if (s._used || !s.thumb) continue;
+          if (haversine(s.lat, s.lng, r.lat, r.lng) <= 28) { pick = s; src = 't'; break; }
+        }
+        if (!pick) pick = r;
+        if (src === 't') pick._used = true;
+        if (dup(pick.lat, pick.lng, 18)) continue;
+        used.push([pick.lat, pick.lng]);
+        list.push(src === 't'
+          ? { key: 't:' + pick.id, cc: cc, name: pick.name, name_ko: pick.name_ko || '', lat: pick.lat, lng: pick.lng, cat: pick.cat || 'landmark', thumb: pick.thumb || '', wiki: pick.wiki_url || '', desc: pick.desc_short || '', credit: pick.src === 'curated' ? 'TapAngle Pick' : 'Wikimedia · CC', score: 230 + (pick.thumb ? 12 : 0), level: 2, kind: 'landmark' }
+          : { key: 'a:' + cc + ':' + code, cc: cc, name: pick.name, lat: pick.lat, lng: pick.lng, geoCat: pick.gcat, wiki: '', desc: '', score: 210 + (pick.score || 0) * 2, level: 2, kind: 'landmark' });
+      }
+      // fill with remaining world_top600 spots (photo spots)
+      const rest = e.cands.filter(s => !s._used && s.thumb).sort((a, b) => (b.thumb ? 1 : 0) - (a.thumb ? 1 : 0));
+      for (const s of rest) {
+        if (list.length >= cap) break;
+        if (dup(s.lat, s.lng, 18)) continue;
+        used.push([s.lat, s.lng]);
+        list.push({ key: 't:' + s.id, cc: cc, name: s.name, name_ko: s.name_ko || '', lat: s.lat, lng: s.lng, cat: s.cat || 'landmark', thumb: s.thumb || '', wiki: s.wiki_url || '', desc: s.desc_short || '', credit: s.src === 'curated' ? 'TapAngle Pick' : 'Wikimedia · CC', score: 130, level: 2, kind: 'landmark' });
+      }
+      // fill with admin1 tops from 100k
+      if (list.length < cap && V5D.admin1[cc] && V5D.admin1[cc].t) {
+        for (const t of V5D.admin1[cc].t) {
+          if (list.length >= cap) break;
+          if (!inBox(t[1], t[2], box, 0.1)) continue;
+          if (dup(t[1], t[2], 18)) continue;
+          used.push([t[1], t[2]]);
+          list.push({ key: 'x:' + cc + ':' + t[1].toFixed(2) + ',' + t[2].toFixed(2), cc: cc, name: t[0], lat: t[1], lng: t[2], geoCat: t[3], score: 90 + (t[4] || 0), level: 2, kind: 'landmark' });
+        }
+      }
+      if (list.length) out.push({ cc: cc, cap: cap, list: list });
+    }
+    if (!out.length) return [];
+    out.sort((a, b) => ticketMeta(b.cc).n - ticketMeta(a.cc).n);
+    const selected = [];
+    out.forEach(o => { selected.push(Object.assign({}, o.list[0])); });
+    let remain = globalCap - selected.length;
+    if (remain > 0) {
+      const raw = out.map(o => Math.max(0, Math.min(o.cap, o.list.length) - 1));
+      const weights = raw.map(w => Math.pow(w, 1.6));          // big countries (large cap) take a visibly larger share
+      const sumW = weights.reduce((a, b) => a + b, 0);
+      if (sumW > 0) {
+        const given = weights.map((w, i) => Math.min(raw[i], Math.floor(remain * w / sumW)));
+        let left = remain - given.reduce((a, b) => a + b, 0);
+        const order = out.map((o, i) => i).sort((a, b) => ((remain * weights[b] / sumW - given[b]) - (remain * weights[a] / sumW - given[a])));
+        for (const i of order) { if (left <= 0) break; if (given[i] < raw[i]) { given[i]++; left--; } }
+        out.forEach((o, i) => {
+          const take = Math.min(o.cap, o.list.length, 1 + given[i]);
+          for (let k = 1; k < take; k++) selected.push(Object.assign({}, o.list[k]));
+        });
+      }
+    }
+    return selected;
+  }
+
+  function citySpotRaw(c, s, level) {
+    return {
+      key: 'c:' + s.id, cc: c.country, name: s.name, name_ko: s.name_ko || '', lat: s.lat, lng: s.lng, cat: s.cat || 'landmark',
+      thumb: s.thumb || '', wiki: s.wiki_url || '', desc: s.desc_short || '',
+      credit: s.thumb ? ((s.src === 'curated' || (s.thumb || '').indexOf('assets/') === 0) ? 'TapAngle Pick' : 'Wikimedia · CC') : 'TapAngle Pick',
+      score: 150 + (s.thumb ? 25 : 0) + (s.src === 'curated' ? 15 : 0), level: level, kind: 'landmark', city: c.id
+    };
+  }
+  function tileSpotRaw(tid, t, s, level) {
+    return {
+      key: 'g:' + tid + ':' + s.i, cc: s.cc, name: s.name, lat: s.lat, lng: s.lng, geoCat: s.gcat, thumb: '', wiki: '', desc: '',
+      score: (GEO_CAT[s.gcat] ? 3 : 1) * 4 + (s.gcat === 'CA' || s.gcat === 'HI' ? 8 : 0), level: level, kind: 'landmark'
+    };
+  }
+
+  function lodL3(z, box, center) {
+    const mobile = window.innerWidth <= 560;
+    const globalCap = mobile ? 24 : 44;
+    const cities = citiesInView(map.getBounds()).slice(0, 6);
+    const mpp = metersPerPx(z, center.lat);
+    const minM = Math.max(350, mpp * 26);
+    const items = [];
+    const placedLL = [];
+    const dup = (lat, lng, m) => placedLL.some(u => haversine(u[0], u[1], lat, lng) * 1000 < m);
+    const take = it => { placedLL.push([it.lat, it.lng]); items.push(it); };
+    const pools = [];
+    for (const c of cities) {
+      const cc = V5D.cityCache.get(c.id);
+      if (!cc) continue;
+      const spots = cc.spots.filter(s => inBox(s.lat, s.lng, box, 0.05));
+      const sorted = spots.slice().sort((a, b) => ((b.thumb ? 1 : 0) - (a.thumb ? 1 : 0)) || ((b.src === 'curated' ? 1 : 0) - (a.src === 'curated' ? 1 : 0)));
+      const pick = [];
+      for (const s of sorted) {
+        if (pick.length >= 10) break;
+        if (pick.some(p => haversine(p.lat, p.lng, s.lat, s.lng) * 1000 < minM)) continue;
+        pick.push(s);
+      }
+      if (pick.length) pools.push(pick.map(s => citySpotRaw(c, s, 3)));
+    }
+    let more = true;
+    while (more && items.length < globalCap) {
+      more = false;
+      for (const pool of pools) {
+        if (!pool.length) continue;
+        const it = pool.shift();
+        if (dup(it.lat, it.lng, minM * 0.6)) continue;
+        take(it);
+        if (items.length >= globalCap) break;
+        more = true;
+      }
+    }
+    if (items.length < globalCap) {
+      const tids = tileIdsForBounds(map.getBounds());
+      const tiles = tids.map(t => V5D.tileCache.get(t)).filter(Boolean);
+      const cand = [];
+      for (const t of tiles) for (const s of t.spots) { if (inBox(s.lat, s.lng, box, 0.05)) cand.push(tileSpotRaw(t.id, t, s, 3)); }
+      cand.sort((a, b) => (b.score - haversine(center.lat, center.lng, b.lat, b.lng) * 6) - (a.score - haversine(center.lat, center.lng, a.lat, a.lng) * 6));
+      for (const it of cand) {
+        if (items.length >= globalCap) break;
+        if (dup(it.lat, it.lng, minM)) continue;
+        take(it);
+      }
+    }
+    return items;
+  }
+
+  function lodL4(z, box, center) {
+    const mobile = window.innerWidth <= 560;
+    const cap = mobile ? 9 : 13;
+    const mpp = metersPerPx(z, center.lat);
+    const minM = Math.max(260, mpp * 40);
+    const items = [];
+    const placedLL = [];
+    const dup = (lat, lng, m) => placedLL.some(u => haversine(u[0], u[1], lat, lng) * 1000 < m);
+    const cand = [];
+    // city spots inside view (CC thumbnails first)
+    const cities = citiesInView(map.getBounds()).slice(0, 4);
+    for (const c of cities) {
+      const cc = V5D.cityCache.get(c.id);
+      if (!cc) continue;
+      for (const s of cc.spots) {
+        if (!inBox(s.lat, s.lng, box, 0.04)) continue;
+        const r = citySpotRaw(c, s, 4);
+        const dist = haversine(center.lat, center.lng, s.lat, s.lng) * 1000;
+        r.distM = dist; r.score += 60;
+        if (dist < 900) r.kind = 'walk';
+        cand.push(r);
+      }
+    }
+    // tile spots inside view
+    const tids = tileIdsForBounds(map.getBounds());
+    const tiles = tids.map(t => V5D.tileCache.get(t)).filter(Boolean);
+    for (const t of tiles) for (const s of t.spots) {
+      if (!inBox(s.lat, s.lng, box, 0.04)) continue;
+      const r = tileSpotRaw(t.id, t, s, 4);
+      const dist = haversine(center.lat, center.lng, s.lat, s.lng) * 1000;
+      r.distM = dist;
+      r.score = r.score * 6 - Math.min(120, dist * 0.02);
+      if (dist < 900) r.kind = 'walk';
+      cand.push(r);
+    }
+    cand.sort((a, b) => b.score - a.score);
+    for (const it of cand) {
+      if (items.length >= cap) break;
+      if (dup(it.lat, it.lng, minM)) continue;
+      placedLL.push([it.lat, it.lng]); items.push(it);
+    }
+    return items;
+  }
+
+  function lodL5(z, box, center) {
+    const mobile = window.innerWidth <= 560;
+    const cap = mobile ? 8 : 10;
+    const wpx = window.innerWidth, hpx = window.innerHeight;
+    const mpp = metersPerPx(z, center.lat);
+    const diagM = mpp * Math.hypot(wpx, hpx) / 2;
+    const radiusM = Math.max(350, Math.min(3200, diagM * 0.85));
+    const minM = Math.max(50, mpp * 30);
+    const items = [];
+    const placedLL = [];
+    const dup = (lat, lng, m) => placedLL.some(u => haversine(u[0], u[1], lat, lng) * 1000 < m);
+    const cand = [];
+    const cities = citiesInView(map.getBounds()).slice(0, 3);
+    for (const c of cities) {
+      const cc = V5D.cityCache.get(c.id);
+      if (!cc) continue;
+      for (const s of cc.spots) {
+        const dist = haversine(center.lat, center.lng, s.lat, s.lng) * 1000;
+        if (dist > radiusM) continue;
+        const r = citySpotRaw(c, s, 5);
+        r.distM = dist; r.kind = dist < 1200 ? 'walk' : 'landmark';
+        cand.push(r);
+      }
+    }
+    const tids = tileIdsForBounds(map.getBounds());
+    const tiles = tids.map(t => V5D.tileCache.get(t)).filter(Boolean);
+    for (const t of tiles) for (const s of t.spots) {
+      const dist = haversine(center.lat, center.lng, s.lat, s.lng) * 1000;
+      if (dist > radiusM) continue;
+      const r = tileSpotRaw(t.id, t, s, 5);
+      r.distM = dist; r.kind = dist < 1200 ? 'walk' : 'landmark';
+      cand.push(r);
+    }
+    // nearest first (photo spots get a small head start so the card has a real picture)
+    cand.sort((a, b) => (a.distM - (a.thumb ? 60 : 0)) - (b.distM - (b.thumb ? 60 : 0)));
+    for (const it of cand) {
+      if (items.length >= cap) break;
+      if (dup(it.lat, it.lng, minM)) continue;
+      placedLL.push([it.lat, it.lng]); items.push(it);
+    }
+    return items;
+  }
+
+  // ------------------------------------------------------------ live Wikipedia photo for spots without a bundled thumbnail
+  function pickWikiPhoto(j) {
+    const pages = (j && j.query && j.query.pages) ? Object.keys(j.query.pages).map(k => j.query.pages[k]) : [];
+    const cands = [];
+    for (const p of pages) {
+      const title = String(p.title || '');
+      const desc = String(p.description || '').trim();
+      if (!wpGood(title, desc)) continue;
+      const th = (p.thumbnail && p.thumbnail.source) ? String(p.thumbnail.source) : '';
+      const file = p.pageimage || '';
+      if (!th || WP_BAD_IMG.test(file || th)) continue;
+      const c = (p.coordinates && p.coordinates[0]) || null;
+      cands.push({ title: title, desc: desc, thumb: th.split('?')[0], pageid: p.pageid, lat: c ? c.lat : null, lng: c ? c.lon : null });
+    }
+    return cands.length ? cands[0] : null;
+  }
+  function fetchWikiThumbNear(lat, lng, radiusM) {
+    const langs2 = lang === 'en' ? ['en'] : [lang, 'en'];
+    const tryOne = lg => {
+      const params = new URLSearchParams({
+        action: 'query', format: 'json', origin: '*', generator: 'geosearch',
+        ggscoord: lat.toFixed(5) + '|' + lng.toFixed(5), ggsradius: String(Math.round(radiusM)), ggslimit: '10', ggsnamespace: '0',
+        prop: 'pageimages|description|coordinates', piprop: 'thumbnail|name', pithumbsize: '960', pilimit: 'max'
+      });
+      return fetchJson('https://' + lg + '.wikipedia.org/w/api.php?' + params.toString(), { method: 'GET', mode: 'cors' }, 6000, null);
+    };
+    return tryOne(langs2[0]).then(j => {
+      const hit = pickWikiPhoto(j);
+      if (hit || langs2.length < 2) return hit;
+      return tryOne('en').then(j2 => pickWikiPhoto(j2));
+    }).catch(() => null);
+  }
+  function applyLivePhoto(spot, hit) {
+    if (!spot || !hit) return;
+    if (!spot.photo) spot.photo = hit.thumb;
+    if (!spot.thumb) spot.thumb = hit.thumb;
+    if (!spot.credit || spot.src === 'lod') spot.credit = 'Wikimedia · CC';
+    if (!spot.desc && hit.desc) spot.desc = hit.desc;
+    if (!spot.link && hit.pageid) spot.link = 'https://en.wikipedia.org/?curid=' + hit.pageid;
+    V5D.livePhoto.set(spot.id, hit);
+    if (spot.src === 'lod') { const mk = V5D.lod.markers.get(spot.id); if (mk) syncLodMarker(spot); }
+    if (activeId === spot.id) renderSheet(spot.id);
+  }
+  function enrichPhoto(spot) {
+    if (!spot || spot._enriching || spot.photo || spot.thumb) return;
+    const old = cacheGet('ph:' + spot.id);
+    if (old) { applyLivePhoto(spot, old); return; }
+    spot._enriching = true;
+    const rM = spot.src === 'lod' ? (spot.level >= 5 ? 450 : spot.level >= 4 ? 1200 : 3000) : 8000;
+    fetchWikiThumbNear(spot.lat, spot.lng, rM).then(hit => {
+      spot._enriching = false;
+      if (!hit) return;
+      cacheSet('ph:' + spot.id, hit);
+      applyLivePhoto(spot, hit);
+    }).catch(() => { spot._enriching = false; });
+  }
+
   // -------------------------------------------------------------------- boot
   function boot() {
     document.body.classList.add('intro-active');
@@ -2265,6 +3209,7 @@
       return;
     }
     initMap();
+    try { ensureV5Base(); } catch (e) { /* ignore */ }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

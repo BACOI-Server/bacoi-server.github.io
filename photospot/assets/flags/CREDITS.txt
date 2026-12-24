@@ -1,2 +1,4 @@
-TapAngle v4 — country flag icons (assets/flags/*.svg)
-Source: flagcdn.com (free, public-domain flag artwork; https://flagcdn.com). Downloaded 2026-12-24 for offline use.
+TapAngle v5 — country flag icons (assets/flags/*.svg|png)
+Source: flagcdn.com (free, public-domain flag artwork)
+Curated 37 flags: original TapAngle v4 set
+Total flags: 250
