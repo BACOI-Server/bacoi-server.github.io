@@ -1248,6 +1248,10 @@
           tiers: { t1: cps.filter(e => e.dataset.tier === '1').length, t2: cps.filter(e => e.dataset.tier === '2').length, t3: cps.filter(e => e.dataset.tier === '3').length },
           pinsImages: [...document.querySelectorAll('.cpin-frame img:first-child, .cpin-flagpic, .cpin-flag')].filter(i => i.complete && i.naturalWidth > 0).length,
           pinImgsTotal: document.querySelectorAll('.cpin-frame img:first-child, .cpin-flagpic, .cpin-flag').length,
+          photoPins: document.querySelectorAll('.cpin-frame > img:first-child').length,
+          photosLoaded: [...document.querySelectorAll('.cpin-frame > img:first-child')].filter(i => i.complete && i.naturalWidth > 0).length,
+          flagOnlyPins: cps.filter(e => !e.querySelector('.cpin-frame > img:first-child')).length,
+          flagBadges: document.querySelectorAll('.cpin .cpin-flag').length,
           lodTotal: L.items.length, lodShown: L.shown, lodLoading: !!L.loading, lodMarkers: L.markers.size,
           l2: V5D.l2Stats || null, l2CC: V5D.l2CC || null,
           lodByCC: (() => { const m = {}; L.items.forEach(x => { if (!x.cc) return; const mk = L.markers.get(x.id); if (mk && !mk.getElement().classList.contains('dpin-hidden')) m[x.cc] = (m[x.cc] || 0) + 1; }); return m; })(),
@@ -2337,7 +2341,6 @@
     el.setAttribute('aria-label', al); el.title = al;
     const flag = countryFlagSrc(c.cc);
     const noFlag = c.cc === 'AN';
-    if (noFlag) el.classList.add('cpin-noflag');
     if (tier === 1) {
       el.innerHTML =
         '<span class="cpin-dot" aria-hidden="true"></span>' +
@@ -2359,10 +2362,14 @@
           '<span class="cpin-label"><span class="cpin-cc"></span></span>' +
         '</span></span>';
     } else {
+      // v5.2 — tier 3: real-photo round pin + small flag badge (never flag-only)
       el.innerHTML =
         '<span class="cpin-dot" aria-hidden="true"></span>' +
         '<span class="cpin-shift"><span class="cpin-inner">' +
-          '<span class="cpin-frameflag">' + (noFlag ? '<b class="cpin-ccflag">AN</b>' : '<img class="cpin-flagpic" src="' + flag + '" alt="' + esc(c.flag || '') + '" width="22" height="15" decoding="async" loading="lazy">') + '</span>' +
+          '<span class="cpin-frame">' +
+            '<img src="' + esc(sp.thumb || sp.photo || '') + '" alt="" width="64" height="64" decoding="async" loading="lazy">' +
+            (noFlag ? '<b class="cpin-flag cpin-ccflag" aria-hidden="true">AN</b>' : '<img class="cpin-flag" src="' + flag + '" alt="' + esc(c.flag || '') + '" width="13" height="10">') +
+          '</span>' +
           '<span class="cpin-label"><span class="cpin-cc"></span></span>' +
         '</span></span>';
     }
@@ -2440,7 +2447,7 @@
         if (dot <= DOT_MIN || sinTh > SIN_MAX) show = false;
         if (show) {
           // 핀 자체(사진 원 + 그림자)가 구체 원 안에 들어오는 위치까지만. 가장자리는 페이드아웃.
-          const half = tier === 1 ? 40 : tier === 2 ? 27 : 17;   // 사진 원의 모서리(대각)까지 구체 원 안에 들어오도록
+          const half = tier === 1 ? 40 : tier === 2 ? 34 : 27;   // 사진 원의 모서리(대각)까지 구체 원 안에 들어오도록
           const edge = r - half;
           if (d > edge) show = false;
           else {
