@@ -848,7 +848,7 @@
     credit.textContent = s.credit === 'photo' ? U('photo') : U('ai');
     credit.classList.toggle('is-photo', s.credit === 'photo');
     $('#sheetName').textContent = L.n;
-    $('#sheetTimePill').innerHTML = '<span>' + D.timeIcon[s.time] + ' ' + esc(D.timeNames[s.time][lang]) + '</span><bdi>' + esc(s.clock) + '</bdi>';
+    $('#sheetTimePill').innerHTML = '<span>' + D.timeIcon[s.time] + ' ' + esc(D.timeNames[s.time][lang]) + '</span> <bdi>' + esc(s.clock) + '</bdi>';
     $('#sheetArrow').style.transform = 'rotate(' + s.az + 'deg)';
     const idx = Math.round(((s.az % 360) + 360) % 360 / 45) % 8;
     $('#sheetDir').textContent = D.dirs[lang][idx];
