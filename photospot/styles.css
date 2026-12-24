@@ -616,10 +616,18 @@ body.world-view .intent-chip { height: 34px; font-size: 12.5px; padding: 0 12px;
 body.world-view .status-pill { display: none !important; }
 
 /* ---------------------------------------------- country representative pins (globe) */
+/* v5.1 — 핀은 실제 위·경도 자리에만 그린다(방사형 밀어내기 없음). 지구본 구체 원 안쪽으로만 하드 클립. */
+.cpin-clip {
+  position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  clip-path: circle(calc(var(--globe-d, 600px) / 2) at var(--globe-cx, 50vw) var(--globe-cy, 50vh));
+  -webkit-clip-path: circle(calc(var(--globe-d, 600px) / 2) at var(--globe-cx, 50vw) var(--globe-cy, 50vh));
+}
+body.atmo-nofit .cpin-clip { clip-path: none; -webkit-clip-path: none; }
+.cpin-clip .cpin { pointer-events: auto; }
 .cpin {
   position: relative; width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
   overflow: visible; z-index: 2; font-family: var(--font); -webkit-tap-highlight-color: transparent;
-  transition: opacity .25s ease;
+  transition: opacity .25s ease; opacity: var(--cpo, 1);
 }
 .cpin.cpin-hidden { opacity: 0 !important; pointer-events: none; }
 .cpin:hover, .cpin:focus-visible, .cpin.active, .cpin.is-top { z-index: 9000 !important; }
@@ -688,6 +696,7 @@ body.atmo-nofit .atmo { opacity: 0 !important; }
 }
 .lvl-badge > i { width: 4px; height: 4px; border-radius: 50%; background: rgba(190, 225, 255, .75); flex: none; }
 .lvl-badge > span { line-height: 1; }
+.lvl-badge .lvl-ratio { color: #ffd9a3; font-weight: 900; letter-spacing: 0; }
 .lvl-badge .lvl-spin {
   width: 10px; height: 10px; border-radius: 50%; border: 1.6px solid rgba(190, 225, 255, .3); border-top-color: #ffd9a3;
   animation: spin .8s linear infinite; margin-inline-start: 2px; flex: none;
@@ -730,8 +739,9 @@ body.cpin-zoomlabels .cpin.cpin-t2 .cpin-label, body.cpin-zoomlabels .cpin.cpin-
 .dpin.lpin.dpin-badge .dpin-frame { border-style: dashed; border-color: rgba(190, 225, 255, .85); }
 
 @media (max-width: 560px) {
-  .lvl-badge { top: calc(max(10px, env(safe-area-inset-top)) + 86px); height: 25px; font-size: 10.5px; padding: 0 9px 0 4px; }
+  .lvl-badge { top: calc(max(10px, env(safe-area-inset-top)) + 86px); height: 25px; font-size: 10.5px; padding: 0 9px 0 4px; max-width: calc(100vw - 24px); overflow: hidden; }
   .lvl-badge b { height: 17px; font-size: 10px; padding: 0 6px; }
+  .lvl-badge .lvl-ratio { overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
   .cpin.cpin-t2 .cpin-flag { width: 14px; height: 10px; }
   .cpin.cpin-t1 .cpin-frame { padding: 2px; }
   .cpin.cpin-t3 .cpin-frameflag { width: 14px; height: 10px; border-width: 1px; border-radius: 3px; }

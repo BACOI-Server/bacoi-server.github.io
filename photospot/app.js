@@ -1249,6 +1249,10 @@
           pinsImages: [...document.querySelectorAll('.cpin-frame img:first-child, .cpin-flagpic, .cpin-flag')].filter(i => i.complete && i.naturalWidth > 0).length,
           pinImgsTotal: document.querySelectorAll('.cpin-frame img:first-child, .cpin-flagpic, .cpin-flag').length,
           lodTotal: L.items.length, lodShown: L.shown, lodLoading: !!L.loading, lodMarkers: L.markers.size,
+          l2: V5D.l2Stats || null, l2CC: V5D.l2CC || null,
+          lodByCC: (() => { const m = {}; L.items.forEach(x => { if (!x.cc) return; const mk = L.markers.get(x.id); if (mk && !mk.getElement().classList.contains('dpin-hidden')) m[x.cc] = (m[x.cc] || 0) + 1; }); return m; })(),
+          lodAllocByCC: (() => { const m = {}; L.items.forEach(x => { if (!x.cc) return; m[x.cc] = (m[x.cc] || 0) + 1; }); return m; })(),
+          badgeText: (document.querySelector('#lvlBadge') || {}).textContent || '',
           lodItems: L.items.slice(0, 90).map(x => ({ id: x.id, name: x.name, level: x.level, distM: x.distM != null ? Math.round(x.distM) : null, thumb: !!x.thumb, photo: !!x.photo, cc: x.cc || null, lat: x.lat, lng: x.lng, desc: (x.desc || '').slice(0, 40), link: x.link || '', credit: x.credit || '', kind: x.kind })),
           borders: (() => { try { return !!m.getSource('v5-borders'); } catch (e) { return false; } })(),
           borderLayers: (() => { try { return ['v5-border-line', 'v5-border-hl', 'v5-country-fill'].map(id => !!m.getLayer(id)); } catch (e) { return []; } })(),
@@ -1271,7 +1275,7 @@
     map.on('move', updatePinVisibility);
     // v4: MapLibre blends mercator↔globe over a projection transition — re-run the country layout when it settles
     map.on('projectiontransition', () => { try { updatePinVisibility(true); } catch (e) { /* ignore */ } });
-    map.on('idle', () => { try { if (mapReady) updatePinVisibility(true); } catch (e) { /* ignore */ } });
+    map.on('idle', () => { try { if (mapReady) updatePinVisibility(true); if (mapReady && lvlNow === 2) updateLevelBadge(2); } catch (e) { /* ignore */ } });
     map.on('movestart', () => {
       // v3.1: the moment the map starts moving again, drop the previous area's in-flight discovery
       if (DIS.ctrl) { try { DIS.ctrl.abort(); } catch (e) { /* ignore */ } DIS.ctrl = null; DIS.run++; }
@@ -1537,6 +1541,8 @@
     updateSpinBtn();
   }
   function onMoveEnd() {
+    // v5.1: 면적 비율 배지 — 이동이 끝나고 타일이 자리 잡은 뒤 중심 국가로 다시 갱신
+    setTimeout(() => { try { if (map && levelFor(map.getZoom()) === 2) updateLevelBadge(2); } catch (e) { /* ignore */ } }, 420);
     // v4: after the mercator→globe blend finishes, re-check the front-hemisphere country pins once more
     if (map && map.getZoom() < 5) {
       setTimeout(() => { try { if (map && map.getZoom() < 5) updatePinVisibility(true); } catch (e) { /* ignore */ } }, 350);
@@ -1930,7 +1936,7 @@
     const sun = d.sun && d.sun.valid ? d.sun : sunTimesAt(d.lat, d.lng);
     const srcLabel = d.src === 'wiki' ? 'Wikimedia · CC' : d.src === 'seed' ? '★ ' + esc(U('topPicks'))
       : d.src === 'country' ? '<img class="pill-flag" src="assets/flags/' + String(d.cc || '').toLowerCase() + '.svg" alt="' + esc(d.flag || '') + '">' + esc((d.flag ? d.flag + ' ' : '') + (d.countryName || ''))
-      : d.src === 'lod' ? '<b>L' + (d.level || 2) + '</b> · ' + esc(U5(levelKey(d.level || 2)))
+      : d.src === 'lod' ? '<b>L' + (d.level || 2) + '</b> · ' + esc(U5(levelKey(d.level || 2))) + (d.level === 2 && d.cc ? ' · ' + esc(d.cc + ' ' + ratioText(areaRatio(d.cc))) : '')
       : 'OpenStreetMap';
     const kindBadge = '<span class="pill pill-kind' + (d.kind === 'walk' ? ' is-walk' : '') + '">' + (d.kind === 'walk' ? '🚶 ' + esc(U('walk')) : '🏛 ' + esc(U('landmark'))) + '</span>' +
       '<span class="pill pill-src">' + srcLabel + '</span>';
@@ -2235,8 +2241,33 @@
     if (!el) return;
     el.dataset.lvl = String(l);
     el.hidden = false;
-    el.innerHTML = '<b>L' + l + '</b><i aria-hidden="true"></i><span>' + esc(U5(levelKey(l))) + '</span>' + (V5D.lod.loading ? '<em class="lvl-spin" aria-hidden="true"></em>' : '');
-    el.setAttribute('aria-label', 'L' + l + ' · ' + U5(levelKey(l)));
+    let extra = '';
+    let aria = 'L' + l + ' · ' + U5(levelKey(l));
+    if (l === 2) {
+      // v5.1: 국가별 면적 비율 배지 (한국 1.0× 기준 · 16개국어)
+      const cc = l2BadgeCC();
+      if (cc) {
+        const r = areaRatio(cc);
+        const scaled = r > 1.05;
+        extra = '<i aria-hidden="true"></i><span class="lvl-ratio" data-cc="' + esc(cc) + '">' + esc(cc + ' ' + ratioText(r)) + (scaled ? ' · ' + esc(U5('lvl2Scale')) : '') + '</span>';
+        aria += ' · ' + cc + ' ' + ratioText(r) + (scaled ? ' · ' + U5('lvl2Scale') : '');
+      }
+    }
+    el.innerHTML = '<b>L' + l + '</b><i aria-hidden="true"></i><span>' + esc(U5(levelKey(l))) + '</span>' + extra + (V5D.lod.loading ? '<em class="lvl-spin" aria-hidden="true"></em>' : '');
+    el.setAttribute('aria-label', aria);
+  }
+  function centerCountryCC() {
+    try {
+      if (map && mapReady) {
+        const fs = map.queryRenderedFeatures(map.project(map.getCenter()), { layers: ['v5-country-fill'] });
+        if (fs && fs.length && fs[0].properties && fs[0].properties.iso) return String(fs[0].properties.iso);
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+  function l2BadgeCC() {
+    if (V5D.hoverCC) return V5D.hoverCC;
+    return centerCountryCC() || V5D.l2CC || null;
   }
 
   // ------------------------------------------------------------ data loading
@@ -2343,6 +2374,8 @@
     el.addEventListener('pointerenter', () => { el.classList.add('is-top'); setHoverCC(c.cc); });
     el.addEventListener('pointerleave', () => { el.classList.remove('is-top'); setHoverCC(null); });
     const mk = new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, 0] }).setLngLat([c.lng, c.lat]).addTo(map);
+    const clip = ensureCpinClip();
+    if (clip) clip.appendChild(el);
     cpinMarkers.set(sp.id, mk);
   }
   function mergeCountriesV5(j) {
@@ -2359,90 +2392,73 @@
     syncCountryLang();
   }
 
-  // ------------------------------------------------------------ globe layout (all 251 countries, never hidden)
+  // ------------------------------------------------------------ globe layout (all 251 countries · true lat/lng · inside the globe disc)
+  function ensureCpinClip() {
+    if (!map) return null;
+    let c = document.getElementById('cpinClip');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'cpinClip';
+      c.className = 'cpin-clip';
+      map.getContainer().appendChild(c);
+    }
+    return c;
+  }
+  // v5.1 — 지구본 대표 핀: 방사형 밀어내기(repulsion) 완전 제거.
+  //  · 핀은 각 국가의 실제 위도·경도(자기 자리)에만 그린다 (--cx/--cy = 0 · 겹침 허용, hover/탭 시 z-index 9000)
+  //  · 전면 반구(dot > 0.16) + 지구본 구체 원(cx, cy, r) 안쪽만 표시, 가장자리는 부드럽게 페이드아웃
+  //  · 컨테이너(#cpinClip)에 clip-path: circle(r at cx cy) → 어떤 회전·드래그에서도 구체 밖으로 1px도 못 나감
+  //  · 251개국 전원 보존: 지구를 돌려 앞면으로 오면 그 자리에서 그대로 표시
   function layoutCountryPinsV5(w, h) {
     const list = V5D.call.length ? V5D.call : COUNTRY.map(curatedToV5);
     if (!list.length) return;
-    const cs = getComputedStyle(document.documentElement);
-    const sz1 = parseFloat(cs.getPropertyValue('--cpsz')) || 54;
-    const mobGlobe = w <= 560;
-    const sizeOf = t => t === 3 ? (mobGlobe ? 14 : 18) : t === 2 ? Math.round(sz1 * 0.63) : sz1;
-    const occ = !!(map.transform && typeof map.transform.isLocationOccluded === 'function');
-    const pts = [];
+    const d0 = atmoState.ok ? { cx: atmoState.cx, cy: atmoState.cy, r: atmoState.r } : globeDiscNow();
+    if (!d0) {
+      // 구체 원을 못 잡은 순간에는 핀을 그리지 않음 (우주 밖 표출 0 보장)
+      cpinMarkers.forEach(mk => mk.getElement().classList.add('cpin-hidden'));
+      return;
+    }
+    const cx = d0.cx, cy = d0.cy, r = d0.r;
+    const DOT_MIN = 0.16;                               // 전면 반구: cos θ > 0.16
+    const SIN_MAX = Math.sqrt(1 - DOT_MIN * DOT_MIN);  // 0.987
+    const t0 = performance.now();
+    let shown = 0;
     for (const cn of list) {
       const id = 'c:' + cn.cc;
       const mk = cpinMarkers.get(id);
       if (!mk) continue;
       const el = mk.getElement();
       const tier = cn.tier || 1;
-      const sz = sizeOf(tier);
-      let show = true;
-      if (occ) { try { if (map.transform.isLocationOccluded(new maplibregl.LngLat(cn.lng, cn.lat))) show = false; } catch (e) { /* ignore */ } }
+      let show = true, cpo = 1;
       let p = null;
+      try { p = map.project([cn.lng, cn.lat]); } catch (e) { p = null; }
+      if (!p || !isFinite(p.x) || !isFinite(p.y)) show = false;
       if (show) {
-        try { p = map.project([cn.lng, cn.lat]); } catch (e) { p = null; }
-        const mx = tier === 3 ? 10 : 16, myT = tier === 3 ? 42 : 54, myB = tier === 3 ? 34 : 46;
-        if (!p || !isFinite(p.x) || !isFinite(p.y) || p.x < mx || p.x > w - mx || p.y < myT || p.y > h - myB) show = false;
-      }
-      if (activeId === id) show = true;
-      el.classList.toggle('cpin-hidden', !show);
-      if (show && p) pts.push({
-        el: el, cc: cn.cc, tier: tier, sz: sz, ax: p.x, ay: p.y, x: p.x, y: p.y,
-        r: tier === 1 ? sz * 0.5 + 6 : tier === 2 ? sz * 0.5 + 5 : sz * 0.62 + 4,
-        mob: tier === 1 ? 0.30 : tier === 2 ? 0.46 : 0.72
-      });
-    }
-    const n = pts.length;
-    const t0 = performance.now();
-    let maxR = 0;
-    for (const pt of pts) { if (pt.r > maxR) maxR = pt.r; }
-    const sweep = 2 * maxR;
-    const order = pts.map((_, i) => i);
-    for (let it = 0; it < 700; it++) {
-      let moved = false;
-      order.sort((i, j) => pts[i].x - pts[j].x);
-      for (let ii = 0; ii < n; ii++) {
-        const i = order[ii], a = pts[i];
-        for (let jj = ii + 1; jj < n; jj++) {
-          const j = order[jj], b = pts[j];
-          const dx = b.x - a.x;
-          if (dx > sweep) break;
-          const dy = b.y - a.y;
-          const md = a.r + b.r;
-          if (dx > md || dy > md || dy < -md) continue;
-          const d2 = dx * dx + dy * dy;
-          if (d2 >= md * md) continue;
-          let d = Math.sqrt(d2), ux, uy;
-          if (d < 0.01) { const ang = (i * 2.399 + j * 1.7) % 6.283; ux = Math.cos(ang); uy = Math.sin(ang); d = 1; }
-          else { ux = dx / d; uy = dy / d; }
-          const push = (md - d) * 0.6;
-          const wa = a.mob / (a.mob + b.mob);
-          a.x -= ux * push * wa; a.y -= uy * push * wa;
-          b.x += ux * push * (1 - wa); b.y += uy * push * (1 - wa);
-          moved = true;
+        const d = Math.hypot(p.x - cx, p.y - cy);
+        const sinTh = Math.min(1, d / r);
+        const dot = Math.sqrt(Math.max(0, 1 - sinTh * sinTh));
+        if (dot <= DOT_MIN || sinTh > SIN_MAX) show = false;
+        if (show) {
+          // 핀 자체(사진 원 + 그림자)가 구체 원 안에 들어오는 위치까지만. 가장자리는 페이드아웃.
+          const half = tier === 1 ? 32 : tier === 2 ? 24 : 15;
+          const edge = r - half;
+          if (d > edge) show = false;
+          else {
+            const fadeStart = edge - Math.max(26, r * 0.12);
+            cpo = d <= fadeStart ? 1 : Math.max(0, Math.min(1, (edge - d) / Math.max(1, edge - fadeStart)));
+            if (cpo < 0.06) show = false;
+          }
         }
       }
-      if (it < 420) for (const pt of pts) { pt.x += (pt.ax - pt.x) * 0.0016; pt.y += (pt.ay - pt.y) * 0.0016; }
-      for (const pt of pts) {
-        const bmx = pt.tier === 3 ? 8 : 14, bt = pt.tier === 3 ? 38 : 46, bb = pt.tier === 3 ? 26 : 28;
-        pt.x = Math.max(bmx, Math.min(w - bmx, pt.x));
-        pt.y = Math.max(bt, Math.min(h - bb, pt.y));
-      }
-      if (!moved && it > 20) break;
+      el.classList.toggle('cpin-hidden', !show);
+      if (show) { el.style.setProperty('--cpo', cpo.toFixed(2)); shown++; }
+      else el.style.removeProperty('--cpo');
+      // 자기 자리 고정 — 밀어내기 오프셋 없음
+      el.style.setProperty('--cx', '0px');
+      el.style.setProperty('--cy', '0px');
     }
     V5D.lastLayoutMs = Math.round((performance.now() - t0) * 10) / 10;
-    for (const pt of pts) {
-      const mx = pt.tier === 3 ? 12 : 22, mTop = pt.tier === 3 ? 40 : 56, mBot = pt.tier === 3 ? 30 : 36;
-      let x = Math.max(mx, Math.min(w - mx, pt.x));
-      let y = Math.max(mTop, Math.min(h - mBot, pt.y));
-      const gR = atmoState.ok ? atmoState.r : 300;
-      const baseOff = pt.tier === 1 ? 190 : pt.tier === 2 ? (w <= 560 ? 175 : 150) : (w <= 560 ? 185 : 140);
-      const maxOff = w <= 560 ? baseOff : Math.min(baseOff, Math.max(60, gR * 0.62));
-      const ox = x - pt.ax, oy = y - pt.ay, od = Math.hypot(ox, oy);
-      if (od > maxOff) { x = pt.ax + ox * maxOff / od; y = pt.ay + oy * maxOff / od; }
-      pt.el.style.setProperty('--cx', (x - pt.ax).toFixed(1) + 'px');
-      pt.el.style.setProperty('--cy', (y - pt.ay).toFixed(1) + 'px');
-    }
+    V5D.cpinShown = shown;
     document.body.classList.toggle('cpin-zoomlabels', !!map && map.getZoom() >= 3.45);
   }
 
@@ -2577,6 +2593,7 @@
     if (V5D.hoverCC === cc) return;
     V5D.hoverCC = cc;
     applyHighlight();
+    if (lvlNow === 2) { try { updateLevelBadge(2); } catch (e) { /* ignore */ } }
   }
   function applyHighlight() {
     if (!map || !mapReady) return;
@@ -2714,14 +2731,111 @@
     const a = V5D.admin1 && V5D.admin1[cc];
     return { a1: (c && c.a1) || (a && a.a1) || 1, area: (c && c.area) || 0, n: (c && c.n) || (a && a.n) || 0 };
   }
-  function capForCountry(cc, vA1) {
-    const m = ticketMeta(cc);
-    const bigA1 = Math.sqrt(Math.max(1, m.a1) / 10);
-    const bigArea = Math.sqrt(Math.max(1, m.area) / 400000);
-    const factor = Math.max(1, Math.pow(bigA1, 0.7) * Math.max(1, Math.pow(bigArea, 0.45)));
-    let cap = Math.round(10 * factor);
-    cap = Math.max(cap, 10 + Math.min(8, vA1 || 0));
-    return Math.max(10, Math.min(48, cap));
+  // ------------------------------------------------------------ v5.1: area-ratio quota (한국 100,210 km² = 1.0×)
+  //  출처: photospot/data/country_area.js (251개국 · mledoze/CIA + GeoNames 보완)
+  const AREA_TBL = (window.TAPANGLE_AREA && window.TAPANGLE_AREA.a) || {};
+  const AREA_BASE = (window.TAPANGLE_AREA && window.TAPANGLE_AREA.base) || 100210;
+  const L2_KR_MAX = 18;                       // z>=5.9 에서의 한국(1.0×) 상한
+  const L2_HARD_D = 160, L2_HARD_M = 60;      // 국가별 동시 표출 상한 (데스크톱/모바일)
+  const L2_GLOBAL_D = 260, L2_GLOBAL_M = 70;  // 한 화면 전체 동시 표출 상한
+  function areaKm2(cc) { const v = AREA_TBL[cc]; return (typeof v === 'number' && v > 0) ? v : 0; }
+  function areaRatio(cc) { const v = areaKm2(cc); return v > 0 ? Math.max(1, v / AREA_BASE) : 1; }
+  function ratioText(r) { return (Math.round(r * 10) / 10).toFixed(1) + '×'; }
+  function l2BaseKR(z) {
+    // z<=5.2: 8  (JP 3.8× → 30 · DE 3.6× → 28 · FR 5.5× → 44) · z>=5.9: 18 (KR 1.0× → 18)
+    if (z <= 5.2) return 8;
+    if (z >= 5.9) return L2_KR_MAX;
+    return Math.round(8 + (L2_KR_MAX - 8) * (z - 5.2) / 0.7);
+  }
+  function l2Quota(cc, z) {
+    const r = areaRatio(cc);
+    const base = l2BaseKR(z);
+    return { ratio: r, base: base, raw: Math.round(base * r), soft: Math.round(base * Math.min(r, Math.sqrt(r) * 6)) };
+  }
+  // 화면 전체 상한 배분: 국가당 최소 1, 나머지는 (수요 남은량^1.5 × √ratio) 비례
+  //  → 면적 비율이 큰 나라가 같은 화면에서 확연히 더 받고, 한 나라가 독식하지는 않음
+  function l2Alloc(demands, weights, total) {
+    const n = demands.length, alloc = new Array(n).fill(0);
+    if (!n) return alloc;
+    for (let i = 0; i < n; i++) if (demands[i] > 0) alloc[i] = 1;
+    const used = alloc.reduce((s, v) => s + v, 0);
+    if (used > total) {
+      const ord = demands.map((d, i) => i).sort((a, b) => weights[b] - weights[a]);
+      const out = new Array(n).fill(0);
+      ord.slice(0, total).forEach(i => { out[i] = 1; });
+      return out;
+    }
+    let remain = total - used, guard = 0;
+    while (remain > 0 && guard++ < 48) {
+      let sumW = 0;
+      for (let i = 0; i < n; i++) { const w = Math.max(0, demands[i] - alloc[i]); if (w > 0) sumW += Math.pow(w, 1.5) * weights[i]; }
+      if (sumW <= 0) break;
+      let added = 0;
+      const fr = [];
+      for (let i = 0; i < n; i++) {
+        const want = Math.max(0, demands[i] - alloc[i]);
+        if (want <= 0) continue;
+        const share = remain * Math.pow(want, 1.5) * weights[i] / sumW;
+        const f = Math.min(want, Math.floor(share));
+        alloc[i] += f; added += f;
+        fr.push([i, share - f, want - f]);
+      }
+      remain -= added;
+      if (remain > 0) {
+        fr.sort((a, b) => b[1] - a[1]);
+        let any = false;
+        for (const t of fr) { if (remain <= 0) break; if (t[2] > 0) { alloc[t[0]]++; remain--; any = true; } }
+        if (!any) break;
+      }
+    }
+    return alloc;
+  }
+  // 공간 분산 선택: ① 모든 admin1 최소 1곳(46px 간격 우선) ② 46px 간격으로 목표 수까지 충전 (그리드 해시)
+  function l2SpreadPick(cands, demand, w, h) {
+    const chosen = [], grid = new Map();
+    const CELL = 46, R = 46;
+    const sc = (c) => { try { const p = map.project([c.lng, c.lat]); return (p && isFinite(p.x) && isFinite(p.y)) ? [p.x, p.y] : null; } catch (e) { return null; } };
+    const inView = (x, y) => !(x < -20 || x > w + 20 || y < 20 || y > h + 10);
+    const near = (x, y) => {
+      const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+      for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) {
+        const arr = grid.get(gx + ',' + gy);
+        if (!arr) continue;
+        for (const q of arr) { const dx = q[0] - x, dy = q[1] - y; if (dx * dx + dy * dy < R * R) return true; }
+      }
+      return false;
+    };
+    const add = (c, x, y) => {
+      c._px = x; c._py = y;
+      chosen.push(c);
+      const k = Math.floor(x / CELL) + ',' + Math.floor(y / CELL);
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push([x, y]);
+    };
+    const order = [], byA1 = new Map();
+    for (const c of cands) {
+      if (!byA1.has(c.a1)) { byA1.set(c.a1, []); order.push(c.a1); }
+      byA1.get(c.a1).push(c);
+    }
+    // phase 1 — 모든 admin1(시·도) 최소 1곳: 46px 간격을 지킬 수 있는 후보가 있으면 그 시·도의 대표로 채택
+    //  (서울·인천·경기처럼 붙어 있어 화면상 겹치는 시·도는 무리해서 겹쳐 그리지 않고 다음 후보/다음 시·도로 넘어감)
+    for (const a1 of order) {
+      if (chosen.length >= demand) break;
+      const arr = byA1.get(a1);
+      for (const c of arr) {
+        const p = sc(c); if (!p || !inView(p[0], p[1])) continue;
+        if (!near(p[0], p[1])) { add(c, p[0], p[1]); break; }
+      }
+    }
+    // phase 2 — 46px 간격 유지하며 목표까지 충전
+    for (const c of cands) {
+      if (chosen.length >= demand) break;
+      if (c._px != null) continue;
+      const p = sc(c); if (!p || !inView(p[0], p[1])) continue;
+      if (near(p[0], p[1])) continue;
+      add(c, p[0], p[1]);
+    }
+    return chosen;
   }
   const LOD_BAD = /shootings?|mid-air|collision|disaster|theft|riots?|massacre|bombing|crash|murder|kidnap|protest|election|treaty|hostage|battle|assassination|explosion|accident|incident|church of christ|kingdom hall|westboro|bureau|prison|cemetery|hospital|high school|university|etched in stone|memorial to|\bwar\b/i;
   function finishLodItems(raws) {
@@ -2836,7 +2950,7 @@
       return;
     }
     const mobile = w <= 560;
-    const dCap = lvlNow === 2 ? (mobile ? 34 : 56) : lvlNow === 3 ? (mobile ? 24 : 44) : lvlNow === 4 ? (mobile ? 14 : 22) : (mobile ? 9 : 14);
+    const dCap = lvlNow === 2 ? (mobile ? 72 : 240) : lvlNow === 3 ? (mobile ? 34 : 60) : lvlNow === 4 ? (mobile ? 16 : 28) : (mobile ? 12 : 18);
     const ds = z >= 15 ? 50 : z >= 13 ? 42 : 36;
     const sorted = L.items.slice().sort((a, b) => lodRank(b, z) - lodRank(a, z));
     const dPlaced = [];
@@ -2899,92 +3013,119 @@
   }
 
   function lodL2(z, box, center) {
+    // v5.1 — 국토 면적 비율 쿼터 (한국 100,210 km² = 1.0×)
+    //   rawQuota  = round(base(z) × ratio)                  → 목표 쿼터
+    //   softQuota = round(base(z) × min(ratio, √ratio×6))   → 화면 동시 표출 상한
+    //   국가별 cap = min(하드상한, softQuota), 수요 = min(cap, 보유 후보)
+    //   후보 = country_admin1.json p (admin1 라운드로빈) + world_top600 CC 사진 스팟
     const mobile = window.innerWidth <= 560;
-    const globalCap = mobile ? 26 : 64;
+    const wpx = window.innerWidth, hpx = window.innerHeight;
+    const globalCap = mobile ? L2_GLOBAL_M : L2_GLOBAL_D;
+    const base = l2BaseKR(z);
     const groups = {};
-    const g = cc => (groups[cc] = groups[cc] || { admin1: {}, cands: [] });
-    // admin1 reps in view (1 per admin1 code)
+    const g = cc => (groups[cc] = groups[cc] || { pool: [], ccSpots: [] });
+    // 1) 면적비례 풀(p) — 이미 admin1 라운드로빈 순서 (모든 시·도 1곳 → 2번째 → …)
     for (const cc in V5D.admin1) {
       const a = V5D.admin1[cc];
-      if (!a || !a.r) continue;
-      for (const r of a.r) {
-        if (!inBox(r[2], r[3], box, 0.1)) continue;
+      if (!a) continue;
+      if (a.p && a.p.length) {
         const e = g(cc);
-        const code = r[0] || '0';
-        if (!e.admin1[code] || r[5] > e.admin1[code].score) e.admin1[code] = { name: r[1], lat: r[2], lng: r[3], gcat: r[4], score: r[5] || 0, wiki: r[6] };
+        for (const r of a.p) {
+          if (inBox(r[1], r[2], box, 0.1)) e.pool.push(r);
+        }
+      } else if (a.r) {
+        const e = g(cc);
+        for (const r of a.r) {
+          if (inBox(r[2], r[3], box, 0.1)) e.pool.push([r[1], r[2], r[3], r[4], r[0] || '0']);
+        }
       }
     }
-    // world_top600 CC spots in view
+    // 2) world_top600 CC 사진 스팟
     for (const cc in V5D.top600ByCC) {
       for (const s of V5D.top600ByCC[cc]) {
-        if (!inBox(s.lat, s.lng, box, 0.1)) continue;
-        g(cc).cands.push(s);
+        if (inBox(s.lat, s.lng, box, 0.1)) g(cc).ccSpots.push(s);
       }
     }
+    // 3) 국가별 후보 목록 — 풀 순서 유지(라운드로빈) + 28km 내 CC 스팟은 사진 스팟으로 업그레이드
     const out = [];
     for (const cc in groups) {
       const e = groups[cc];
-      const vA1 = Object.keys(e.admin1).length;
-      const cap = capForCountry(cc, vA1);
+      if (!e.pool.length && !e.ccSpots.length) continue;
+      const q = l2Quota(cc, z);
+      const cap = Math.min(mobile ? L2_HARD_M : L2_HARD_D, q.soft);
       const used = [];
-      const dup = (lat, lng, m) => used.some(u => haversine(u[0], u[1], lat, lng) * 1000 < m);
-      const list = [];
-      const codes = Object.keys(e.admin1).sort((a, b) => e.admin1[b].score - e.admin1[a].score);
-      for (const code of codes) {
-        const r = e.admin1[code];
-        let pick = null, src = 'a';
-        for (const s of e.cands) {
-          if (s._used || !s.thumb) continue;
-          if (haversine(s.lat, s.lng, r.lat, r.lng) <= 28) { pick = s; src = 't'; break; }
+      const dup = (lat, lng, m) => {
+        for (const u of used) {
+          if (Math.abs(u[0] - lat) < 0.3 && Math.abs(u[1] - lng) < 0.5 && haversine(u[0], u[1], lat, lng) * 1000 < m) return true;
         }
-        if (!pick) pick = r;
-        if (src === 't') pick._used = true;
-        if (dup(pick.lat, pick.lng, 18)) continue;
-        used.push([pick.lat, pick.lng]);
-        list.push(src === 't'
-          ? { key: 't:' + pick.id, cc: cc, name: pick.name, name_ko: pick.name_ko || '', lat: pick.lat, lng: pick.lng, cat: pick.cat || 'landmark', thumb: pick.thumb || '', wiki: pick.wiki_url || '', desc: pick.desc_short || '', credit: pick.src === 'curated' ? 'TapAngle Pick' : 'Wikimedia · CC', score: 230 + (pick.thumb ? 12 : 0), level: 2, kind: 'landmark' }
-          : { key: 'a:' + cc + ':' + code, cc: cc, name: pick.name, lat: pick.lat, lng: pick.lng, geoCat: pick.gcat, wiki: '', desc: '', score: 210 + (pick.score || 0) * 2, level: 2, kind: 'landmark' });
+        return false;
+      };
+      const cands = [];
+      const ccUsed = new Array(e.ccSpots.length).fill(false);
+      for (const row of e.pool) {
+        const nm = row[0], la = row[1], lo = row[2], gcat = row[3], code = row[4] || '0';
+        if (dup(la, lo, 18)) continue;
+        let bi = -1, bd = 1e9;
+        for (let i = 0; i < e.ccSpots.length; i++) {
+          if (ccUsed[i]) continue;
+          const s = e.ccSpots[i];
+          const d = haversine(la, lo, s.lat, s.lng) * 1000;
+          if (d <= 28000 && d < bd) { bd = d; bi = i; }
+        }
+        if (bi >= 0) {
+          ccUsed[bi] = true;
+          const s = e.ccSpots[bi];
+          used.push([s.lat, s.lng]);
+          cands.push({ key: 't:' + s.id, cc: cc, a1: code, name: s.name, name_ko: s.name_ko || '', lat: s.lat, lng: s.lng, cat: s.cat || 'landmark', thumb: s.thumb || '', wiki: s.wiki_url || '', desc: s.desc_short || '', credit: s.src === 'curated' ? 'TapAngle Pick' : 'Wikimedia · CC', score: 232, level: 2, kind: 'landmark' });
+        } else {
+          used.push([la, lo]);
+          cands.push({ key: 'p:' + cc + ':' + la.toFixed(2) + ',' + lo.toFixed(2), cc: cc, a1: code, name: nm, lat: la, lng: lo, geoCat: gcat, wiki: '', desc: '', score: 210, level: 2, kind: 'landmark' });
+        }
       }
-      // fill with remaining world_top600 spots (photo spots)
-      const rest = e.cands.filter(s => !s._used && s.thumb).sort((a, b) => (b.thumb ? 1 : 0) - (a.thumb ? 1 : 0));
-      for (const s of rest) {
-        if (list.length >= cap) break;
+      for (let i = 0; i < e.ccSpots.length; i++) {
+        if (ccUsed[i]) continue;
+        const s = e.ccSpots[i];
         if (dup(s.lat, s.lng, 18)) continue;
-        used.push([s.lat, s.lng]);
-        list.push({ key: 't:' + s.id, cc: cc, name: s.name, name_ko: s.name_ko || '', lat: s.lat, lng: s.lng, cat: s.cat || 'landmark', thumb: s.thumb || '', wiki: s.wiki_url || '', desc: s.desc_short || '', credit: s.src === 'curated' ? 'TapAngle Pick' : 'Wikimedia · CC', score: 130, level: 2, kind: 'landmark' });
-      }
-      // fill with admin1 tops from 100k
-      if (list.length < cap && V5D.admin1[cc] && V5D.admin1[cc].t) {
-        for (const t of V5D.admin1[cc].t) {
-          if (list.length >= cap) break;
-          if (!inBox(t[1], t[2], box, 0.1)) continue;
-          if (dup(t[1], t[2], 18)) continue;
-          used.push([t[1], t[2]]);
-          list.push({ key: 'x:' + cc + ':' + t[1].toFixed(2) + ',' + t[2].toFixed(2), cc: cc, name: t[0], lat: t[1], lng: t[2], geoCat: t[3], score: 90 + (t[4] || 0), level: 2, kind: 'landmark' });
+        let code = '0', bd = 1e9;
+        for (const row of e.pool) {
+          const d = haversine(row[1], row[2], s.lat, s.lng);
+          if (d < bd) { bd = d; code = row[4] || '0'; }
         }
+        used.push([s.lat, s.lng]);
+        cands.push({ key: 't:' + s.id, cc: cc, a1: code, name: s.name, name_ko: s.name_ko || '', lat: s.lat, lng: s.lng, cat: s.cat || 'landmark', thumb: s.thumb || '', wiki: s.wiki_url || '', desc: s.desc_short || '', credit: s.src === 'curated' ? 'TapAngle Pick' : 'Wikimedia · CC', score: 130, level: 2, kind: 'landmark' });
       }
-      if (list.length) out.push({ cc: cc, cap: cap, list: list });
+      if (!cands.length) continue;
+      // 실제 화면 안(viewport) 후보만 수요로 인정 — 화면 밖(경계 10% 패드) 후보로 상한을 낭비하지 않음
+      let inViewN = 0;
+      for (const c of cands) {
+        try { const p = map.project([c.lng, c.lat]); if (p && isFinite(p.x) && isFinite(p.y) && p.x >= -20 && p.x <= wpx + 20 && p.y >= 20 && p.y <= hpx + 10) inViewN++; } catch (e) { /* ignore */ }
+      }
+      const demand = Math.min(cap, inViewN);
+      if (demand > 0) out.push({ cc: cc, ratio: q.ratio, raw: q.raw, soft: q.soft, cap: cap, avail: inViewN, demand: demand, cands: cands });
     }
-    if (!out.length) return [];
-    out.sort((a, b) => ticketMeta(b.cc).n - ticketMeta(a.cc).n);
+    if (!out.length) { V5D.l2CC = null; V5D.l2Stats = { base: base, countries: 0, demand: 0, allocated: 0, shown: 0 }; return []; }
+    // 4) 한 화면 전체 상한 배분 (국가당 최소 1 · 수요^1.5 × √ratio 비례)
+    const alloc = l2Alloc(out.map(o => o.demand), out.map(o => Math.sqrt(o.ratio)), globalCap);
     const selected = [];
-    out.forEach(o => { selected.push(Object.assign({}, o.list[0])); });
-    let remain = globalCap - selected.length;
-    if (remain > 0) {
-      const raw = out.map(o => Math.max(0, Math.min(o.cap, o.list.length) - 1));
-      const weights = raw.map(w => Math.pow(w, 1.6));          // big countries (large cap) take a visibly larger share
-      const sumW = weights.reduce((a, b) => a + b, 0);
-      if (sumW > 0) {
-        const given = weights.map((w, i) => Math.min(raw[i], Math.floor(remain * w / sumW)));
-        let left = remain - given.reduce((a, b) => a + b, 0);
-        const order = out.map((o, i) => i).sort((a, b) => ((remain * weights[b] / sumW - given[b]) - (remain * weights[a] / sumW - given[a])));
-        for (const i of order) { if (left <= 0) break; if (given[i] < raw[i]) { given[i]++; left--; } }
-        out.forEach((o, i) => {
-          const take = Math.min(o.cap, o.list.length, 1 + given[i]);
-          for (let k = 1; k < take; k++) selected.push(Object.assign({}, o.list[k]));
-        });
-      }
-    }
+    let primary = null, primaryN = -1;
+    out.forEach((o, i) => {
+      const take = alloc[i];
+      o.alloc = take;
+      if (take <= 0) return;
+      const sel = l2SpreadPick(o.cands, take, wpx, hpx);
+      o.picked = sel.length;
+      if (sel.length > primaryN || (sel.length === primaryN && o.ratio > (primary ? primary.ratio : 0))) { primary = o; primaryN = sel.length; }
+      for (const c of sel) { delete c._px; delete c._py; selected.push(c); }
+    });
+    selected.sort((a, b) => b.score - a.score);
+    V5D.l2CC = centerCountryCC() || (primary ? primary.cc : null);
+    V5D.l2Stats = {
+      base: base, globalCap: globalCap, countries: out.length,
+      demand: out.reduce((s, o) => s + o.demand, 0), allocated: alloc.reduce((s, v) => s + v, 0),
+      picked: out.reduce((s, o) => s + (o.picked || 0), 0), items: selected.length,
+      primary: primary ? { cc: primary.cc, ratio: Math.round(primary.ratio * 10) / 10, raw: primary.raw, soft: primary.soft, cap: primary.cap, avail: primary.avail, demand: primary.demand, alloc: primary.alloc, picked: primary.picked } : null,
+      top: out.map(o => ({ cc: o.cc, ratio: Math.round(o.ratio * 10) / 10, raw: o.raw, soft: o.soft, cap: o.cap, avail: o.avail, demand: o.demand, alloc: o.alloc, picked: o.picked || 0 })).sort((a, b) => b.alloc - a.alloc).slice(0, 14)
+    };
     return selected;
   }
 
@@ -3005,10 +3146,10 @@
 
   function lodL3(z, box, center) {
     const mobile = window.innerWidth <= 560;
-    const globalCap = mobile ? 24 : 44;
-    const cities = citiesInView(map.getBounds()).slice(0, 6);
+    const globalCap = mobile ? 34 : 60;           // v5.1: 화면 밀도에 맞춰 확대 (v5: 24/44)
+    const cities = citiesInView(map.getBounds()).slice(0, 8);
     const mpp = metersPerPx(z, center.lat);
-    const minM = Math.max(350, mpp * 26);
+    const minM = Math.max(300, mpp * 20);
     const items = [];
     const placedLL = [];
     const dup = (lat, lng, m) => placedLL.some(u => haversine(u[0], u[1], lat, lng) * 1000 < m);
@@ -3021,7 +3162,7 @@
       const sorted = spots.slice().sort((a, b) => ((b.thumb ? 1 : 0) - (a.thumb ? 1 : 0)) || ((b.src === 'curated' ? 1 : 0) - (a.src === 'curated' ? 1 : 0)));
       const pick = [];
       for (const s of sorted) {
-        if (pick.length >= 10) break;
+        if (pick.length >= 14) break;
         if (pick.some(p => haversine(p.lat, p.lng, s.lat, s.lng) * 1000 < minM)) continue;
         pick.push(s);
       }
@@ -3056,9 +3197,9 @@
 
   function lodL4(z, box, center) {
     const mobile = window.innerWidth <= 560;
-    const cap = mobile ? 9 : 13;
+    const cap = mobile ? 14 : 22;               // v5.1: 9/13 → 14/22
     const mpp = metersPerPx(z, center.lat);
-    const minM = Math.max(260, mpp * 40);
+    const minM = Math.max(220, mpp * 30);
     const items = [];
     const placedLL = [];
     const dup = (lat, lng, m) => placedLL.some(u => haversine(u[0], u[1], lat, lng) * 1000 < m);
@@ -3100,12 +3241,12 @@
 
   function lodL5(z, box, center) {
     const mobile = window.innerWidth <= 560;
-    const cap = mobile ? 8 : 10;
+    const cap = mobile ? 10 : 14;               // v5.1: 8/10 → 10/14
     const wpx = window.innerWidth, hpx = window.innerHeight;
     const mpp = metersPerPx(z, center.lat);
     const diagM = mpp * Math.hypot(wpx, hpx) / 2;
     const radiusM = Math.max(350, Math.min(3200, diagM * 0.85));
-    const minM = Math.max(50, mpp * 30);
+    const minM = Math.max(45, mpp * 26);
     const items = [];
     const placedLL = [];
     const dup = (lat, lng, m) => placedLL.some(u => haversine(u[0], u[1], lat, lng) * 1000 < m);
