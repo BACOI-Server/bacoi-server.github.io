@@ -2440,7 +2440,7 @@
         if (dot <= DOT_MIN || sinTh > SIN_MAX) show = false;
         if (show) {
           // 핀 자체(사진 원 + 그림자)가 구체 원 안에 들어오는 위치까지만. 가장자리는 페이드아웃.
-          const half = tier === 1 ? 32 : tier === 2 ? 24 : 15;
+          const half = tier === 1 ? 40 : tier === 2 ? 27 : 17;   // 사진 원의 모서리(대각)까지 구체 원 안에 들어오도록
           const edge = r - half;
           if (d > edge) show = false;
           else {
