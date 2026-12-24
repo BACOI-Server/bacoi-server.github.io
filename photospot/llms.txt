@@ -1,7 +1,7 @@
 # TapAngle (탭앵글) — https://bacoi-server.github.io/photospot/
 > Tap once, get the shot. A 3D photo-spot map that tells you where to stand, which way to face, the best time of day and the phone lens to use.
 > 3D 지구본에서 사진 명소를 톡 누르면 촬영 방위·시간대·폰 배율(0.5×/1×/3×)·길찾기를 한 화면에 보여 주는 포토스팟 지도. 16개 언어 지원.
-> TapAngle v3 (2026-12-24): move the map anywhere on Earth and real photo spots appear live — Wikimedia/Wikipedia GeoSearch (CC photos + descriptions) and OpenStreetMap Overpass (viewpoints, attractions, cafes, parks, bridges, historic sites) within the view, each with today's sunrise/sunset, golden hour, blue hour, sun azimuth, distance and directions (computed locally with SunCalc, free, no API key).
+> TapAngle v3.1 (2026-12-24): move the map anywhere on Earth and photo spots appear at once — 45 bundled world preset landmarks render instantly with no network (zoom >= 5), Wikipedia/Wikimedia GeoSearch (CC photos + descriptions) streams first, and OpenStreetMap Overpass enriches in the background (max 4 s, failed mirrors rest 5 min). Every spot card has today's sunrise/sunset, golden hour, blue hour, sun azimuth, distance and directions (computed locally with SunCalc, free, no API key).
 
 ## Languages (16, auto-detected): ko, en, ja, zh, es, fr, de, hi, pt, ar, it, th, vi, id, ru, tr
 
@@ -25,11 +25,59 @@
 - 왓 아룬 / Wat Arun — From Tha Tien pier across the Chao Phraya, 3× the sunset-lit spire. | lat 13.7437024, lng 100.4860282 | sunset 18:20 | lens 1× 3× | azimuth 270° | AI preview image
 
 ## Notes
-- Live discovery (v3): zoom >= 8 auto-searches the visible area. zoom <= 12: representative landmarks (max 15, OSM + Wikipedia); zoom >= 13: local walk spots within 350–600 m (max 20, OSM) + nearby Wikipedia articles. zoom < 8 shows only the 17 curated spots. Grid-cell results cached in localStorage for 24h.
-- Live spot sources: Wikipedia/Wikimedia (thumbnails under their own CC licences, attributed and linked to the article) and © OpenStreetMap contributors (ODbL). Overpass endpoints tried in order with hedged fallback: overpass-api.de → overpass.kumi.systems → maps.mail.ru → overpass.private.coffee.
+- Live discovery (v3.1): zoom >= 5 shows the bundled world presets (no network); zoom >= 8 auto-searches the visible area — Wikipedia/Wikimedia GeoSearch results are drawn the moment they arrive (typically 0.3–0.8 s) and never wait for Overpass. zoom <= 12: representative landmarks (max 15, OSM + Wikipedia); zoom >= 13: local walk spots within 350–600 m (max 20, OSM) + nearby Wikipedia articles; zoom < 5 shows only the 17 curated spots. Move-end debounce 0.2 s, in-flight requests aborted on the next move, grid-cell results cached in localStorage for 24h.
+- Overpass endpoints tried in hedged order: overpass-api.de → overpass.kumi.systems → maps.mail.ru → overpass.private.coffee; a mirror that times out or returns 504 rests for 5 minutes, and a whole pass gives up after 4 s — pins and the status pill are never blocked by it.
+- Live spot sources: Wikipedia/Wikimedia (thumbnails under their own CC licences, attributed and linked to the article) and © OpenStreetMap contributors (ODbL). Preset spots are TapAngle picks (emoji badge, no photo); a Wikipedia/OSM item on the same landmark replaces its preset as soon as it arrives.
 - Deep link to an area: https://bacoi-server.github.io/photospot/?ll=<lat>,<lng>&z=<zoom>&lang=<code>  (e.g. ?ll=35.153,129.118&z=13&lang=ko). Dynamic spot cards also expose a Google Maps directions link.
 - All spot photos marked 'AI 예시 / AI preview' are freshly generated illustrative previews (no third-party photos).
 - Iodaege Hajeo (이오대게 하저점, Yeongdeok) uses the restaurant's own photos (실사 / Photo).
 - Sponsor: 이오대게 하저점 (Yeongdeok Ganggu) 054-732-8454 — ocean-view snow crab table.
 - Map data: Esri World Imagery / Esri World Boundaries and Places; 3D globe via MapLibre GL JS (open source, no API key).
 - Deep link: https://bacoi-server.github.io/photospot/?spot=<id>&lang=<code>  e.g. ?spot=paris-eiffel&lang=ja
+
+## World preset spots (45 — bundled seed layer, zero network, zoom >= 5)
+- Sagrada Família / 사그라다 파밀리아 — lat 41.40363, lng 2.17436 | church | golden
+- Louvre Museum / 루브르 박물관 — lat 48.86061, lng 2.33764 | museum | blue
+- Notre-Dame de Paris / 노트르담 대성당 — lat 48.85297, lng 2.34990 | church | golden
+- Sacré-Cœur / 사크레쾨르 대성당 — lat 48.88670, lng 2.34310 | church | sunrise
+- Arc de Triomphe / 개선문 — lat 48.87379, lng 2.29500 | monument | blue
+- Brandenburg Gate / 브란덴부르크 문 — lat 52.51627, lng 13.37770 | gate | blue
+- Neuschwanstein Castle / 노이슈반슈타인 성 — lat 47.55760, lng 10.74980 | castle | golden
+- Trevi Fountain / 트레비 분수 — lat 41.90093, lng 12.48330 | artwork | blue
+- Duomo di Milano / 밀라노 대성당 — lat 45.46416, lng 9.19162 | church | golden
+- Rialto Bridge / 리알토 다리 — lat 45.43800, lng 12.33590 | bridge | golden
+- Oia, Santorini / 산토리니 오이아 — lat 36.46180, lng 25.37530 | village | sunset
+- Parthenon / 파르테논 신전 — lat 37.97153, lng 23.72673 | historic | golden
+- Big Ben / 빅벤 — lat 51.50073, lng -0.12463 | tower | blue
+- Times Square / 타임스퀘어 — lat 40.75800, lng -73.98554 | square | night
+- Central Park / 센트럴 파크 — lat 40.77400, lng -73.97090 | park | golden
+- Statue of Liberty / 자유의 여신상 — lat 40.68925, lng -74.04450 | monument | sunrise
+- Empire State Building / 엠파이어 스테이트 빌딩 — lat 40.74844, lng -73.98566 | tower | blue
+- Golden Gate Bridge / 금문교 — lat 37.81992, lng -122.47826 | bridge | golden
+- Hollywood Sign / 할리우드 사인 — lat 34.13412, lng -118.32155 | viewpoint | golden
+- Grand Canyon · Mather Point / 그랜드 캐니언 — lat 36.06160, lng -112.10760 | viewpoint | sunrise
+- Niagara Falls / 나이아가라 폭포 — lat 43.09621, lng -79.03774 | waterfall | blue
+- Christ the Redeemer / 구세주 그리스도 상 — lat -22.95192, lng -43.21049 | monument | golden
+- Machu Picchu / 마추픽추 — lat -13.16314, lng -72.54513 | historic | sunrise
+- Iguazu Falls / 이과수 폭포 — lat -25.69530, lng -54.43670 | waterfall | golden
+- Sydney Opera House / 시드니 오페라 하우스 — lat -33.85678, lng 151.21530 | attraction | golden
+- Sydney Harbour Bridge / 시드니 하버 브리지 — lat -33.85231, lng 151.21079 | bridge | golden
+- Uluru / 울루루 — lat -25.34440, lng 131.03690 | peak | sunrise
+- Burj Khalifa / 부르즈 할리파 — lat 25.19720, lng 55.27440 | tower | night
+- Petra / 페트라 — lat 30.32220, lng 35.45160 | historic | sunrise
+- Pyramids of Giza / 기자 피라미드 — lat 29.97920, lng 31.13420 | monument | golden
+- Hagia Sophia / 아야 소피아 — lat 41.00860, lng 28.98020 | historic | golden
+- Angkor Wat / 앙코르 와트 — lat 13.41250, lng 103.86698 | temple | sunrise
+- Ha Long Bay / 하롱베이 — lat 20.91010, lng 107.18390 | island | golden
+- Borobudur / 보로부두르 — lat -7.60790, lng 110.20380 | temple | sunrise
+- Marina Bay Sands / 마리나 베이 샌즈 — lat 1.28340, lng 103.86070 | tower | night
+- N Seoul Tower / 남산서울타워 — lat 37.55120, lng 126.98820 | tower | night
+- Bukchon Hanok Village / 북촌한옥마을 — lat 37.58260, lng 126.98300 | village | golden
+- Haeundae Beach / 해운대해수욕장 — lat 35.15860, lng 129.16030 | beach | golden
+- Tokyo Tower / 도쿄 타워 — lat 35.65858, lng 139.74543 | tower | night
+- Tokyo Skytree / 도쿄 스카이트리 — lat 35.71006, lng 139.81070 | tower | blue
+- Meiji Jingu / 메이지 신궁 — lat 35.67640, lng 139.69930 | temple | golden
+- Fushimi Inari Taisha / 후시미 이나리 신사 — lat 34.96714, lng 135.77267 | temple | golden
+- Kinkaku-ji / 금각사 — lat 35.03937, lng 135.72924 | temple | golden
+- Victoria Peak / 빅토리아 피크 — lat 22.27590, lng 114.14550 | viewpoint | blue
+- Great Wall · Mutianyu / 만리장성 무톈위 — lat 40.43190, lng 116.57040 | historic | golden

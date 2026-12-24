@@ -52,7 +52,11 @@
   const DYN_TTL = 24 * 3600 * 1000;
   const DYN = new Map();           // dynamic spot id -> unified spot object
   const dynMarkers = new Map();    // dynamic spot id -> maplibregl.Marker
-  const DIS = { timer: 0, ctrl: null, run: 0, loading: false, state: 'idle', wikiOk: null, osmOk: null, lastWiki: [], lastOsm: [], t0: 0 };
+  const DIS = {
+    timer: 0, ctrl: null, run: 0, loading: false, state: 'idle', wikiOk: null, osmOk: null,
+    lastWiki: [], lastOsm: [], lastSeed: [], t0: 0,
+    wikiLoading: false, osmLoading: false, tWiki: 0, tOsm: 0, startedAt: 0, osmCoolLogged: 0, center: null
+  };
   let statusState = 'idle';
   let statusN = 0;
   let lastCanvasGesture = -1e9;
@@ -640,21 +644,29 @@
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
     'https://overpass.private.coffee/api/interpreter'
   ];
+  // v3.1: Overpass is a background bonus only — pins and the status pill never wait for it.
+  // A mirror that times out / 504s rests for 5 minutes; one whole pass gives up after 4 s.
+  const OP_COOLDOWN_MS = 5 * 60 * 1000;
+  const OP_DEADLINE_MS = 4000;
+  const OP_MIRROR_TIMEOUT_MS = 3200;
+  const OP_HEDGE_MS = 800;
   const opState = OP_EPS.map(() => ({ until: 0 }));
   function overpassQuery(q, outerSignal) {
     return new Promise((resolve, reject) => {
-      let done = false, launched = 0, active = 0, failed = 0, winner = -1;
+      const now = Date.now();
+      const live = OP_EPS.map((u, i) => i).filter(i => opState[i].until <= now).sort((a, b) => a - b);
+      if (!live.length) { reject(new Error('overpass cooling')); return; }
+      let done = false, launched = 0, failed = 0, winner = -1;
       let lastErr = null;
       const inflight = [], timers = [];
-      const now = Date.now();
-      const order = OP_EPS.map((u, i) => i).sort((a, b) => ((opState[a].until > now ? 1 : 0) - (opState[b].until > now ? 1 : 0)) || (a - b));
-      const onOuter = () => finish(reject, new Error('aborted'));
-      function finish(fn, v) {
+      const onOuter = () => finish(reject, new Error('aborted'), false);
+      function finish(fn, v, allCool) {
         if (done) return;
         done = true;
         timers.forEach(clearTimeout);
         inflight.forEach(e => {
-          if (e.i !== winner) opState[e.i].until = Math.max(opState[e.i].until, Date.now() + 30000);
+          if (e.i === winner && !allCool) return;
+          opState[e.i].until = Math.max(opState[e.i].until, Date.now() + (allCool ? OP_COOLDOWN_MS : 20000));
           try { e.ctrl.abort(); } catch (err) { /* ignore */ }
         });
         if (outerSignal) outerSignal.removeEventListener('abort', onOuter);
@@ -664,36 +676,37 @@
       function fail(i, err) {
         if (done) return;
         lastErr = err || lastErr;
-        opState[i].until = Date.now() + 30000;
-        active--; failed++;
-        if (failed >= order.length) finish(reject, lastErr || new Error('overpass failed'));
+        opState[i].until = Date.now() + OP_COOLDOWN_MS;
+        failed++;
+        if (failed >= live.length) { finish(reject, lastErr || new Error('overpass failed'), false); return; }
+        launch();   // move to the next mirror at once instead of waiting for the hedge timer
       }
       function launch() {
-        if (done || launched >= order.length) return;
-        const ei = order[launched++];
+        if (done || launched >= live.length) return;
+        const ei = live[launched++];
         const ctrl = new AbortController();
-        inflight.push({ i: ei, ctrl: ctrl });
-        active++;
-        const to = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* ignore */ } fail(ei, new Error('timeout')); }, 12000);
+        const rec = { i: ei, ctrl: ctrl, ok: false };
+        inflight.push(rec);
+        const to = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* ignore */ } fail(ei, new Error('timeout')); }, OP_MIRROR_TIMEOUT_MS);
         fetch(OP_EPS[ei] + '?data=' + encodeURIComponent(q), { method: 'GET', signal: ctrl.signal })
           .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(j => {
             clearTimeout(to);
             if (done) return;
-            if (j && Array.isArray(j.elements)) { opState[ei].until = 0; winner = ei; finish(resolve, j); }
+            if (j && Array.isArray(j.elements)) { rec.ok = true; opState[ei].until = 0; winner = ei; finish(resolve, j, false); }
             else fail(ei, new Error('bad overpass payload'));
           })
           .catch(err => { clearTimeout(to); if (!done) fail(ei, err); });
       }
       launch();
-      for (let k = 1; k < order.length; k++) {
-        timers.push(setTimeout(() => { if (!done && launched <= k) launch(); }, k * 1300));
+      for (let k = 1; k < live.length; k++) {
+        timers.push(setTimeout(() => { if (!done && launched <= k) launch(); }, k * OP_HEDGE_MS));
       }
-      timers.push(setTimeout(() => { finish(reject, lastErr || new Error('overpass timeout')); }, 15000));
+      timers.push(setTimeout(() => { finish(reject, lastErr || new Error('overpass timeout'), true); }, OP_DEADLINE_MS));
     });
   }
-  const OV_WALK = '[out:json][timeout:12];(nwr["tourism"~"viewpoint|attraction|artwork|museum"](around:{r},{lat},{lng});nwr["historic"](around:{r},{lat},{lng});nwr["leisure"~"park|garden"](around:{r},{lat},{lng});nwr["amenity"~"cafe|marketplace"](around:{r},{lat},{lng});nwr["man_made"~"bridge|tower|lighthouse"](around:{r},{lat},{lng});nwr["natural"~"peak|beach|cliff"](around:{r},{lat},{lng}););out center 130;';
-  const OV_LAND = '[out:json][timeout:15];(nwr["tourism"~"attraction|viewpoint|museum"](around:{r},{lat},{lng});nwr["historic"~"castle|fort|ruins|city_gate|monument|archaeological_site"](around:{r},{lat},{lng});nwr["natural"~"peak|beach|cliff"](around:{r},{lat},{lng});nwr["man_made"~"lighthouse|tower"](around:{r},{lat},{lng});nwr["leisure"~"park|garden"]["name"](around:{r},{lat},{lng}););out center 110;';
+  const OV_WALK = '[out:json][timeout:6];(nwr["tourism"~"viewpoint|attraction|artwork|museum"](around:{r},{lat},{lng});nwr["historic"](around:{r},{lat},{lng});nwr["leisure"~"park|garden"](around:{r},{lat},{lng});nwr["amenity"~"cafe|marketplace"](around:{r},{lat},{lng});nwr["man_made"~"bridge|tower|lighthouse"](around:{r},{lat},{lng});nwr["natural"~"peak|beach|cliff"](around:{r},{lat},{lng}););out center 130;';
+  const OV_LAND = '[out:json][timeout:7];(nwr["tourism"~"attraction|viewpoint|museum"](around:{r},{lat},{lng});nwr["historic"~"castle|fort|ruins|city_gate|monument|archaeological_site"](around:{r},{lat},{lng});nwr["natural"~"peak|beach|cliff"](around:{r},{lat},{lng});nwr["man_made"~"lighthouse|tower"](around:{r},{lat},{lng});nwr["leisure"~"park|garden"]["name"](around:{r},{lat},{lng}););out center 110;';
   function overpassItems(json, center, rM, kind) {
     const els = (json && json.elements) || [];
     const cap = kind === 'walk'
@@ -746,15 +759,7 @@
   }
   function fetchOverpass(center, radius, kind, signal) {
     const q = (kind === 'walk' ? OV_WALK : OV_LAND).replace(/\{r\}/g, String(Math.round(radius))).replace(/\{lat\}/g, center.lat.toFixed(5)).replace(/\{lng\}/g, center.lng.toFixed(5));
-    const attempt = () => overpassQuery(q, signal).then(j => overpassItems(j, center, radius, kind));
-    return attempt().catch(err => {
-      if ((signal && signal.aborted) || isAbortErr(err)) throw err;
-      // one quiet retry — a mirror can be briefly rate-limited (HTTP 504) and come back seconds later
-      return new Promise(r => setTimeout(r, 1400)).then(() => {
-        if (signal && signal.aborted) throw err;
-        return attempt();
-      });
-    });
+    return overpassQuery(q, signal).then(j => overpassItems(j, center, radius, kind));
   }
 
   // ============================================== v3: dynamic pins + status + discovery run
@@ -772,7 +777,7 @@
     if (d.thumb) s += 20;
     if (d.kind === 'landmark') s += 10;
     if (activeIntent && dynMatchesIntent(d)) s += 15;
-    s -= (d.distM || 0) * (z >= 13 ? 0.0015 : 0.00002);
+    s -= (d.distM || 0) * (z >= 13 ? 0.0015 : z >= 8 ? 0.00002 : 0.000004);
     return s;
   }
   function createDynMarker(it) {
@@ -785,7 +790,7 @@
       '<span class="dpin-kind" aria-hidden="true">★</span>' +
       '<span class="dpin-inner">' +
         '<span class="dpin-frame">' +
-          (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" width="96" height="96" decoding="async" loading="lazy">' : '') +
+          (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" width="96" height="96" decoding="async" fetchpriority="high">' : '') +
           '<span class="dpin-emoji" aria-hidden="true">' + (it.emoji || '📸') + '</span>' +
         '</span>' +
         '<span class="dpin-label"></span>' +
@@ -844,19 +849,59 @@
     DYN.clear();
     updateAttrib();
   }
+  // v3.1 streaming discovery — phase 0 world presets (0 ms) → phase 1 Wikipedia (≈0.3–0.8 s) → phase 2 Overpass (background, ≤4 s)
+  function seedName(s) {
+    const n = s.n || {};
+    return n[lang] || n.en || s.id;
+  }
+  function buildSeedItems(center, z) {
+    const src = (typeof window.TAPANGLE_SEED !== 'undefined' && Array.isArray(window.TAPANGLE_SEED)) ? window.TAPANGLE_SEED : [];
+    if (!src.length) return [];
+    let bounds = null;
+    try { bounds = map.getBounds(); } catch (e) { bounds = null; }
+    const pad = z >= 13 ? 0.25 : 0.7;
+    const out = [];
+    for (const s of src) {
+      if (!s || typeof s.lat !== 'number' || typeof s.lng !== 'number') continue;
+      if (bounds) {
+        try {
+          const sw = bounds.getSouthWest(), ne = bounds.getNorthEast();
+          const dLat = Math.max(0.02, (ne.lat - sw.lat) * pad), dLng = Math.max(0.02, (ne.lng - sw.lng) * pad);
+          const inLat = s.lat >= sw.lat - dLat && s.lat <= ne.lat + dLat;
+          const lng = wrapLng(s.lng);
+          const inLng = [lng, lng + 360, lng - 360].some(v => v >= sw.lng - dLng && v <= ne.lng + dLng);
+          if (!inLat || !inLng) continue;
+        } catch (e) { /* ignore bounds trouble */ }
+      }
+      const cat = s.cat || 'attraction';
+      const dM = haversine(center.lat, center.lng, s.lat, s.lng) * 1000;
+      out.push({
+        id: 'seed:' + s.id, src: 'seed', lat: s.lat, lng: s.lng, name: seedName(s),
+        desc: (s.d && (s.d[lang] || s.d.en)) || '', thumb: null,
+        link: 'https://www.google.com/maps/search/?api=1&query=' + s.lat.toFixed(5) + ',' + s.lng.toFixed(5),
+        cat: cat, emoji: CAT_EMOJI[cat] || '📸', time: s.time || CAT_TIME[cat] || 'golden',
+        kind: 'landmark', zoom: s.zoom || 15.4, featured: true, distM: dM, score: s.score == null ? 12 : s.score
+      });
+    }
+    out.sort((a, b) => a.distM - b.distM);
+    return out;
+  }
   function applyDynamic() {
     if (!mapReady) return;
     const z = map.getZoom();
-    if (z < 8) return;
-    const wiki = DIS.lastWiki || [], osm = DIS.lastOsm || [];
+    if (z < 5) return;
+    const wiki = DIS.lastWiki || [], osm = DIS.lastOsm || [], seed = DIS.lastSeed || [];
     const items = [];
     const nearC = (lat, lng, m) => SPOTS.some(s => haversine(s.lat, s.lng, lat, lng) * 1000 < m);
-    const cand = wiki.concat(osm);
+    // richer sources first: a Wikipedia article replaces the bundled preset sitting on the same spot
+    const cand = wiki.concat(osm, seed);
     for (const c of cand) {
       if (!c || typeof c.lat !== 'number') continue;
-      const m = c.src === 'wiki' ? 150 : 110;
+      const m = c.src === 'wiki' ? 150 : c.src === 'osm' ? 110 : 90;
       if (nearC(c.lat, c.lng, m)) continue;
       if (items.some(p => haversine(p.lat, p.lng, c.lat, c.lng) * 1000 < 75)) continue;
+      // a richer live item already covers this preset spot (same landmark, slightly different coordinate)
+      if (c.src === 'seed' && items.some(p => p.src !== 'seed' && haversine(p.lat, p.lng, c.lat, c.lng) * 1000 < 260)) continue;
       items.push(c);
     }
     // keep the open dynamic spot on the map even if the newer query is a narrower walk ring
@@ -874,26 +919,72 @@
     });
     updateAttrib();
     try { updatePinVisibility(); } catch (e) { /* ignore */ }
-    if (!DIS.loading) {
-      if (DYN.size > 0) setStatus('found', DYN.size);
-      else if (DIS.state && DIS.state !== 'idle' && DIS.state !== 'zoom') setStatus('none', 0);
-    }
+    if (DYN.size > 0) setStatus('found', DYN.size);
+    else if (!DIS.loading && !DIS.wikiLoading && DIS.state && DIS.state !== 'idle' && DIS.state !== 'zoom') setStatus('none', 0);
     if (lastContext.type === 'area') renderStrip();
     if (pendingDeepDyn && DYN.has(pendingDeepDyn)) { const id = pendingDeepDyn; pendingDeepDyn = null; openSpot(id, { fly: false }); }
   }
   function scheduleDiscovery(delay) {
     clearTimeout(DIS.timer);
+    // v3.1: a quick drag cancels the previous in-flight discovery the moment the map stops
+    if (DIS.ctrl) {
+      try { DIS.ctrl.abort(); } catch (e) { /* ignore */ }
+      DIS.ctrl = null;
+      DIS.run++;
+      DIS.wikiLoading = false; DIS.osmLoading = false; DIS.loading = false;
+    }
     DIS.pending = true;
-    DIS.timer = setTimeout(() => { DIS.pending = false; runDiscovery(); }, delay == null ? 450 : delay);
+    DIS.timer = setTimeout(() => { DIS.pending = false; runDiscovery(); }, delay == null ? 200 : delay);
+  }
+  // v3.1: render the bundled presets the instant the map stops — before the 200 ms debounce and any network
+  function previewSeeds() {
+    if (!mapReady || !map) return;
+    const z = map.getZoom();
+    if (z < 5) return;
+    const c = map.getCenter();
+    const center = { lat: c.lat, lng: c.lng };
+    const far = !DIS.center || haversine(DIS.center.lat, DIS.center.lng, center.lat, center.lng) > 2;
+    if (far) { DIS.lastWiki = []; DIS.lastOsm = []; }
+    DIS.center = center;
+    DIS.lastSeed = buildSeedItems(center, z);
+    DIS.loading = true; DIS.wikiLoading = true; DIS.state = 'loading';
+    applyDynamic();
+    if (DYN.size === 0) setStatus('loading');
+  }
+  function finishStatus(run) {
+    if (run !== DIS.run) return;
+    if (DYN.size > 0) { DIS.state = 'found'; setStatus('found', DYN.size); }
+    else { DIS.state = 'none'; setStatus('none', 0); }
+  }
+  function osmBackfill(center, rad, kind, sig, run, cacheKey, t0) {
+    return fetchOverpass(center, rad, kind, sig).then(list => {
+      if (run !== DIS.run) return;
+      DIS.lastOsm = list; DIS.osmOk = true; DIS.osmLoading = false;
+      DIS.tOsm = Math.round(performance.now() - t0);
+      cacheSet(cacheKey, list);
+      applyDynamic();
+      if (!DIS.wikiLoading) finishStatus(run);
+    }).catch(err => {
+      if (run !== DIS.run) return;
+      DIS.osmOk = false; DIS.osmLoading = false;
+      DIS.tOsm = Math.round(performance.now() - t0);
+      if (!isAbortErr(err)) {
+        const cooling = /cooling/.test(String((err && err.message) || ''));
+        if (cooling) {
+          if (!DIS.osmCoolLogged) { DIS.osmCoolLogged = 1; if (window.console) console.warn('[TapAngle osm]', 'all mirrors cooling — skipped'); }
+        } else if (window.console) console.warn('[TapAngle osm]', err && err.message);
+      }
+      if (!DIS.wikiLoading && DYN.size === 0) finishStatus(run);
+    });
   }
   async function runDiscovery() {
     if (!mapReady || !map) return;
     const z = map.getZoom();
-    if (z < 8) {
+    if (z < 5) {
       if (DIS.ctrl) { try { DIS.ctrl.abort(); } catch (e) { /* ignore */ } DIS.ctrl = null; }
       DIS.run++;
-      DIS.loading = false; DIS.state = 'zoom';
-      DIS.lastWiki = []; DIS.lastOsm = [];
+      DIS.loading = false; DIS.wikiLoading = false; DIS.osmLoading = false; DIS.state = 'zoom';
+      DIS.lastWiki = []; DIS.lastOsm = []; DIS.lastSeed = [];
       clearDynAll();
       setStatus('zoom');
       return;
@@ -904,6 +995,21 @@
     const sig = ctrl.signal;
     const run = ++DIS.run;
     const center = { lat: map.getCenter().lat, lng: map.getCenter().lng };
+    DIS.center = center;
+    // ---- phase 0 (sync, 0 ms network): bundled world presets
+    DIS.lastSeed = buildSeedItems(center, z);
+    DIS.tWiki = 0; DIS.tOsm = 0; DIS.startedAt = performance.now();
+    if (z < 8) {
+      // wide city/region view: presets only — zero network
+      DIS.lastWiki = []; DIS.lastOsm = [];
+      DIS.wikiOk = null; DIS.osmOk = null;
+      DIS.wikiLoading = false; DIS.osmLoading = false; DIS.loading = false;
+      DIS.t0 = 0;
+      applyDynamic();
+      if (DYN.size > 0) { DIS.state = 'found'; setStatus('found', DYN.size); }
+      else { DIS.state = 'zoom'; setStatus('zoom'); }
+      return;
+    }
     let bounds = null;
     try { bounds = map.getBounds(); } catch (e) { bounds = null; }
     let halfM = 3000;
@@ -936,51 +1042,46 @@
     DIS.lastOsm = co || [];
     DIS.wikiOk = cw ? true : null;
     DIS.osmOk = co ? true : null;
-    DIS.loading = !(cw && co);
-    DIS.state = DIS.loading ? 'loading' : 'found';
+    DIS.wikiLoading = !cw;
+    DIS.osmLoading = !co;
+    DIS.loading = DIS.wikiLoading;
+    DIS.state = DIS.wikiLoading ? 'loading' : 'found';
     const t0 = performance.now();
     if (cw && co) {
+      DIS.loading = false; DIS.wikiLoading = false; DIS.osmLoading = false;
       applyDynamic();
-      if (run === DIS.run) { DIS.state = DYN.size ? 'found' : 'none'; setStatus(DYN.size ? 'found' : 'none', DYN.size); }
-      return;
-    }
-    setStatus('loading');
-    applyDynamic();
-    const tasks = [];
-    if (!cw) {
-      tasks.push(fetchWiki(center, wikiR, pts, z, sig).then(list => {
-        if (run !== DIS.run) return;
-        DIS.lastWiki = list; DIS.wikiOk = true;
-        cacheSet(kWiki, list);
-        applyDynamic();
-      }).catch(err => {
-        if (run !== DIS.run) return;
-        DIS.wikiOk = false;
-        if (isAbortErr(err)) return;
-        if (window.console) console.warn('[TapAngle wiki]', err && err.message);
-      }));
-    }
-    if (!co) {
-      tasks.push(fetchOverpass(center, osmR, kind, sig).then(list => {
-        if (run !== DIS.run) return;
-        DIS.lastOsm = list; DIS.osmOk = true;
-        cacheSet(kOsm, list);
-        applyDynamic();
-      }).catch(err => {
-        if (run !== DIS.run) return;
-        DIS.osmOk = false;
-        if (isAbortErr(err)) return;
-        if (window.console) console.warn('[TapAngle osm]', err && err.message);
-      }));
-    }
-    await Promise.allSettled(tasks);
-    if (run !== DIS.run) return;
-    DIS.loading = false;
-    DIS.t0 = Math.round(performance.now() - t0);
-    applyDynamic();
-    if (DIS.state !== 'zoom') {
       DIS.state = DYN.size ? 'found' : 'none';
       setStatus(DYN.size ? 'found' : 'none', DYN.size);
+      return;
+    }
+    // whatever we already have (presets / cached wiki / cached OSM) renders before any network wait
+    applyDynamic();
+    if (DYN.size > 0) { DIS.state = 'found'; setStatus('found', DYN.size); }
+    else if (DIS.wikiLoading || DIS.osmLoading) setStatus('loading');
+    else setStatus('none', 0);
+    if (!cw) {
+      // phase 1 — Wikipedia / Wikimedia GeoSearch streams in first (typically 0.3–0.8 s)
+      fetchWiki(center, wikiR, pts, z, sig).then(list => {
+        if (run !== DIS.run) return;
+        DIS.lastWiki = list; DIS.wikiOk = true;
+        DIS.wikiLoading = false; DIS.loading = false;
+        DIS.tWiki = Math.round(performance.now() - t0);
+        DIS.t0 = DIS.tWiki;
+        cacheSet(kWiki, list);
+        applyDynamic();
+        if (DYN.size > 0 || !DIS.osmLoading) finishStatus(run);
+      }).catch(err => {
+        if (run !== DIS.run) return;
+        DIS.wikiOk = false; DIS.wikiLoading = false; DIS.loading = false;
+        DIS.tWiki = Math.round(performance.now() - t0);
+        DIS.t0 = DIS.tWiki;
+        if (!isAbortErr(err) && window.console) console.warn('[TapAngle wiki]', err && err.message);
+        if (!DIS.osmLoading || DYN.size > 0) finishStatus(run);
+      });
+    }
+    if (!co) {
+      // phase 2 — Overpass enriches in the background (max 4 s, failed mirrors rest 5 min); never awaited
+      osmBackfill(center, osmR, kind, sig, run, kOsm, t0);
     }
   }
 
@@ -1051,8 +1152,9 @@
         return {
           runId: DIS.run, scheduled: !!DIS.pending, total: DYN.size, shown: shown.length, photoShown: shown.filter(e => e.classList.contains('dpin-photo')).length,
           imgTotal: imgs.length, imgLoaded: imgs.filter(i => i.naturalWidth > 0).length,
-          wiki: (DIS.lastWiki || []).length, osm: (DIS.lastOsm || []).length,
+          wiki: (DIS.lastWiki || []).length, osm: (DIS.lastOsm || []).length, seed: (DIS.lastSeed || []).length,
           loading: !!DIS.loading, state: DIS.state, wikiOk: DIS.wikiOk, osmOk: DIS.osmOk, tookMs: DIS.t0 || 0,
+          wikiLoading: !!DIS.wikiLoading, osmLoading: !!DIS.osmLoading, wikiMs: DIS.tWiki || 0, osmMs: DIS.tOsm || 0,
           status: sp ? sp.textContent : '', statusHidden: sp ? sp.hidden : true
         };
       },
@@ -1069,6 +1171,10 @@
     };
     map.on('load', onMapLoad);
     map.on('move', updatePinVisibility);
+    map.on('movestart', () => {
+      // v3.1: the moment the map starts moving again, drop the previous area's in-flight discovery
+      if (DIS.ctrl) { try { DIS.ctrl.abort(); } catch (e) { /* ignore */ } DIS.ctrl = null; DIS.run++; }
+    });
     map.on('moveend', onMoveEnd);
     map.on('click', () => { if (activeId) closeSpot(); });
     map.on('error', e => { if (window.console) console.warn('[TapAngle map]', e && e.error ? e.error.message : e); });
@@ -1223,7 +1329,7 @@
       if (best && bestD < boxW * 1.25) clusters[best.id] = (clusters[best.id] || 0) + 1;
     });
     // ---- v3: dynamic pins (Wikimedia / OSM) — intent filter, declutter, cap
-    const dynOn = z >= 8 && DYN.size > 0;
+    const dynOn = z >= 5 && DYN.size > 0;
     const ds = z >= 15 ? 50 : z >= 13 ? 42 : 36;
     document.documentElement.style.setProperty('--dpsz', ds + 'px');
     document.body.classList.toggle('dyn-compact', z < 15);
@@ -1307,6 +1413,7 @@
     cancelAnimationFrame(spinRAF);
   }
   function onMoveEnd() {
+    try { previewSeeds(); } catch (err) { if (window.console) console.error('preview', err && err.message); }
     try { updatePinVisibility(); } catch (err) { if (window.console) console.error('pinUpdate', err && err.message); }
     // user-driven move (drag / wheel / pinch) → the bottom strip follows this area
     try {
@@ -1315,7 +1422,7 @@
         renderStrip();
       }
     } catch (e) { /* ignore */ }
-    scheduleDiscovery(450);
+    scheduleDiscovery(200);
     if (wantSpin && !activeId && lastContext.type === 'world') startSpin();
   }
   function hideIntro() {
@@ -1361,7 +1468,7 @@
       lastContext = { type: 'area' };
       map.jumpTo({ center: [dll.lng, dll.lat], zoom: dll.z, pitch: 0, bearing: 0 });
       renderStrip();
-      scheduleDiscovery(300);
+      scheduleDiscovery(200);
       return;
     }
     if (deepSpotId) {
@@ -1433,7 +1540,7 @@
     activeIntent = null; renderIntentBar();
     map.jumpTo({ center: [lng, lat], zoom: zoom == null ? 15 : zoom, pitch: 0, bearing: 0 });
     renderStrip();
-    scheduleDiscovery(450);
+    scheduleDiscovery(200);
   }
   function pickDefaultCity() {
     let tz = '';
@@ -1509,7 +1616,7 @@
     if (spot.src) {
       // v3 dynamic card (Wikimedia / OpenStreetMap)
       b.className = 'spot-card spot-card-dyn';
-      const credit = spot.src === 'wiki' ? 'Wikimedia CC' : 'OSM';
+      const credit = spot.src === 'wiki' ? 'Wikimedia CC' : spot.src === 'seed' ? 'TapAngle Pick' : 'OSM';
       b.innerHTML =
         (spot.thumb ? '<img loading="lazy" decoding="async" src="' + esc(spot.thumb) + '" alt="">' : '<span class="sc-ph" aria-hidden="true">' + esc(spot.emoji || '📸') + '</span>') +
         '<span class="sc-grad"></span>' +
@@ -1663,7 +1770,7 @@
       photo.classList.add('no-photo');
     }
     const credit = $('#sheetCredit');
-    credit.textContent = d.src === 'wiki' ? 'Wikimedia · CC' : 'OpenStreetMap';
+    credit.textContent = d.src === 'wiki' ? 'Wikimedia · CC' : d.src === 'seed' ? 'TapAngle Pick' : 'OpenStreetMap';
     credit.classList.toggle('is-photo', d.src === 'wiki');
     $('#sheetName').textContent = d.name || '';
     $('#sheetTimePill').innerHTML = '<span>' + D.timeIcon[d.time] + ' ' + esc(D.timeNames[d.time][lang]) + '</span> <bdi>' + esc(d.clock) + '</bdi>';
@@ -1677,8 +1784,9 @@
       distEl.textContent = '📍 ' + fmtDist(haversine(userLoc.lat, userLoc.lng, d.lat, d.lng));
     } else distEl.hidden = true;
     const sun = d.sun && d.sun.valid ? d.sun : sunTimesAt(d.lat, d.lng);
+    const srcLabel = d.src === 'wiki' ? 'Wikimedia · CC' : d.src === 'seed' ? '★ ' + esc(U('topPicks')) : 'OpenStreetMap';
     const kindBadge = '<span class="pill pill-kind' + (d.kind === 'walk' ? ' is-walk' : '') + '">' + (d.kind === 'walk' ? '🚶 ' + esc(U('walk')) : '🏛 ' + esc(U('landmark'))) + '</span>' +
-      '<span class="pill pill-src">' + (d.src === 'wiki' ? 'Wikimedia · CC' : 'OpenStreetMap') + '</span>';
+      '<span class="pill pill-src">' + srcLabel + '</span>';
     let sunHtml = '';
     if (sun.valid) {
       const t = sun.t;
@@ -1711,10 +1819,15 @@
     $('#linkKakao').href = 'https://map.kakao.com/link/to/' + encodeURIComponent(d.name || '') + ',' + d.lat + ',' + d.lng;
     $('#sponsorChip').hidden = true;
     const src = $('#sheetSource');
-    src.hidden = false;
-    src.href = d.link || '#';
-    src.textContent = U('sourceLink') + ' · ' + (d.src === 'wiki' ? 'Wikimedia' : 'OpenStreetMap (ODbL)') + ' ↗';
-    src.target = '_blank';
+    if (d.src === 'seed') {
+      src.hidden = true;
+      src.removeAttribute('href');
+    } else {
+      src.hidden = false;
+      src.href = d.link || '#';
+      src.textContent = U('sourceLink') + ' · ' + (d.src === 'wiki' ? 'Wikimedia' : 'OpenStreetMap (ODbL)') + ' ↗';
+      src.target = '_blank';
+    }
     const multi = activeList.length > 1;
     const i = activeList.indexOf(d.id);
     $('#sheetIdx').textContent = multi && i >= 0 ? (i + 1) + ' / ' + activeList.length : '';
