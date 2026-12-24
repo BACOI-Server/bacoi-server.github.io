@@ -1,4 +1,5 @@
-/* TapAngle v2 — cinematic 3D globe photo-spot map (MapLibre GL JS, no API key) */
+/* TapAngle v3 — cinematic 3D globe photo-spot map + live worldwide discovery
+   (MapLibre GL JS · SunCalc · Wikipedia/Wikimedia GeoSearch · OpenStreetMap Overpass — all free, no API key) */
 (function () {
   'use strict';
 
@@ -45,6 +46,37 @@
   let activeIntent = null;               // null | 'now' | 'light' | 'night' | 'near'
   let intentCycle = 0;
   const deepSpotId = readDeepSpot();
+
+  // ==================================================== v3 live discovery state
+  const LS_CACHE3 = 'tapangle.cache.v3';
+  const DYN_TTL = 24 * 3600 * 1000;
+  const DYN = new Map();           // dynamic spot id -> unified spot object
+  const dynMarkers = new Map();    // dynamic spot id -> maplibregl.Marker
+  const DIS = { timer: 0, ctrl: null, run: 0, loading: false, state: 'idle', wikiOk: null, osmOk: null, lastWiki: [], lastOsm: [], t0: 0 };
+  let statusState = 'idle';
+  let statusN = 0;
+  let lastCanvasGesture = -1e9;
+  let pendingDeepDyn = null;
+  let dynCache = (() => { try { const o = JSON.parse(localStorage.getItem(LS_CACHE3) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; } })();
+
+  function cacheGet(key) {
+    const e = dynCache[key];
+    if (!e) return null;
+    if (Date.now() - e.t > DYN_TTL) { delete dynCache[key]; return null; }
+    return e.v;
+  }
+  function cacheSet(key, v) {
+    dynCache[key] = { t: Date.now(), v: v };
+    const keys = Object.keys(dynCache);
+    if (keys.length > 90) {
+      keys.sort((a, b) => dynCache[a].t - dynCache[b].t);
+      keys.slice(0, keys.length - 80).forEach(k => { delete dynCache[k]; });
+    }
+    try { localStorage.setItem(LS_CACHE3, JSON.stringify(dynCache)); } catch (e) { /* quota — memory cache keeps working */ }
+  }
+  function getSpot(id) { return SPOT_BY_ID[id] || DYN.get(id) || null; }
+  function dynList() { return Array.from(DYN.values()); }
+  function wrapLng(l) { return ((l + 180) % 360 + 360) % 360 - 180; }
 
   // ----------------------------------------------------------- language io
   function normalizeCore(code) {
@@ -174,6 +206,8 @@
     renderIntentBar();
     renderStrip();
     renderRareChip();
+    paintStatus();
+    if (mapReady) scheduleDiscovery(0);
     document.title = 'TapAngle · ' + U('tagline');
   }
 
@@ -214,20 +248,30 @@
   }
   function intentSpots(intent) {
     let list = [];
-    if (intent === 'light') list = SPOTS.filter(s => s.time === 'sunrise' || s.time === 'sunset' || s.time === 'golden');
-    else if (intent === 'night') list = SPOTS.filter(s => s.time === 'night' || s.time === 'blue');
+    const pool = SPOTS.concat(dynList());   // v3: curated + live Wikipedia/OSM spots on screen
+    let bounds = null;
+    try { bounds = map ? map.getBounds() : null; } catch (e) { bounds = null; }
+    const inView = s => { if (!bounds) return false; try { return bounds.contains([s.lng, s.lat]); } catch (e) { return false; } };
+    const center = map ? map.getCenter() : null;
+    if (intent === 'light') list = pool.filter(s => s.time === 'sunrise' || s.time === 'sunset' || s.time === 'golden');
+    else if (intent === 'night') list = pool.filter(s => s.time === 'night' || s.time === 'blue');
     else if (intent === 'now') {
-      const scored = SPOTS.map(s => ({ s: s, d: circDist(clockHours(s.clock), localHourAt(s.lng)) }));
+      const scored = pool.filter(s => s.i18n || s.time !== 'day').map(s => ({ s: s, d: circDist(clockHours(s.clock), localHourAt(s.lng)) }));
       scored.sort((a, b) => a.d - b.d);
       let take = scored.filter(x => x.d <= 2.5);
       if (take.length < 3) take = scored.slice(0, 4);
       return take.slice(0, 6).map(x => x.s);
     }
-    if (userLoc) {
-      list = list.slice().sort((a, b) => haversine(userLoc.lat, userLoc.lng, a.lat, a.lng) - haversine(userLoc.lat, userLoc.lng, b.lat, b.lng));
-    } else {
-      list = list.slice().sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-    }
+    // v3: spots in the current view first, then nearest to the screen centre, then featured
+    list = list.slice().sort((a, b) => {
+      const va = inView(a) ? 1 : 0, vb = inView(b) ? 1 : 0;
+      if (va !== vb) return vb - va;
+      if (center) {
+        const da = haversine(center.lat, center.lng, a.lat, a.lng), db = haversine(center.lat, center.lng, b.lat, b.lng);
+        if (Math.abs(da - db) > 0.05) return da - db;
+      }
+      return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+    });
     return list;
   }
   function onIntentClick(intent) {
@@ -239,12 +283,14 @@
     }
     const list = intentSpots(intent);
     if (!list.length) return;
-    if (activeIntent === intent) intentCycle = (intentCycle + 1) % list.length; else intentCycle = 0;
+    const n = Math.min(list.length, 24);
+    if (activeIntent === intent) intentCycle = (intentCycle + 1) % n; else intentCycle = 0;
     activeIntent = intent;
-    const ids = list.map(s => s.id);
+    const ids = list.slice(0, n).map(s => s.id);
     lastContext = { type: 'intent', intent: intent, ids: ids };
     renderIntentBar();
     renderStrip();
+    try { updatePinVisibility(); } catch (e) { /* ignore */ }
     openSpot(list[intentCycle].id, { fly: true, list: ids });
   }
   function renderRareChip() {
@@ -365,6 +411,574 @@
       return id && SPOT_BY_ID[id] ? id : null;
     } catch (e) { return null; }
   }
+  function readDeepLL() {
+    try {
+      const p = new URLSearchParams(location.search);
+      const ll = (p.get('ll') || '').split(',');
+      if (ll.length !== 2) return null;
+      const lat = parseFloat(ll[0]), lng = parseFloat(ll[1]);
+      if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 89 || Math.abs(lng) > 180) return null;
+      const z = parseFloat(p.get('z') || '');
+      pendingDeepDyn = p.get('did') || null;
+      return { lat: lat, lng: lng, z: (isFinite(z) ? Math.max(2, Math.min(18, z)) : 15.5) };
+    } catch (e) { return null; }
+  }
+
+  // ============================================== v3: sun + dynamic spot helpers
+  function sunTimesAt(lat, lng) {
+    if (typeof SunCalc === 'undefined') return { valid: false };
+    let t = null;
+    try { t = SunCalc.getTimes(new Date(), lat, lng); } catch (e) { t = null; }
+    if (!t || !t.sunrise || !t.sunset || !isFinite(t.sunrise.getTime()) || !isFinite(t.sunset.getTime())) return { valid: false };
+    const azOf = date => { try { const p = SunCalc.getPosition(date, lat, lng); return (((p.azimuth * 180 / Math.PI) + 180) % 360 + 360) % 360; } catch (e) { return 180; } };
+    return {
+      valid: true, t: t,
+      srAz: azOf(new Date(t.sunrise.getTime() + 60000)),
+      ssAz: azOf(new Date(t.sunset.getTime() - 60000)),
+      nowAz: azOf(new Date())
+    };
+  }
+  function fmtClock(date, lng) {
+    if (!date || !isFinite(date.getTime())) return '--:--';
+    const d = new Date(date.getTime() + (lng / 15) * 3600000);
+    return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  }
+  function dirName(az) {
+    const idx = Math.round((((az % 360) + 360) % 360) / 45) % 8;
+    return (D.dirs[lang] || D.dirs.en)[idx];
+  }
+  const CAT_EMOJI = {
+    viewpoint: '🔭', attraction: '📸', artwork: '🎨', museum: '🏛️', cafe: '☕', park: '🌳', bridge: '🌉', tower: '🗼',
+    lighthouse: '🏮', castle: '🏰', monument: '🗽', historic: '🏺', gate: '⛩️', peak: '⛰️', beach: '🏖️', cliff: '🌊',
+    market: '🛍️', temple: '⛩️', church: '⛪', lake: '🏞️', waterfall: '💦', island: '🏝️', square: '⛲', village: '🏘️', port: '⚓',
+    garden: '🌷', valley: '🏞️', landmark: '📸'
+  };
+  const CAT_TIME = {
+    viewpoint: 'golden', peak: 'golden', beach: 'golden', cliff: 'golden', park: 'golden', landmark: 'golden', village: 'golden',
+    port: 'golden', square: 'golden', lake: 'golden', waterfall: 'golden', island: 'golden', market: 'golden', garden: 'golden', valley: 'golden',
+    bridge: 'blue', tower: 'blue', lighthouse: 'blue', castle: 'blue', monument: 'blue', artwork: 'blue', church: 'blue', temple: 'blue', gate: 'blue',
+    cafe: 'day', museum: 'day', historic: 'day'
+  };
+  const CAT_RE = [
+    ['beach', /beach|해수욕장|해변|plage|playa|spiaggia|strand|пляж|plaj|หาด|bãi biển|pantai|समुद्र तट/i],
+    ['lighthouse', /lighthouse|등대/i],
+    ['bridge', /bridge|교량|다리|brücke|pont\b|puente|ponte|мост|köprü|สะพาน|cầu |jembatan/i],
+    ['castle', /castle|fortress|palace|성곽|궁궐|城郭|château|schloss|castillo|castello|замок|saray|cung điện/i],
+    ['church', /church|cathedral|basilica|성당|교회|教会|église|cathédrale|iglesia|kirche|церковь|kilise|โบสถ์|nhà thờ|gereja/i],
+    ['temple', /temple|shrine|사찰|사원|신사|신궁|神社|寺|templo|храм|\bwat\b|chùa|pura|मंदिर/i],
+    ['museum', /museum|박물관|미술관|博物館|musée|museo|музей|müze|พิพิธภัณฑ์|bảo tàng/i],
+    ['market', /market|시장|市場|marché|mercado|markt|рынок|pazar|ตลาด|chợ|pasar/i],
+    ['waterfall', /waterfall|폭포|滝|cascade|catarata|cascata|водопад|şelale|น้ำตก|thác|air terjun/i],
+    ['lake', /lake|호수|湖|lac\b|lago|озеро|göl|ทะเลสาบ|hồ|danau/i],
+    ['island', /island|섬\b|島|île|isla|isola|остров|เกาะ|đảo|pulau/i],
+    ['garden', /garden|정원|庭園|jardin|jardín|giardino|сад|bahçe|สวน|công viên|taman/i],
+    ['park', /park|공원|公園|parque|parco|парк|vườn hoa/i],
+    ['square', /square|plaza|광장|広場|piazza|platz|площадь|meydan|จัตุรัส|quảng trường|alun-alun/i],
+    ['monument', /monument|memorial|statue|석탑|기념비|기념관|紀念|monumento|монумент|anıt|อนุสาวรีย์|đài tưởng niệm|monumen/i],
+    ['tower', /tower|전망대|タワー|\btour\b|torre|turm|башня|kule|หอ|cột|menara|observatory|천문대/i],
+    ['port', /harbor|harbour|\bport\b|항구|어항|港口|puerto|porto|hafen|гавань|liman|ท่าเรือ|cảng biển|pelabuhan/i],
+    ['valley', /valley|계곡|渓谷|vallée|valle|долина|vadi|หุบเขา|thung lũng|lembah/i],
+    ['peak', /mountain|peak|summit|\bmt\.|산\b|봉\b|岳|\bmont\b|montaña|berg|гора|dağ|ภูเขา|núi|gunung/i],
+    ['village', /village|마을|村|hameau|pueblo|dorf|деревня|köy|หมู่บ้าน|làng|desa/i]
+  ];
+  function guessCat(text) {
+    for (const pair of CAT_RE) if (pair[1].test(text)) return pair[0];
+    return 'attraction';
+  }
+  function osmCat(t) {
+    if (t.tourism === 'viewpoint') return 'viewpoint';
+    if (t.tourism === 'artwork') return 'artwork';
+    if (t.tourism === 'museum' || t.tourism === 'gallery') return 'museum';
+    if (t.tourism === 'attraction') return 'attraction';
+    if (t.amenity === 'cafe') return 'cafe';
+    if (t.amenity === 'marketplace') return 'market';
+    if (t.leisure === 'park' || t.leisure === 'garden') return 'park';
+    if (t.man_made === 'bridge') return 'bridge';
+    if (t.man_made === 'tower') return 'tower';
+    if (t.man_made === 'lighthouse') return 'lighthouse';
+    if (t.natural === 'peak') return 'peak';
+    if (t.natural === 'beach') return 'beach';
+    if (t.natural === 'cliff') return 'cliff';
+    if (t.historic === 'castle' || t.historic === 'fort') return 'castle';
+    if (t.historic === 'city_gate') return 'gate';
+    if (t.historic === 'monument') return 'monument';
+    if (t.historic) return 'historic';
+    return null;
+  }
+  function finalizeDyn(d) {
+    if (d._fin) return d;
+    d._fin = true;
+    if (!d.time) d.time = CAT_TIME[d.cat] || 'golden';
+    if (!d.emoji) d.emoji = CAT_EMOJI[d.cat] || '📸';
+    const sun = sunTimesAt(d.lat, d.lng);
+    d.sun = sun;
+    if (!sun.valid) { d.clock = '12:00'; d.az = 180; d.noSun = true; return d; }
+    const t = sun.t;
+    if (d.time === 'sunrise') { d.clock = fmtClock(t.sunrise, d.lng); d.az = sun.srAz; }
+    else if (d.time === 'golden') { d.clock = fmtClock(t.sunset, d.lng); d.az = sun.ssAz; }
+    else if (d.time === 'blue' || d.time === 'night') { d.clock = fmtClock(t.sunset, d.lng); d.az = sun.ssAz; }
+    else { d.time = 'day'; d.clock = fmtClock(t.solarNoon, d.lng); d.az = sun.nowAz; }
+    return d;
+  }
+  function dynTip(d) {
+    const sun = d.sun && d.sun.valid ? d.sun : sunTimesAt(d.lat, d.lng);
+    if (!sun.valid) return U('noSun');
+    const t = sun.t;
+    const sr = fmtClock(t.sunrise, d.lng), ss = fmtClock(t.sunset, d.lng);
+    const gh = fmtClock(t.goldenHour, d.lng), ghEnd = fmtClock(t.goldenHourEnd, d.lng), dusk = fmtClock(t.dusk, d.lng);
+    const dss = Math.round(sun.ssAz) + '°', dssDir = dirName(sun.ssAz);
+    const dsr = Math.round(sun.srAz) + '°', dsrDir = dirName(sun.srAz);
+    if (d.time === 'golden') return U('tipGolden').replace('{a}', gh).replace('{b}', ss).replace('{d}', String(Math.round(sun.ssAz))).replace('{dir}', dssDir);
+    if (d.time === 'sunrise') return U('tipGolden').replace('{a}', sr).replace('{b}', ghEnd).replace('{d}', String(Math.round(sun.srAz))).replace('{dir}', dsrDir);
+    if (d.time === 'blue') return U('tipBlue').replace('{t}', ss).replace('{a}', ss).replace('{b}', dusk).replace('{d}', String(Math.round(sun.ssAz))).replace('{dir}', dssDir);
+    if (d.time === 'night') return U('tipNight').replace('{t}', ss).replace('{a}', ss).replace('{b}', dusk).replace('{d}', String(Math.round(sun.ssAz))).replace('{dir}', dssDir);
+    return U('tipDay').replace('{r}', sr).replace('{s}', ss).replace('{d}', String(Math.round(sun.nowAz))).replace('{dir}', dirName(sun.nowAz));
+  }
+
+  // ============================================== v3: free sources (Wikipedia / OSM Overpass)
+  const WP_BAD = /station|metro|subway|railway|railroad|university|college|school|academy|kindergarten|district|municipality|county|province|prefecture|\bward\b|borough|township|subdistrict|administrative|arrondissement|company|corporation|broadcasting|television|newspaper|political party|organization|agency|association|airport|air base|bus terminal|football club|baseball club|olympics|championship|disambiguation|list of|lists of|hospital|clinic|police|fire station|prison|apartment|skyscraper|residential|research institute|laboratory|battle|siege|rebellion|revolution|commune|empire|treaty|massacre|dynasty|expedition|power station|capital|city in|city of|town in|village of|\bcity\b|festival|metropolis|역$|철도역|지하철|전철|우체국|교육지원청|경찰서|시청|군청|구청|법원|세무서|검찰|우정|학교|대학교|대학|고등학교|중학교|초등학교|행정구역|자치구|병원|소방서|아파트|기업|은행|방송|정당|협회|공항|동음이의|목록|사건|전투|전쟁|반란|혁명|왕조|연구소|연구원|수도|일보|신문|축제|大学|大學|学校|學校|行政|鉄道|駅$|университет|школ|станция|вокзал|битва|война|революция/i;
+  const WP_BAD_SUFFIX = /(?:시|군|구|부|도|읍|면|동|시청|군청|구청)$/;
+  const WP_BAD_IMG = /replace_this_image|location_map|locator|flag_of|symbol|pictogram|logo|icon|seal|emblem|coat_of_arms|blank|commons-logo|question_book|wiki|map_|_map|diagram|chart|skyscraper/i;
+  function wpGood(title, desc) {
+    const t = String(title || ''), d = String(desc || '');
+    if (WP_BAD.test(t) || WP_BAD.test(d)) return false;
+    if (t.length <= 14 && WP_BAD_SUFFIX.test(t)) return false;
+    return true;
+  }
+
+  function fetchJson(url, opts, timeoutMs, outerSignal) {
+    return new Promise((resolve, reject) => {
+      if (outerSignal && outerSignal.aborted) { reject(new Error('aborted')); return; }
+      const ctrl = new AbortController();
+      let settled = false;
+      let timer = 0;
+      const onOuter = () => { try { ctrl.abort(); } catch (e) { /* ignore */ } done(reject, new Error('aborted')); };
+      function done(fn, v) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (outerSignal) outerSignal.removeEventListener('abort', onOuter);
+        fn(v);
+      }
+      if (outerSignal) outerSignal.addEventListener('abort', onOuter, { once: true });
+      timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* ignore */ } done(reject, new Error('timeout')); }, timeoutMs || 8000);
+      fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }))
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(j => done(resolve, j))
+        .catch(err => done(reject, err));
+    });
+  }
+
+  function queryWikiLang(lg, lat, lng, radius, signal) {
+    const params = new URLSearchParams({
+      action: 'query', format: 'json', origin: '*', generator: 'geosearch',
+      ggscoord: lat.toFixed(5) + '|' + lng.toFixed(5), ggsradius: String(Math.round(radius)), ggslimit: '50', ggsnamespace: '0',
+      prop: 'coordinates|pageimages|description|extracts', exintro: '1', explaintext: '1', exsentences: '1', exlimit: '20',
+      piprop: 'thumbnail|name', pithumbsize: '320', pilimit: 'max'
+    });
+    const url = 'https://' + lg + '.wikipedia.org/w/api.php?' + params.toString();
+    return fetchJson(url, { method: 'GET', mode: 'cors' }, 7000, signal).then(j => {
+      return (j && j.query && j.query.pages) ? Object.keys(j.query.pages).map(k => j.query.pages[k]) : [];
+    });
+  }
+  function wikiItem(lg, p, qlat, qlng, rM, zoom, idx) {
+    const c = (p.coordinates && p.coordinates[0]) || null;
+    if (!c || typeof c.lat !== 'number') return null;
+    const title = String(p.title || '');
+    const desc = String(p.description || '').trim();
+    const extract = String(p.extract || '').replace(/\s+/g, ' ').trim();
+    if (!wpGood(title, desc)) return null;
+    const file = p.pageimage || '';
+    const th = (p.thumbnail && p.thumbnail.source) ? String(p.thumbnail.source) : null;
+    const okThumb = !!(th && !WP_BAD_IMG.test(file || th));
+    const dM = haversine(qlat, qlng, c.lat, c.lon) * 1000;
+    const cat = guessCat(title + ' ' + desc + ' ' + extract.slice(0, 90));
+    const walk = zoom >= 13 && dM <= 800;
+    const score = (okThumb ? 4 : 0) + (desc ? 0.6 : 0) - (dM / Math.max(1, rM)) * 2.5 - idx * 0.02;
+    return {
+      id: 'w:' + lg + ':' + p.pageid, src: 'wiki', pageid: p.pageid,
+      lat: c.lat, lng: c.lon, name: title, desc: desc || extract, extract: extract,
+      thumb: okThumb ? th.split('?')[0] : null, thumbFile: file || null,
+      link: 'https://' + lg + '.wikipedia.org/w/index.php?curid=' + p.pageid,
+      cat: cat, emoji: CAT_EMOJI[cat] || '📸', time: CAT_TIME[cat] || 'golden',
+      kind: walk ? 'walk' : 'landmark', zoom: walk ? 16.4 : 15.6, featured: !walk,
+      distM: dM, score: score
+    };
+  }
+  function fetchWiki(center, radius, pts, zoom, signal) {
+    const langs2 = lang === 'en' ? ['en'] : [lang, 'en'];
+    const jobs = [];
+    langs2.forEach((lg, li) => {
+      const centers = li === 0 ? pts : [pts[0]];
+      centers.forEach(pt => jobs.push(queryWikiLang(lg, pt.lat, pt.lng, radius, signal).then(pages => ({ lg: lg, pt: pt, pages: pages }))));
+    });
+    return Promise.allSettled(jobs).then(results => {
+      let anyOk = false, lastErr = null;
+      const items = [];
+      results.forEach(r => {
+        if (r.status !== 'fulfilled') { lastErr = r.reason; return; }
+        anyOk = true;
+        const g = r.value;
+        g.pages.forEach((p, i) => {
+          const it = wikiItem(g.lg, p, g.pt.lat, g.pt.lng, radius, zoom, i);
+          if (it && !items.some(o => haversine(o.lat, o.lng, it.lat, it.lng) * 1000 < 85)) items.push(it);
+        });
+      });
+      if (!anyOk) throw (lastErr || new Error('wiki failed'));
+      items.sort((a, b) => b.score - a.score);
+      return items.slice(0, 16);
+    });
+  }
+
+  const OP_EPS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter'
+  ];
+  const opState = OP_EPS.map(() => ({ until: 0 }));
+  function overpassQuery(q, outerSignal) {
+    return new Promise((resolve, reject) => {
+      let done = false, launched = 0, active = 0, failed = 0, winner = -1;
+      let lastErr = null;
+      const inflight = [], timers = [];
+      const now = Date.now();
+      const order = OP_EPS.map((u, i) => i).sort((a, b) => ((opState[a].until > now ? 1 : 0) - (opState[b].until > now ? 1 : 0)) || (a - b));
+      const onOuter = () => finish(reject, new Error('aborted'));
+      function finish(fn, v) {
+        if (done) return;
+        done = true;
+        timers.forEach(clearTimeout);
+        inflight.forEach(e => {
+          if (e.i !== winner) opState[e.i].until = Math.max(opState[e.i].until, Date.now() + 30000);
+          try { e.ctrl.abort(); } catch (err) { /* ignore */ }
+        });
+        if (outerSignal) outerSignal.removeEventListener('abort', onOuter);
+        fn(v);
+      }
+      if (outerSignal) outerSignal.addEventListener('abort', onOuter, { once: true });
+      function fail(i, err) {
+        if (done) return;
+        lastErr = err || lastErr;
+        opState[i].until = Date.now() + 30000;
+        active--; failed++;
+        if (failed >= order.length) finish(reject, lastErr || new Error('overpass failed'));
+      }
+      function launch() {
+        if (done || launched >= order.length) return;
+        const ei = order[launched++];
+        const ctrl = new AbortController();
+        inflight.push({ i: ei, ctrl: ctrl });
+        active++;
+        const to = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* ignore */ } fail(ei, new Error('timeout')); }, 12000);
+        fetch(OP_EPS[ei] + '?data=' + encodeURIComponent(q), { method: 'GET', signal: ctrl.signal })
+          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(j => {
+            clearTimeout(to);
+            if (done) return;
+            if (j && Array.isArray(j.elements)) { opState[ei].until = 0; winner = ei; finish(resolve, j); }
+            else fail(ei, new Error('bad overpass payload'));
+          })
+          .catch(err => { clearTimeout(to); if (!done) fail(ei, err); });
+      }
+      launch();
+      for (let k = 1; k < order.length; k++) {
+        timers.push(setTimeout(() => { if (!done && launched <= k) launch(); }, k * 1300));
+      }
+      timers.push(setTimeout(() => { finish(reject, lastErr || new Error('overpass timeout')); }, 15000));
+    });
+  }
+  const OV_WALK = '[out:json][timeout:12];(nwr["tourism"~"viewpoint|attraction|artwork|museum"](around:{r},{lat},{lng});nwr["historic"](around:{r},{lat},{lng});nwr["leisure"~"park|garden"](around:{r},{lat},{lng});nwr["amenity"~"cafe|marketplace"](around:{r},{lat},{lng});nwr["man_made"~"bridge|tower|lighthouse"](around:{r},{lat},{lng});nwr["natural"~"peak|beach|cliff"](around:{r},{lat},{lng}););out center 130;';
+  const OV_LAND = '[out:json][timeout:15];(nwr["tourism"~"attraction|viewpoint|museum"](around:{r},{lat},{lng});nwr["historic"~"castle|fort|ruins|city_gate|monument|archaeological_site"](around:{r},{lat},{lng});nwr["natural"~"peak|beach|cliff"](around:{r},{lat},{lng});nwr["man_made"~"lighthouse|tower"](around:{r},{lat},{lng});nwr["leisure"~"park|garden"]["name"](around:{r},{lat},{lng}););out center 110;';
+  function overpassItems(json, center, rM, kind) {
+    const els = (json && json.elements) || [];
+    const cap = kind === 'walk'
+      ? { cafe: 4, park: 4, historic: 5, viewpoint: 5, artwork: 3, attraction: 4, bridge: 2, tower: 2, lighthouse: 2, castle: 2, monument: 2, gate: 2, peak: 2, beach: 2, cliff: 2, museum: 2, market: 2 }
+      : { attraction: 8, viewpoint: 4, museum: 3, historic: 4, castle: 3, monument: 3, gate: 2, peak: 3, beach: 3, cliff: 2, lighthouse: 2, tower: 2, park: 3, artwork: 2, market: 1 };
+    const maxN = kind === 'walk' ? 20 : 15;
+    const out = [];
+    for (const el of els) {
+      const t = el.tags || {};
+      const lat = el.lat != null ? el.lat : (el.center && el.center.lat);
+      const lng = el.lon != null ? el.lon : (el.center && el.center.lon);
+      if (lat == null || lng == null) continue;
+      const cat = osmCat(t);
+      if (!cat) continue;
+      const name = t['name:' + lang] || (lang !== 'en' ? t['name:en'] : null) || t.name || null;
+      if (!name) continue;
+      const dM = haversine(center.lat, center.lng, lat, lng) * 1000;
+      let s = 0;
+      if (t.wikidata) s += 4;
+      if (t.wikipedia) s += 4;
+      if (t.tourism === 'attraction') s += 3;
+      if (t.tourism === 'viewpoint') s += 1.6;
+      if (t.tourism === 'museum') s += 1;
+      if (t.tourism === 'artwork') s += 1.2;
+      if (t.historic === 'castle' || t.historic === 'fort' || t.historic === 'ruins' || t.historic === 'city_gate' || t.historic === 'monument' || t.historic === 'archaeological_site') s += 2.6;
+      else if (t.historic) s += 1.4;
+      if (t.natural === 'beach') s += 2.6; else if (t.natural === 'peak' || t.natural === 'cliff') s += 2;
+      if (t.man_made === 'lighthouse') s += 2.2; else if (t.man_made === 'tower') s += 1.2;
+      if (t.leisure === 'park' || t.leisure === 'garden') s += 1.2;
+      if (t.amenity === 'marketplace') s += 2;
+      if (t.amenity === 'cafe') s += 0.8;
+      s -= (dM / Math.max(1, rM)) * 2.4;
+      out.push({
+        id: 'o:' + el.type[0] + el.id, src: 'osm', lat: lat, lng: lng, name: String(name).slice(0, 70), desc: '',
+        thumb: null, link: 'https://www.openstreetmap.org/' + el.type + '/' + el.id, cat: cat, emoji: CAT_EMOJI[cat] || '📸',
+        time: CAT_TIME[cat] || 'golden', kind: kind, zoom: kind === 'walk' ? 16.4 : 15.6, featured: kind === 'landmark',
+        distM: dM, score: s
+      });
+    }
+    out.sort((a, b) => b.score - a.score);
+    const used = {}, picked = [];
+    for (const it of out) {
+      const c = cap[it.cat] == null ? 3 : cap[it.cat];
+      if ((used[it.cat] || 0) >= c) continue;
+      used[it.cat] = (used[it.cat] || 0) + 1;
+      picked.push(it);
+      if (picked.length >= maxN) break;
+    }
+    return picked;
+  }
+  function fetchOverpass(center, radius, kind, signal) {
+    const q = (kind === 'walk' ? OV_WALK : OV_LAND).replace(/\{r\}/g, String(Math.round(radius))).replace(/\{lat\}/g, center.lat.toFixed(5)).replace(/\{lng\}/g, center.lng.toFixed(5));
+    const attempt = () => overpassQuery(q, signal).then(j => overpassItems(j, center, radius, kind));
+    return attempt().catch(err => {
+      if ((signal && signal.aborted) || (err && err.message === 'aborted')) throw err;
+      // one quiet retry — a mirror can be briefly rate-limited (HTTP 504) and come back seconds later
+      return new Promise(r => setTimeout(r, 1400)).then(() => {
+        if (signal && signal.aborted) throw err;
+        return attempt();
+      });
+    });
+  }
+
+  // ============================================== v3: dynamic pins + status + discovery run
+  function dynMatchesIntent(d) {
+    if (!activeIntent || activeIntent === 'near') return true;
+    if (activeIntent === 'light') return d.time === 'golden' || d.time === 'sunrise' || d.time === 'sunset';
+    if (activeIntent === 'night') return d.time === 'blue' || d.time === 'night';
+    if (activeIntent === 'now') return d.time !== 'day' && circDist(clockHours(d.clock), localHourAt(d.lng)) <= 2.5;
+    return true;
+  }
+  function dynRank(d, z) {
+    let s = d.score || 0;
+    if (activeId === d.id) s += 1000;
+    s += d.src === 'wiki' ? 30 : 10;
+    if (d.thumb) s += 20;
+    if (d.kind === 'landmark') s += 10;
+    if (activeIntent && dynMatchesIntent(d)) s += 15;
+    s -= (d.distM || 0) * (z >= 13 ? 0.0015 : 0.00002);
+    return s;
+  }
+  function createDynMarker(it) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'dpin ' + (it.thumb ? 'dpin-photo' : 'dpin-badge') + (it.kind === 'landmark' ? ' dpin-landmark' : '');
+    el.dataset.id = it.id;
+    el.dataset.time = it.time || 'golden';
+    el.innerHTML =
+      '<span class="dpin-kind" aria-hidden="true">★</span>' +
+      '<span class="dpin-inner">' +
+        '<span class="dpin-frame">' +
+          (it.thumb ? '<img src="' + esc(it.thumb) + '" alt="" width="96" height="96" decoding="async" loading="lazy">' : '') +
+          '<span class="dpin-emoji" aria-hidden="true">' + (it.emoji || '📸') + '</span>' +
+        '</span>' +
+        '<span class="dpin-label"></span>' +
+      '</span>';
+    const lbl = el.querySelector('.dpin-label');
+    if (lbl) lbl.textContent = it.name || '';
+    el.setAttribute('aria-label', it.name || '');
+    const im = el.querySelector('img');
+    if (im) im.addEventListener('error', () => { el.classList.add('dpin-noimg'); });
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      openSpot(it.id, { fly: true });
+    });
+    const mk = new maplibregl.Marker({ element: el, anchor: 'center', offset: [0, 0] }).setLngLat([it.lng, it.lat]).addTo(map);
+    dynMarkers.set(it.id, mk);
+  }
+  function syncDynMarker(it) {
+    const mk = dynMarkers.get(it.id);
+    if (!mk) return;
+    const el = mk.getElement();
+    el.dataset.time = it.time || 'golden';
+    el.classList.toggle('dpin-landmark', it.kind === 'landmark');
+    const lbl = el.querySelector('.dpin-label');
+    if (lbl) lbl.textContent = it.name || '';
+    el.setAttribute('aria-label', it.name || '');
+  }
+  function updateAttrib() {
+    const el = document.querySelector('.attrib');
+    if (!el) return;
+    el.textContent = DYN.size > 0
+      ? 'Map © Esri · Spots © Wikimedia (CC) / © OpenStreetMap contributors · TapAngle'
+      : 'Map © Esri, Maxar, Earthstar Geographics · TapAngle';
+  }
+  function paintStatus() {
+    const el = document.querySelector('#statusPill');
+    if (!el) return;
+    if (!statusState || statusState === 'idle') { el.hidden = true; return; }
+    el.hidden = false;
+    el.classList.toggle('is-loading', statusState === 'loading');
+    let txt = '';
+    if (statusState === 'loading') txt = '🔍 ' + U('exploring');
+    else if (statusState === 'found') txt = '📍 ' + U('foundHere').replace('{n}', String(statusN));
+    else if (statusState === 'none') txt = '📍 ' + U('noSpotsHere');
+    else if (statusState === 'zoom') txt = '🔎 ' + U('zoomForSpots');
+    el.textContent = txt;
+  }
+  function setStatus(state, n) {
+    statusState = state;
+    if (n != null) statusN = n;
+    paintStatus();
+  }
+  function clearDynAll() {
+    if (activeId && !SPOT_BY_ID[activeId]) closeSpot();
+    dynMarkers.forEach(mk => { try { mk.remove(); } catch (e) { /* ignore */ } });
+    dynMarkers.clear();
+    DYN.clear();
+    updateAttrib();
+  }
+  function applyDynamic() {
+    if (!mapReady) return;
+    const z = map.getZoom();
+    if (z < 8) return;
+    const wiki = DIS.lastWiki || [], osm = DIS.lastOsm || [];
+    const items = [];
+    const nearC = (lat, lng, m) => SPOTS.some(s => haversine(s.lat, s.lng, lat, lng) * 1000 < m);
+    const cand = wiki.concat(osm);
+    for (const c of cand) {
+      if (!c || typeof c.lat !== 'number') continue;
+      const m = c.src === 'wiki' ? 150 : 110;
+      if (nearC(c.lat, c.lng, m)) continue;
+      if (items.some(p => haversine(p.lat, p.lng, c.lat, c.lng) * 1000 < 75)) continue;
+      items.push(c);
+    }
+    // keep the open dynamic spot on the map even if the newer query is a narrower walk ring
+    if (activeId && !SPOT_BY_ID[activeId] && DYN.has(activeId) && !items.some(i => i.id === activeId)) items.unshift(DYN.get(activeId));
+    const keep = {};
+    items.forEach(i => { keep[i.id] = true; finalizeDyn(i); });
+    dynMarkers.forEach((mk, id) => {
+      if (!keep[id]) { try { mk.remove(); } catch (e) { /* ignore */ } dynMarkers.delete(id); }
+    });
+    DYN.clear();
+    items.forEach(i => {
+      DYN.set(i.id, i);
+      if (!dynMarkers.has(i.id)) createDynMarker(i);
+      else syncDynMarker(i);
+    });
+    updateAttrib();
+    try { updatePinVisibility(); } catch (e) { /* ignore */ }
+    if (!DIS.loading) {
+      if (DYN.size > 0) setStatus('found', DYN.size);
+      else if (DIS.state && DIS.state !== 'idle' && DIS.state !== 'zoom') setStatus('none', 0);
+    }
+    if (lastContext.type === 'area') renderStrip();
+    if (pendingDeepDyn && DYN.has(pendingDeepDyn)) { const id = pendingDeepDyn; pendingDeepDyn = null; openSpot(id, { fly: false }); }
+  }
+  function scheduleDiscovery(delay) {
+    clearTimeout(DIS.timer);
+    DIS.pending = true;
+    DIS.timer = setTimeout(() => { DIS.pending = false; runDiscovery(); }, delay == null ? 450 : delay);
+  }
+  async function runDiscovery() {
+    if (!mapReady || !map) return;
+    const z = map.getZoom();
+    if (z < 8) {
+      if (DIS.ctrl) { try { DIS.ctrl.abort(); } catch (e) { /* ignore */ } DIS.ctrl = null; }
+      DIS.run++;
+      DIS.loading = false; DIS.state = 'zoom';
+      DIS.lastWiki = []; DIS.lastOsm = [];
+      clearDynAll();
+      setStatus('zoom');
+      return;
+    }
+    if (DIS.ctrl) { try { DIS.ctrl.abort(); } catch (e) { /* ignore */ } }
+    const ctrl = new AbortController();
+    DIS.ctrl = ctrl;
+    const sig = ctrl.signal;
+    const run = ++DIS.run;
+    const center = { lat: map.getCenter().lat, lng: map.getCenter().lng };
+    let bounds = null;
+    try { bounds = map.getBounds(); } catch (e) { bounds = null; }
+    let halfM = 3000;
+    if (bounds) {
+      try {
+        const ne = bounds.getNorthEast();
+        halfM = haversine(center.lat, center.lng, Math.max(-85, Math.min(85, ne.lat)), ne.lng) * 1000;
+      } catch (e) { halfM = 3000; }
+    }
+    if (!isFinite(halfM) || halfM <= 0) halfM = 3000;
+    const kind = z >= 13 ? 'walk' : 'landmark';
+    const wikiR = Math.round(Math.max(800, Math.min(10000, halfM)));
+    const osmR = kind === 'walk' ? (z >= 16 ? 400 : z >= 14 ? 500 : 600) : Math.round(Math.max(2000, Math.min(5000, halfM)));
+    const pts = [{ lat: center.lat, lng: center.lng }];
+    if (kind === 'landmark' && halfM > 15000 && bounds) {
+      try {
+        const ne = bounds.getNorthEast();
+        const dLat = (ne.lat - center.lat) * 0.6;
+        const dLng = Math.max(-60, Math.min(60, (ne.lng - center.lng) * 0.6));
+        pts.push({ lat: Math.max(-85, Math.min(85, center.lat + dLat)), lng: wrapLng(center.lng + dLng) });
+        pts.push({ lat: Math.max(-85, Math.min(85, center.lat - dLat)), lng: wrapLng(center.lng - dLng) });
+      } catch (e) { /* ignore */ }
+    }
+    const cdec = z >= 13 ? 3 : 2;
+    const cell = center.lat.toFixed(cdec) + ',' + wrapLng(center.lng).toFixed(cdec);
+    const kWiki = 'w|' + lang + '|' + cell + '|' + Math.round(wikiR / 500) + '|' + pts.length;
+    const kOsm = 'o|' + lang + '|' + cell + '|' + kind + '|' + osmR;
+    const cw = cacheGet(kWiki), co = cacheGet(kOsm);
+    DIS.lastWiki = cw || [];
+    DIS.lastOsm = co || [];
+    DIS.wikiOk = cw ? true : null;
+    DIS.osmOk = co ? true : null;
+    DIS.loading = !(cw && co);
+    DIS.state = DIS.loading ? 'loading' : 'found';
+    const t0 = performance.now();
+    if (cw && co) {
+      applyDynamic();
+      if (run === DIS.run) { DIS.state = DYN.size ? 'found' : 'none'; setStatus(DYN.size ? 'found' : 'none', DYN.size); }
+      return;
+    }
+    setStatus('loading');
+    applyDynamic();
+    const tasks = [];
+    if (!cw) {
+      tasks.push(fetchWiki(center, wikiR, pts, z, sig).then(list => {
+        if (run !== DIS.run) return;
+        DIS.lastWiki = list; DIS.wikiOk = true;
+        cacheSet(kWiki, list);
+        applyDynamic();
+      }).catch(err => {
+        if (run !== DIS.run) return;
+        DIS.wikiOk = false;
+        if (err && err.message === 'aborted') return;
+        if (window.console) console.warn('[TapAngle wiki]', err && err.message);
+      }));
+    }
+    if (!co) {
+      tasks.push(fetchOverpass(center, osmR, kind, sig).then(list => {
+        if (run !== DIS.run) return;
+        DIS.lastOsm = list; DIS.osmOk = true;
+        cacheSet(kOsm, list);
+        applyDynamic();
+      }).catch(err => {
+        if (run !== DIS.run) return;
+        DIS.osmOk = false;
+        if (err && err.message === 'aborted') return;
+        if (window.console) console.warn('[TapAngle osm]', err && err.message);
+      }));
+    }
+    await Promise.allSettled(tasks);
+    if (run !== DIS.run) return;
+    DIS.loading = false;
+    DIS.t0 = Math.round(performance.now() - t0);
+    applyDynamic();
+    if (DIS.state !== 'zoom') {
+      DIS.state = DYN.size ? 'found' : 'none';
+      setStatus(DYN.size ? 'found' : 'none', DYN.size);
+    }
+  }
 
   // -------------------------------------------------------------------- map
   const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -417,7 +1031,38 @@
       touchPitch: true,
       renderWorldCopies: true
     });
-    window.__tapangle = { map: map, spots: SPOTS, openSpot: openSpot, closeSpot: closeSpot, setLang: setLang, goToUser: goToUser, goToWorld: goToWorld, refreshPins: updatePinVisibility };
+    window.__tapangle = {
+      map: map, spots: SPOTS, openSpot: openSpot, closeSpot: closeSpot, setLang: setLang,
+      goToUser: goToUser, goToWorld: goToWorld, refreshPins: updatePinVisibility,
+      goArea: goArea, discoverNow: runDiscovery,
+      getDyn: () => dynList().map(d => ({
+        id: d.id, src: d.src, name: d.name, lat: d.lat, lng: d.lng, thumb: d.thumb || null, desc: d.desc || '',
+        time: d.time, clock: d.clock, az: Math.round(d.az || 0), kind: d.kind, cat: d.cat, link: d.link, score: Math.round(d.score || 0)
+      })),
+      dynStats: () => {
+        const all = [...document.querySelectorAll('.dpin')];
+        const shown = all.filter(e => !e.classList.contains('dpin-hidden'));
+        const imgs = [...document.querySelectorAll('.dpin img')];
+        const sp = document.querySelector('#statusPill');
+        return {
+          runId: DIS.run, scheduled: !!DIS.pending, total: DYN.size, shown: shown.length, photoShown: shown.filter(e => e.classList.contains('dpin-photo')).length,
+          imgTotal: imgs.length, imgLoaded: imgs.filter(i => i.naturalWidth > 0).length,
+          wiki: (DIS.lastWiki || []).length, osm: (DIS.lastOsm || []).length,
+          loading: !!DIS.loading, state: DIS.state, wikiOk: DIS.wikiOk, osmOk: DIS.osmOk, tookMs: DIS.t0 || 0,
+          status: sp ? sp.textContent : '', statusHidden: sp ? sp.hidden : true
+        };
+      },
+      sunAt: (lat, lng) => {
+        const s = sunTimesAt(lat, lng);
+        if (!s.valid) return { valid: false };
+        return {
+          valid: true, sunrise: fmtClock(s.t.sunrise, lng), sunset: fmtClock(s.t.sunset, lng),
+          golden: [fmtClock(s.t.goldenHour, lng), fmtClock(s.t.sunset, lng)],
+          blue: [fmtClock(s.t.sunset, lng), fmtClock(s.t.dusk, lng)],
+          srAz: Math.round(s.srAz), ssAz: Math.round(s.ssAz), nowAz: Math.round(s.nowAz)
+        };
+      }
+    };
     map.on('load', onMapLoad);
     map.on('move', updatePinVisibility);
     map.on('moveend', onMoveEnd);
@@ -426,6 +1071,7 @@
 
     ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
       map.getCanvas().addEventListener(ev, () => {
+        lastCanvasGesture = performance.now();
         if (spinning) { stopSpin(); wantSpin = false; }
         if (!introDone && !geoResolved) { skipIntro(); }
       }, { passive: true });
@@ -572,6 +1218,38 @@
       });
       if (best && bestD < boxW * 1.25) clusters[best.id] = (clusters[best.id] || 0) + 1;
     });
+    // ---- v3: dynamic pins (Wikimedia / OSM) — intent filter, declutter, cap
+    const dynOn = z >= 8 && DYN.size > 0;
+    const ds = z >= 15 ? 50 : z >= 13 ? 42 : 36;
+    document.documentElement.style.setProperty('--dpsz', ds + 'px');
+    document.body.classList.toggle('dyn-compact', z < 15);
+    if (dynOn) {
+      const dynSorted = dynList().sort((a, b) => dynRank(b, z) - dynRank(a, z));
+      const dPlaced = [];
+      const dCap = z >= 15 ? 14 : z >= 13 ? 16 : 12;
+      let dShown = 0;
+      for (const d of dynSorted) {
+        let show = true;
+        const p = map.project([d.lng, d.lat]);
+        if (p.x < -40 || p.x > w + 40 || p.y < 28 || p.y > h + 40) show = false;
+        if (show && activeIntent && !dynMatchesIntent(d)) show = false;
+        if (show && d.id !== activeId && dShown >= dCap) show = false;
+        if (show) {
+          const bw = z < 15 ? ds + 8 : ds + 26, bh = z < 15 ? ds + 8 : ds + 30;
+          const r = { x1: p.x - bw / 2, x2: p.x + bw / 2, y1: p.y - ds / 2 - 4, y2: p.y + bh - ds / 2 };
+          for (const q of placed) { if (r.x1 < q.r.x2 + 2 && r.x2 > q.r.x1 - 2 && r.y1 < q.r.y2 + 2 && r.y2 > q.r.y1 - 2) { show = false; break; } }
+          if (show) {
+            for (const q of dPlaced) { if (r.x1 < q.x2 + 2 && r.x2 > q.x1 - 2 && r.y1 < q.y2 + 2 && r.y2 > q.y1 - 2) { show = false; break; } }
+          }
+          if (show) { dPlaced.push(r); dShown++; }
+        }
+        if (d.id === activeId) show = true;
+        const mk = dynMarkers.get(d.id);
+        if (mk) mk.getElement().classList.toggle('dpin-hidden', !show);
+      }
+    } else {
+      dynMarkers.forEach(mk => mk.getElement().classList.add('dpin-hidden'));
+    }
     // hide the 'you' dot when a spot pin sits right on top of it
     if (userMarker && userLoc) {
       const up = map.project([userLoc.lng, userLoc.lat]);
@@ -626,6 +1304,14 @@
   }
   function onMoveEnd() {
     try { updatePinVisibility(); } catch (err) { if (window.console) console.error('pinUpdate', err && err.message); }
+    // user-driven move (drag / wheel / pinch) → the bottom strip follows this area
+    try {
+      if (performance.now() - lastCanvasGesture < 4500 && !activeId && map.getZoom() >= 8) {
+        lastContext = { type: 'area' };
+        renderStrip();
+      }
+    } catch (e) { /* ignore */ }
+    scheduleDiscovery(450);
     if (wantSpin && !activeId && lastContext.type === 'world') startSpin();
   }
   function hideIntro() {
@@ -665,6 +1351,15 @@
     });
   }
   function runIntro() {
+    const dll = readDeepLL();
+    if (dll) {
+      introDone = true; hideIntro(); stopSpin(); wantSpin = false;
+      lastContext = { type: 'area' };
+      map.jumpTo({ center: [dll.lng, dll.lat], zoom: dll.z, pitch: 0, bearing: 0 });
+      renderStrip();
+      scheduleDiscovery(300);
+      return;
+    }
     if (deepSpotId) {
       introDone = true; hideIntro();
       const s = SPOT_BY_ID[deepSpotId];
@@ -722,6 +1417,19 @@
     if (activeId) closeSpot();
     map.flyTo({ center: GLOBE_CENTER, zoom: globeZoom(), pitch: 0, bearing: 0, speed: 0.8, curve: 1.5, maxDuration: 2400, essential: true, padding: dockPad() });
     renderStrip();
+  }
+  // v3: jump straight to any place on Earth — live discovery runs on moveend
+  function goArea(lat, lng, zoom) {
+    if (!mapReady || !map) return;
+    introDone = true; introSeq++;
+    stopSpin(); wantSpin = false;
+    hideIntro();
+    if (activeId) closeSpot();
+    lastContext = { type: 'area' };
+    activeIntent = null; renderIntentBar();
+    map.jumpTo({ center: [lng, lat], zoom: zoom == null ? 15 : zoom, pitch: 0, bearing: 0 });
+    renderStrip();
+    scheduleDiscovery(450);
   }
   function pickDefaultCity() {
     let tz = '';
@@ -782,10 +1490,11 @@
     if (d <= 120) {
       const z = Math.max(12.6, Math.min(near.s.zoom, 14.6));
       map.flyTo({ center: [near.s.lng, near.s.lat], zoom: z, pitch: 56, bearing: normBearing(near.s.az), speed: 0.85, curve: 1.6, maxDuration: 2800, essential: true });
-    } else if (d < 400) {
-      map.flyTo({ center: [near.s.lng, near.s.lat], zoom: 11.2, pitch: 52, bearing: normBearing(near.s.az), speed: 0.85, curve: 1.6, maxDuration: 2800, essential: true });
     } else {
-      map.flyTo({ center: [coords.lng, coords.lat], zoom: 4.3, pitch: 45, bearing: 0, speed: 0.85, curve: 1.6, maxDuration: 2900, essential: true });
+      // v3: away from the 17 curated spots → land on the user and let live discovery fill the map
+      lastContext = { type: 'area' };
+      renderStrip();
+      map.flyTo({ center: [coords.lng, coords.lat], zoom: 14.2, pitch: 45, bearing: 0, speed: 0.85, curve: 1.6, maxDuration: 2800, essential: true });
     }
   }
 
@@ -793,6 +1502,20 @@
   function cardEl(spot, distKm) {
     const b = document.createElement('button');
     b.type = 'button';
+    if (spot.src) {
+      // v3 dynamic card (Wikimedia / OpenStreetMap)
+      b.className = 'spot-card spot-card-dyn';
+      const credit = spot.src === 'wiki' ? 'Wikimedia CC' : 'OSM';
+      b.innerHTML =
+        (spot.thumb ? '<img loading="lazy" decoding="async" src="' + esc(spot.thumb) + '" alt="">' : '<span class="sc-ph" aria-hidden="true">' + esc(spot.emoji || '📸') + '</span>') +
+        '<span class="sc-grad"></span>' +
+        '<span class="sc-credit' + (spot.src === 'wiki' ? ' is-photo' : '') + '">' + esc(credit) + '</span>' +
+        (distKm != null ? '<span class="sc-dist">' + esc(fmtDist(distKm)) + '</span>' : '') +
+        '<span class="sc-name">' + esc(spot.name || '') + '</span>' +
+        '<span class="sc-time">' + D.timeIcon[spot.time] + ' ' + esc(D.timeNames[spot.time][lang]) + '</span>';
+      b.addEventListener('click', () => openSpot(spot.id, { fly: true }));
+      return b;
+    }
     b.className = 'spot-card';
     const L = spot.i18n[lang];
     const credit = spot.credit === 'photo' ? U('photo') : U('ai');
@@ -805,6 +1528,23 @@
       '<span class="sc-time">' + D.timeIcon[spot.time] + ' ' + esc(D.timeNames[spot.time][lang]) + '</span>';
     b.addEventListener('click', () => openSpot(spot.id, { fly: true }));
     return b;
+  }
+  // v3: what to show in the strip for the area currently on screen
+  function areaItems() {
+    const out = [];
+    let bounds = null;
+    try { bounds = map.getBounds(); } catch (e) { bounds = null; }
+    const inB = s => { if (!bounds) return true; try { return bounds.contains([s.lng, s.lat]); } catch (e) { return true; } };
+    const dyns = dynList().filter(d => inB(d) && (!activeIntent || dynMatchesIntent(d)));
+    dyns.sort((a, b) => dynRank(b, map.getZoom()) - dynRank(a, map.getZoom()));
+    dyns.slice(0, 10).forEach(d => out.push({ s: d }));
+    let cur = SPOTS.filter(s => inB(s));
+    if (activeIntent === 'light') cur = cur.filter(s => s.time === 'sunrise' || s.time === 'sunset' || s.time === 'golden');
+    else if (activeIntent === 'night') cur = cur.filter(s => s.time === 'night' || s.time === 'blue');
+    else if (activeIntent === 'now') cur = cur.filter(s => circDist(clockHours(s.clock), localHourAt(s.lng)) <= 2.5);
+    cur.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+    cur.slice(0, 8).forEach(s => out.push({ s: s }));
+    return out;
   }
   function renderStrip() {
     const strip = $('#strip');
@@ -822,9 +1562,13 @@
       items = lastContext.items.map(x => ({ s: x.s, d: x.d }));
       titleText = U('nearYou');
     } else if (lastContext.type === 'intent') {
-      items = lastContext.ids.map(id => ({ s: SPOT_BY_ID[id], d: userLoc ? haversine(userLoc.lat, userLoc.lng, SPOT_BY_ID[id].lat, SPOT_BY_ID[id].lng) : null }));
+      items = lastContext.ids.map(id => getSpot(id)).filter(Boolean).map(s => ({ s: s, d: userLoc ? haversine(userLoc.lat, userLoc.lng, s.lat, s.lng) : null }));
       const meta = INTENTS.find(i => i.id === lastContext.intent);
       titleText = meta ? U(meta.key) : U('topPicks');
+    } else if (lastContext.type === 'area') {
+      items = areaItems();
+      titleText = U('areaTitle');
+      if (!items.length) { items = SPOTS.filter(s => s.featured).map(s => ({ s, d: null })); titleText = U('topPicks'); }
     } else {
       items = SPOTS.filter(s => s.featured).map(s => ({ s, d: null }));
     }
@@ -844,8 +1588,14 @@
     return { top: 64, bottom: Math.round(Math.min(h * 0.48, 370)), left: 0, right: 0 };
   }
   function renderSheet(id) {
-    const s = SPOT_BY_ID[id];
+    const s = getSpot(id);
     if (!s) return;
+    if (s.src) { renderDynSheet(s); return; }
+    $('#sheetDyn').hidden = true;
+    $('#sheetDyn').innerHTML = '';
+    $('#sheetSource').hidden = true;
+    $('#sheetLens').style.display = '';
+    $('#sheetPhoto').classList.remove('no-photo');
     const L = s.i18n[lang];
     const img = $('#sheetImg');
     if (img.getAttribute('src') !== s.photo) img.src = s.photo;
@@ -893,8 +1643,86 @@
     $('#sheetPrev').hidden = !multi;
     $('#sheetNext').hidden = !multi;
   }
+  // v3: card for a live-discovered spot (Wikimedia / OpenStreetMap) — sun times + direction + distance + directions
+  function renderDynSheet(d) {
+    const img = $('#sheetImg');
+    const ph = $('#sheetPh');
+    const photo = $('#sheetPhoto');
+    if (d.thumb) {
+      if (img.getAttribute('src') !== d.thumb) img.src = d.thumb;
+      img.alt = d.name || '';
+      photo.classList.remove('no-photo');
+    } else {
+      img.removeAttribute('src');
+      img.alt = '';
+      ph.textContent = d.emoji || '📸';
+      photo.classList.add('no-photo');
+    }
+    const credit = $('#sheetCredit');
+    credit.textContent = d.src === 'wiki' ? 'Wikimedia · CC' : 'OpenStreetMap';
+    credit.classList.toggle('is-photo', d.src === 'wiki');
+    $('#sheetName').textContent = d.name || '';
+    $('#sheetTimePill').innerHTML = '<span>' + D.timeIcon[d.time] + ' ' + esc(D.timeNames[d.time][lang]) + '</span> <bdi>' + esc(d.clock) + '</bdi>';
+    const az = ((d.az || 0) % 360 + 360) % 360;
+    $('#sheetArrow').style.transform = 'rotate(' + Math.round(az) + 'deg)';
+    $('#sheetDir').textContent = dirName(az) + ' ' + Math.round(az) + '°';
+    $('#sheetLens').style.display = 'none';
+    const distEl = $('#sheetDist');
+    if (userLoc) {
+      distEl.hidden = false;
+      distEl.textContent = '📍 ' + fmtDist(haversine(userLoc.lat, userLoc.lng, d.lat, d.lng));
+    } else distEl.hidden = true;
+    const sun = d.sun && d.sun.valid ? d.sun : sunTimesAt(d.lat, d.lng);
+    const kindBadge = '<span class="pill pill-kind' + (d.kind === 'walk' ? ' is-walk' : '') + '">' + (d.kind === 'walk' ? '🚶 ' + esc(U('walk')) : '🏛 ' + esc(U('landmark'))) + '</span>' +
+      '<span class="pill pill-src">' + (d.src === 'wiki' ? 'Wikimedia · CC' : 'OpenStreetMap') + '</span>';
+    let sunHtml = '';
+    if (sun.valid) {
+      const t = sun.t;
+      const sr = fmtClock(t.sunrise, d.lng), ss = fmtClock(t.sunset, d.lng);
+      const gh = fmtClock(t.goldenHour, d.lng), dusk = fmtClock(t.dusk, d.lng);
+      const ghLabel = U('goldenHour').split('{a}')[0].trim();
+      const bhLabel = U('blueHour').split('{a}')[0].trim();
+      sunHtml =
+        '<div class="dyn-sun">' +
+          '<div class="sun-cell" data-k="sunrise"><span class="sk">🌅 ' + esc(D.timeNames.sunrise[lang]) + '</span><b>' + sr + '</b><span class="sun-arrow" style="transform:rotate(' + Math.round(sun.srAz) + 'deg)">➤</span><small>' + Math.round(sun.srAz) + '° ' + esc(dirName(sun.srAz)) + '</small></div>' +
+          '<div class="sun-cell" data-k="sunset"><span class="sk">🌇 ' + esc(D.timeNames.sunset[lang]) + '</span><b>' + ss + '</b><span class="sun-arrow" style="transform:rotate(' + Math.round(sun.ssAz) + 'deg)">➤</span><small>' + Math.round(sun.ssAz) + '° ' + esc(dirName(sun.ssAz)) + '</small></div>' +
+          '<div class="sun-cell wide" data-k="golden"><span class="sk">✨ ' + esc(ghLabel) + '</span><b>' + gh + '–' + ss + '</b></div>' +
+          '<div class="sun-cell wide" data-k="blue"><span class="sk">🌆 ' + esc(bhLabel) + '</span><b>' + ss + '–' + dusk + '</b></div>' +
+        '</div>';
+    } else {
+      sunHtml = '<div class="dyn-sun"><div class="sun-cell wide"><span class="sk">🌅 ' + esc(U('noSun')) + '</span></div></div>';
+    }
+    const extra = $('#sheetDyn');
+    extra.innerHTML =
+      '<div class="dyn-badges">' + kindBadge + '</div>' +
+      sunHtml +
+      (d.desc ? '<p class="dyn-desc">' + esc(d.desc) + '</p>' : '');
+    extra.hidden = false;
+    $('#sheetTip').textContent = dynTip(d);
+    $('#btnGoogle').href = 'https://www.google.com/maps/dir/?api=1&destination=' + d.lat + ',' + d.lng;
+    const isKR = d.lat >= 33.0 && d.lat <= 38.8 && d.lng >= 124.0 && d.lng <= 130.0;
+    $('#btnKr').hidden = !isKR;
+    $('#krRow').hidden = true;
+    $('#linkNaver').href = 'https://map.naver.com/p/search/' + encodeURIComponent(d.name || '');
+    $('#linkKakao').href = 'https://map.kakao.com/link/to/' + encodeURIComponent(d.name || '') + ',' + d.lat + ',' + d.lng;
+    $('#sponsorChip').hidden = true;
+    const src = $('#sheetSource');
+    src.hidden = false;
+    src.href = d.link || '#';
+    src.textContent = U('sourceLink') + ' · ' + (d.src === 'wiki' ? 'Wikimedia' : 'OpenStreetMap (ODbL)') + ' ↗';
+    src.target = '_blank';
+    const multi = activeList.length > 1;
+    const i = activeList.indexOf(d.id);
+    $('#sheetIdx').textContent = multi && i >= 0 ? (i + 1) + ' / ' + activeList.length : '';
+    $('#sheetPrev').hidden = !multi;
+    $('#sheetNext').hidden = !multi;
+  }
   function listForSpot(spot, provided) {
     if (provided && provided.length > 1 && provided.indexOf(spot.id) !== -1) return provided.slice();
+    if (spot.src) {
+      const l = dynList().sort((a, b) => dynRank(b, map.getZoom()) - dynRank(a, map.getZoom())).map(d => d.id).slice(0, 20);
+      return l.indexOf(spot.id) !== -1 ? l : [spot.id];
+    }
     if (lastContext.type === 'city') {
       const l = SPOTS.filter(s => s.city === lastContext.city).map(s => s.id);
       if (l.indexOf(spot.id) !== -1) return l;
@@ -915,17 +1743,24 @@
     if (!activeId || activeList.length < 2) return;
     const i = activeList.indexOf(activeId);
     if (i === -1) return;
-    const nid = activeList[(i + delta + activeList.length) % activeList.length];
+    const len = activeList.length;
+    let nid = null;
+    for (let k = 1; k <= len; k++) {
+      const cand = activeList[(i + delta * k + len * 2) % len];
+      if (getSpot(cand)) { nid = cand; break; }
+    }
+    if (!nid) return;
     openSpot(nid, { fly: true, list: activeList });
   }
   function openSpot(id, opts) {
-    const s = SPOT_BY_ID[id];
+    const s = getSpot(id);
     if (!s) return;
     opts = opts || {};
     activeId = id;
     activeList = listForSpot(s, opts.list);
     stopSpin(); wantSpin = false;
     markers.forEach((m, k) => m.getElement().classList.toggle('active', k === id));
+    dynMarkers.forEach((m, k) => m.getElement().classList.toggle('active', k === id));
     renderSheet(id);
     const sheet = $('#sheet');
     sheet.hidden = false;
@@ -934,14 +1769,29 @@
     sheet.classList.add('open');
     $('#dock').classList.add('hide');
     if (opts.fly !== false) {
-      map.flyTo({
-        center: [s.lng, s.lat], zoom: s.zoom, pitch: 58, bearing: normBearing(s.az),
-        padding: sheetPadding(), speed: 0.8, curve: 1.5, maxDuration: 2400, essential: true
-      });
+      if (s.src) {
+        map.flyTo({
+          center: [s.lng, s.lat], zoom: s.zoom || (s.kind === 'walk' ? 16.4 : 15.6), pitch: 55, bearing: normBearing(s.az || 0),
+          padding: sheetPadding(), speed: 0.8, curve: 1.5, maxDuration: 2400, essential: true
+        });
+      } else {
+        map.flyTo({
+          center: [s.lng, s.lat], zoom: s.zoom, pitch: 58, bearing: normBearing(s.az),
+          padding: sheetPadding(), speed: 0.8, curve: 1.5, maxDuration: 2400, essential: true
+        });
+      }
     }
     try {
       const url = new URL(location.href);
-      url.searchParams.set('spot', id);
+      if (s.src) {
+        url.searchParams.delete('spot');
+        url.searchParams.set('ll', s.lat.toFixed(5) + ',' + s.lng.toFixed(5));
+        url.searchParams.set('z', map.getZoom().toFixed(1));
+        url.searchParams.set('did', s.id);
+      } else {
+        url.searchParams.set('spot', id);
+        url.searchParams.delete('ll'); url.searchParams.delete('z'); url.searchParams.delete('did');
+      }
       url.searchParams.set('lang', lang);
       history.replaceState(null, '', url.pathname + url.search + url.hash);
     } catch (e) { /* ignore */ }
@@ -950,12 +1800,14 @@
     if (!activeId) return;
     activeId = null;
     markers.forEach(m => m.getElement().classList.remove('active'));
+    dynMarkers.forEach(m => m.getElement().classList.remove('active'));
     const sheet = $('#sheet');
     sheet.classList.remove('open');
     setTimeout(() => { if (!activeId) sheet.hidden = true; }, 480);
     try {
       const url = new URL(location.href);
       url.searchParams.delete('spot');
+      url.searchParams.delete('ll'); url.searchParams.delete('z'); url.searchParams.delete('did');
       if (url.searchParams.get('lang') === lang) url.searchParams.delete('lang');
       history.replaceState(null, '', url.pathname + url.search + url.hash);
     } catch (e) { /* ignore */ }
@@ -963,13 +1815,27 @@
     renderStrip();
   }
   function shareActive() {
-    const s = SPOT_BY_ID[activeId];
+    const s = getSpot(activeId);
     if (!s) return;
-    const L = s.i18n[lang];
-    const url = location.origin + location.pathname + '?spot=' + s.id + '&lang=' + lang;
+    let url, name, text;
+    if (s.src) {
+      const u = new URL(location.origin + location.pathname);
+      u.searchParams.set('ll', s.lat.toFixed(5) + ',' + s.lng.toFixed(5));
+      u.searchParams.set('z', '15.5');
+      u.searchParams.set('lang', lang);
+      u.searchParams.set('did', s.id);
+      url = u.toString();
+      name = s.name || '';
+      text = s.desc || name;
+    } else {
+      const L = s.i18n[lang];
+      url = location.origin + location.pathname + '?spot=' + s.id + '&lang=' + lang;
+      name = L.n;
+      text = L.t;
+    }
     const done = () => toast(U('copied'));
     if (navigator.share) {
-      navigator.share({ title: 'TapAngle · ' + L.n, text: L.t, url }).catch(err => {
+      navigator.share({ title: 'TapAngle · ' + name, text: text, url }).catch(err => {
         if (err && err.name === 'AbortError') return;
         copyText(url, done);
       });

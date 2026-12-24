@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TapAngle · 톡 누르면 각도까지 보이는 포토스팟 지도</title>
-<meta name="description" content="TapAngle (탭앵글) — 3D 지구본에서 사진 명소를 톡 누르면 촬영 방위·시간대·폰 배율(0.5×/1×/3×)·길찾기를 한 화면에. 영덕·서울·제주·도쿄·파리·뉴욕·런던·로마·방콕 17곳, 16개 언어 자동 전환.">
+<meta name="description" content="TapAngle (탭앵글) — 지도를 어디로 옮겨도 그 지역의 실제 포토존을 자동으로 찾아 주는 3D 사진 명소 지도. 톡 누르면 오늘의 일출·일몰·골든아워·해 방향·길찾기를 한 화면에. 16개 언어 자동 전환.">
 <meta name="theme-color" content="#05070d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:title" content="TapAngle — Tap a spot. Get the shot.">
-<meta property="og:description" content="3D globe photo-spot map: where to stand, which way to face, best time and phone lens. 17 spots · 16 languages.">
+<meta property="og:description" content="Move the map anywhere on Earth and real photo spots appear live — sun times, sun direction, distance and directions in one tap. 16 languages.">
 <meta property="og:url" content="https://bacoi-server.github.io/photospot/">
 <meta property="og:image" content="https://bacoi-server.github.io/photospot/assets/spots/paris-eiffel.webp">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb454'/%3E%3Cstop offset='1' stop-color='%23ff6b6b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b0f1a'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="assets/spots/yd-haemaji-m.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,6 +121,9 @@
   </div>
 </div>
 
+<!-- Live discovery status pill (v3) -->
+<div id="statusPill" class="status-pill" role="status" aria-live="polite" hidden></div>
+
 <!-- Bottom dock: 1-tap intent chips + top picks / best shots near you -->
 <div id="dock" class="dock">
   <div class="intent-bar" id="intentBar" role="tablist"></div>
@@ -135,6 +139,7 @@
 <!-- Photo spot card (glassmorphism bottom sheet) -->
 <article id="sheet" class="sheet" hidden aria-modal="false">
   <div class="sheet-photo" id="sheetPhoto">
+    <div class="sheet-ph" id="sheetPh" aria-hidden="true"></div>
     <img id="sheetImg" alt="" draggable="false">
     <div class="sheet-grad"></div>
     <span id="sheetCredit" class="badge-credit"></span>
@@ -162,6 +167,7 @@
       <span class="lens-group" id="sheetLens"></span>
       <span id="sheetDist" class="pill pill-dist" hidden>📍</span>
     </div>
+    <div id="sheetDyn" class="dyn-extra" hidden></div>
     <p id="sheetTip" class="sheet-tip"></p>
 
     <div class="sheet-actions">
@@ -179,6 +185,8 @@
       <a id="linkKakao" class="kr-link" target="_blank" rel="noopener">Kakao Map</a>
     </div>
 
+    <a id="sheetSource" class="src-link" target="_blank" rel="noopener" hidden></a>
+
     <a id="sponsorChip" class="sponsor" target="_blank" rel="noopener" hidden>
       <span class="sponsor-tag" id="sponsorTag"></span>
       <span class="sponsor-name">이오대게 하저점</span>
@@ -191,6 +199,7 @@
 
 <script src="data.js"></script>
 <script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/suncalc.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
