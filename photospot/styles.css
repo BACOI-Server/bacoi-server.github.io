@@ -657,9 +657,9 @@ body.intro-active .cpin { opacity: 0 !important; pointer-events: none; }
 .pill-src { display: inline-flex; align-items: center; }
 
 @media (max-width: 560px) {
-  :root { --cpsz: 40px; }
-  .cpin-flag { width: 19px; height: 13px; top: -4px; inset-inline-start: -5px; }
-  .cpin-label { font-size: 9.5px; padding: 1px 5px; max-width: 76px; }
+  :root { --cpsz: 36px; }
+  .cpin-flag { width: 17px; height: 12px; top: -4px; inset-inline-start: -5px; }
+  .cpin-label { font-size: 9px; padding: 1px 5px; max-width: 70px; }
   .spin-btn { width: 36px; height: 36px; inset-inline-end: max(8px, env(safe-area-inset-right)); }
   body.world-view .intent-chip { height: 32px; font-size: 12px; padding: 0 10px; }
 }

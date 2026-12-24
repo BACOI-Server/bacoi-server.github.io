@@ -1190,7 +1190,7 @@
       el.classList.toggle('cpin-hidden', !show);
       if (show && p) pts.push({ el: el, ax: p.x, ay: p.y, x: p.x, y: p.y });
     });
-    for (let it = 0; it < 80; it++) {
+    for (let it = 0; it < 160; it++) {
       let moved = false;
       for (let i = 0; i < pts.length; i++) {
         for (let j = i + 1; j < pts.length; j++) {
@@ -1209,7 +1209,7 @@
       }
       if (!moved) break;
     }
-    const mx = 32, mTop = 62, mBot = 44, maxOff = minX * 1.55;
+    const mx = 30, mTop = 62, mBot = 40, maxOff = minX * 1.9;
     pts.forEach(pt => {
       let x = Math.max(mx, Math.min(w - mx, pt.x));
       let y = Math.max(mTop, Math.min(h - mBot, pt.y));
@@ -1242,7 +1242,7 @@
   let baseMode = 'sat';        // 'sat' (default, cinematic imagery) | 'dark' (clean vector)
   let darkStyleJson = null;
 
-  const GLOBE_CENTER = [16, 22];
+  const GLOBE_CENTER = [16, 12];   // v4: 12°N keeps the north-pole tile seam behind the horizon while Europe/Africa/Asia stay centred
   // v4: globe fills min(78% of height, 92% of width) and sits at the exact viewport centre (no padding)
   function globeDiam() {
     const w = window.innerWidth, h = window.innerHeight;
