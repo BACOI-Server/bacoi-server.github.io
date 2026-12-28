@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영덕 신년 관광지도</title>
+<meta name="description" content="2027 신년 영덕 여행 가이드 — 내 위치에서 가까운 순으로 보는 일출 명소, 강구항→고래불 바닷길 드라이브, 옥계계곡 내륙길, 약국·응급실·주차·화장실·편의점·주유소.">
+<meta property="og:title" content="영덕 신년 관광지도">
+<meta property="og:description" content="내 위치 기준 가까운 순 — 영덕 동해안 일출·바닷길 드라이브·옥계계곡·약국·주차·화장실 한 화면 지도.">
+<meta property="og:image" content="https://bacoi-server.github.io/yeongdeok-guide/img/haemaji_park.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#06152b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2306152b'/%3E%3Ccircle cx='50' cy='62' r='24' fill='%23ffb54a'/%3E%3Cpath d='M8 74h84' stroke='%235fd4ff' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#06152b; --bg2:#0a1f3c; --land:#0f2745; --sea:#061730; --line:#2a4a72;
+  --txt:#eef4ff; --dim:#a6bdd8; --amber:#ffb54a; --amber2:#ffd796; --cyan:#5fd4ff;
+  --red:#ff6b6b; --green:#6be3a1; --purple:#c79bff; --pink:#ff8db3;
+  --hdr:52px; --pad:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:15px;line-height:1.45;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+
+/* ---------- app frame: one screen ---------- */
+.app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.hdr{flex:none;height:var(--hdr);display:flex;align-items:center;justify-content:space-between;
+  padding:0 10px 0 14px;background:linear-gradient(180deg,#081a33,#071730);border-bottom:1px solid #17335a;z-index:30;position:relative;min-height:0}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand .sun{font-size:20px;line-height:1}
+.brand h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.hbtns{display:flex;gap:6px;flex:none}
+.hbtn{min-height:44px;padding:0 12px;border-radius:999px;background:#12304f;border:1px solid #2a4a72;
+  display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;white-space:nowrap}
+.hbtn.sos{background:#3a1a22;border-color:#7a2d3b;color:#ffd6dc}
+.hbtn.on{background:var(--amber);border-color:var(--amber);color:#07172e}
+
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.mapwrap{position:relative;flex:1;min-height:0;background:#061730;overflow:hidden;touch-action:none;user-select:none}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#map.drag{cursor:grabbing}
+#map rect,#map polygon,#map polyline,#map line{pointer-events:none}
+#map text{pointer-events:none}
+#map text.lbl{pointer-events:auto}
+#map .hit{pointer-events:all;cursor:pointer}
+#map .sPin>circle:not(.hit),#map .fPin>circle:not(.hit){pointer-events:none}
+.fab{position:absolute;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(10,31,60,.92);border:1px solid var(--line);font-size:19px;z-index:6;backdrop-filter:blur(4px)}
+.fab.info{left:10px;top:10px;font-weight:800;color:var(--amber2)}
+.zoombar{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:6}
+.zoombar button{width:44px;height:44px;border-radius:12px;background:rgba(10,31,60,.94);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+.zoombar button:active{background:#1b4068}
+.mapnote{position:absolute;left:10px;top:60px;max-width:calc(100% - 20px);z-index:5;pointer-events:none;
+  font-size:12px;color:var(--dim);background:rgba(6,21,43,.72);padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapnote b{color:var(--amber2);font-weight:700}
+
+/* desktop panel (hidden on phone) */
+.panel{display:none}
+
+/* ---------- bottom bar (phone) / bottom-right column (desktop) ---------- */
+.bar{flex:none;background:linear-gradient(180deg,#081a33,#06152b);border-top:1px solid #17335a;z-index:20;
+  padding:6px 0 calc(6px + var(--pad));position:relative}
+.routebar{display:flex;align-items:center;gap:8px;height:44px;margin:0 10px 6px;padding:0 8px 0 12px;border-radius:12px;
+  background:#123456;border:1px solid var(--cyan);font-size:14px;font-weight:700;width:calc(100% - 20px);text-align:left}
+.routebar .grow{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.routebar .x{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--dim)}
+.preview{display:flex;align-items:center;gap:6px;width:100%;height:44px;padding:0 12px;white-space:nowrap;overflow:hidden;
+  border-bottom:1px solid #12294a;font-size:13.5px}
+.preview .lab{color:var(--amber2);font-weight:800;font-size:12px;flex:none}
+.preview .it{display:inline-flex;align-items:center;gap:4px;flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.preview .it b{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.preview .it span{color:var(--dim)}
+.preview .more{margin-left:auto;color:var(--dim);flex:none;font-size:12px;padding-left:6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 13px;border-radius:999px;background:#0f2a49;border:1px solid #244468;
+  display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:700;color:#c9dbf0;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#07172e}
+
+/* ---------- pins overlay (constant screen size) ---------- */
+.pins{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;display:flex;align-items:center;justify-content:center;
+  pointer-events:auto;background:none;border:0;padding:0}
+.pin .dot{width:30px;height:30px;border-radius:50%;background:var(--amber);color:#07172e;font-weight:800;font-size:13.5px;
+  display:flex;align-items:center;justify-content:center;border:2.5px solid #06152b;box-shadow:0 2px 6px rgba(0,0,0,.55);line-height:1}
+.pin.sel .dot{background:#ffe0ad;border-color:#fff}
+.pin .lbl{position:absolute;left:34px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:700;color:#fff;
+  text-shadow:0 1px 2px #000,0 0 5px #06152b,0 0 2px #06152b;white-space:nowrap;pointer-events:none}
+.pin .lbl-l{left:auto;right:34px}
+.pin .lbl-t{left:50%;top:auto;bottom:34px;transform:translateX(-50%)}
+.pin .lbl-b{left:50%;top:36px;transform:translateX(-50%)}
+.pin .ord{position:absolute;right:0;top:0;width:19px;height:19px;border-radius:50%;background:#fff;color:#07172e;font-size:11px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;border:2px solid #06152b}
+.pin .lblzoom{display:none}
+.pins:not(.zlow) .pin .lblzoom{display:block}
+.pin.fp .dot{width:26px;height:26px;font-size:11px;background:var(--c,#4f8fe0);border-width:2px}
+.pin.fp .lbl{display:none}
+.pins.lab2 .pin.fp .lbl{display:block}
+.pin.mine{pointer-events:none}
+.pin.mine .dot{width:20px;height:20px;background:#5fd4ff;border:3px solid #fff}
+.pin.mine::before{content:'';position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid #5fd4ff;animation:pulse 2.2s ease-out infinite}
+.pin.mine .lbl{color:#5fd4ff;font-weight:800}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pin.mine::before{animation:none}}
+
+/* ---------- sheet ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(2,8,18,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s}
+.backdrop.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#0b2140;border:1px solid #24476f;border-bottom:0;
+  border-radius:20px 20px 0 0;max-height:88dvh;display:flex;flex-direction:column;
+  transform:translateY(105%);transition:transform .2s ease-out;padding-bottom:var(--pad);box-shadow:0 -8px 30px rgba(0,0,0,.45)}
+.sheet.show{transform:translateY(0)}
+.sheet .grab{flex:none;padding:8px 14px 4px;display:flex;align-items:center;gap:8px}
+.sheet .grab .ttl{flex:1;font-size:16px;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .close{width:44px;height:44px;flex:none;border-radius:50%;background:#12304f;border:1px solid var(--line);font-size:18px;display:flex;align-items:center;justify-content:center}
+.sheet .body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 14px 16px;min-height:0}
+
+/* ---------- detail blocks ---------- */
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.badge{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#15385e;color:var(--amber2);border:1px solid #2a4a72}
+.badge.hot{background:var(--amber);color:#07172e;border-color:var(--amber)}
+.badge.red{background:#3d1a24;color:#ffc9d1;border-color:#7a2d3b}
+.badge.green{background:#123c2c;color:#a5f0cd;border-color:#1f6b4d}
+.photo{position:relative;border-radius:14px;overflow:hidden;background:#081a33;border:1px solid #1c3a5f;width:100%;padding:0;display:block}
+.photo img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.photo.kogl img{aspect-ratio:2/3;object-fit:cover;max-height:340px;width:auto;margin:0 auto}
+.photo .zoom{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;background:rgba(6,21,43,.8);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px}
+.credit{font-size:11.5px;color:var(--dim);margin:5px 2px 10px;line-height:1.4}
+.credit a{text-decoration:underline;text-underline-offset:2px;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.illus{border-radius:14px;border:1px solid #1c3a5f;background:linear-gradient(160deg,#0f2c50,#0a1e38 60%,#16365c);padding:18px 14px;text-align:center}
+.illus .big{font-size:34px;line-height:1.1}
+.illus .t{font-weight:800;margin-top:4px}
+.illus .s{font-size:12px;color:var(--dim);margin-top:2px}
+.distline{font-size:13px;color:var(--cyan);font-weight:700;margin-bottom:8px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.actions a,.actions button{min-height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:14px;font-weight:800;border:1px solid var(--line);background:#12304f}
+.actions .k{background:#3a2d0c;border-color:#a7781f;color:#ffd88f}
+.actions .g{background:#0f3350;border-color:#2a6a94;color:#c9ecff}
+.actions .t{background:#123c2c;border-color:#1f6b4d;color:#a5f0cd}
+.actions .wide{grid-column:1/-1}
+.actions .sel{background:#0d3a52;border-color:var(--cyan);color:#c9f2ff}
+.actions .sel.on{background:var(--cyan);border-color:var(--cyan);color:#06152b}
+.facts{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px}
+.facts li{padding:6px 0;border-top:1px solid #16345a;display:flex;gap:8px}
+.facts li:first-child{border-top:0}
+.facts .k{flex:none;width:66px;color:var(--dim);font-weight:700;font-size:12.5px}
+.facts .v{flex:1;min-width:0}
+.tips{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:#d7e6f8}
+.tips li{margin:4px 0}
+.embed{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid #1c3a5f;background:#081a33}
+.embed iframe{display:block;width:100%;height:220px;border:0;background:#081a33}
+.embed .fallback{padding:10px 12px;font-size:12px;color:var(--dim);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.embed .fallback a{color:var(--cyan);text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.secttl{font-size:12.5px;font-weight:800;color:var(--amber2);letter-spacing:.02em;margin:14px 0 4px;display:flex;align-items:center;gap:6px}
+
+/* lists inside sheet/panel */
+.row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 4px;text-align:left;border-bottom:1px solid #16345a}
+.row:last-child{border-bottom:0}
+.row .ic{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:#12304f;border:1px solid var(--line)}
+.row .tx{flex:1;min-width:0}
+.row .nm{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sb{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ds{flex:none;font-size:13px;font-weight:800;color:var(--cyan)}
+.row .av{flex:none;color:var(--dim);font-size:16px;width:26px;text-align:center}
+.row.top .nm{color:var(--amber2)}
+.row.top{background:linear-gradient(90deg,rgba(255,181,74,.10),transparent)}
+
+/* route */
+.seg{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #16345a;font-size:13.5px}
+.seg:first-of-type{border-top:0}
+.seg .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--amber);color:#07172e;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.seg .no.start{background:var(--cyan)}
+.seg .tx{flex:1;min-width:0}
+.seg .km{flex:none;font-weight:800;color:var(--cyan);font-size:13px}
+.total{display:flex;justify-content:space-between;padding:10px 0 2px;font-weight:800;font-size:14.5px;border-top:2px solid #24476f;margin-top:4px}
+.coursebtn{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.coursebtn button{flex:1 1 46%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#12304f;font-weight:700;font-size:13px;padding:6px 8px;text-align:left;line-height:1.3}
+.coursebtn button b{display:block;color:var(--amber2);font-size:13.5px}
+.sosgrid{display:grid;gap:8px;margin-top:6px}
+.sosrow{display:flex;align-items:center;gap:10px;min-height:56px;border-radius:14px;border:1px solid var(--line);background:#12304f;padding:6px 12px}
+.sosrow .ic{font-size:20px;flex:none}
+.sosrow .tx{flex:1;min-width:0}
+.sosrow .nm{font-weight:800;font-size:14.5px}
+.sosrow .sb{font-size:12px;color:var(--dim)}
+.sosrow .go{flex:none;min-height:44px;padding:0 14px;border-radius:999px;background:var(--amber);color:#07172e;font-weight:800;font-size:14px;display:flex;align-items:center}
+.note{font-size:12px;color:var(--dim);margin:8px 0 0;line-height:1.5}
+.note b{color:var(--amber2)}
+.ilist{margin:6px 0 0;padding:0 0 0 18px;font-size:13.5px}
+.ilist li{margin:5px 0}
+details.more{margin-top:12px;border-top:1px solid #16345a;padding-top:8px;font-size:12.5px;color:var(--dim)}
+details.more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--cyan);font-weight:700}
+details.more a{text-decoration:underline;word-break:break-all}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:60;background:#030a15;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(10px + var(--pad))}
+.lb .top{flex:none;display:flex;align-items:center;gap:8px;padding:2px 4px 8px}
+.lb .top .tt{flex:1;font-weight:800;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .close{width:48px;height:48px;flex:none;border-radius:50%;background:#12304f;border:1px solid var(--line);font-size:22px;display:flex;align-items:center;justify-content:center}
+.lb .imgwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.lb .imgwrap img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.lb .cap{flex:none;font-size:12.5px;color:var(--dim);padding:8px 6px 0;line-height:1.45}
+.lb .cap b{color:var(--txt)}
+
+/* ---------- desktop / tablet ---------- */
+@media (min-width:768px){
+  .app{display:grid;grid-template-columns:1fr 384px;grid-template-rows:var(--hdr) 1fr auto;height:100dvh}
+  .hdr{grid-column:1/-1}
+  .stage{display:contents}
+  .mapwrap{grid-column:1;grid-row:2/4}
+  .panel{display:flex;flex-direction:column;grid-column:2;grid-row:2;min-height:0;background:#081a33;border-left:1px solid #17335a}
+  .panel .ptop{flex:none;padding:10px 14px 6px;font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:8px}
+  .panel .ptop b{color:var(--amber2);font-size:14px}
+  .panel .plist{flex:1;min-height:0;overflow-y:auto;padding:0 10px 10px}
+  .bar{grid-column:2;grid-row:3;border-top:1px solid #17335a}
+  .preview{display:none}
+  .sheet{left:auto;right:12px;bottom:12px;width:400px;max-height:calc(100dvh - var(--hdr) - 24px);border-radius:18px;border-bottom:1px solid #24476f}
+  .sheet .grab{padding-top:10px}
+  .mapnote{top:12px;left:64px}
+  .chips{flex-wrap:wrap;overflow:visible;padding-bottom:4px}
+  .zoombar{bottom:14px;right:14px}
+  .lb .imgwrap img{max-height:calc(100dvh - 150px)}
+}
+@media (max-width:767px){
+  .panel{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .sheet,.backdrop{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="brand"><span class="sun" aria-hidden="true">🌅</span><h1>영덕 신년 지도</h1></div>
+    <div class="hbtns">
+      <button id="btnGeo" class="hbtn" aria-label="내 위치로 출발점 설정"><span aria-hidden="true">📍</span><span id="btnGeoTx">내 위치</span></button>
+      <button id="btnSOS" class="hbtn sos" aria-label="비상 연락처"><span aria-hidden="true">☎</span><span>비상</span></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="mapwrap" id="mapwrap" aria-label="영덕 지도 (드래그·핀치·휠로 확대 축소)">
+      <svg id="map" role="img" aria-label="영덕군 관광 약도"></svg>
+      <div id="pins" class="pins"></div>
+      <button id="btnInfo" class="fab info" aria-label="신년 정보와 출발 전 준비">ⓘ</button>
+      <div class="mapnote" id="mapNote">📍 내 위치를 누르면 가까운 순으로 정렬돼요</div>
+      <div class="zoombar">
+        <button id="zIn" aria-label="확대">＋</button>
+        <button id="zOut" aria-label="축소">－</button>
+        <button id="zAll" aria-label="전체 보기">⤢</button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="가까운 순 목록">
+      <div class="ptop"><b id="panelTitle">전체</b><span id="panelOrigin">위치 미설정</span></div>
+      <div class="plist" id="panelList"></div>
+    </aside>
+  </main>
+
+  <div class="bar" id="bar">
+    <button class="routebar" id="routebar" hidden aria-label="선택 경로 보기"><span aria-hidden="true">🧭</span><span class="grow" id="routebarTx"></span><span class="x" id="routeClear" role="button" aria-label="선택 비우기">✕</span></button>
+    <button class="preview" id="preview" aria-label="가까운 곳 목록 열기"></button>
+    <nav class="chips" id="chips" aria-label="지도 레이어"></nav>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="상세 정보">
+  <div class="grab"><div class="ttl" id="sheetTitle"></div><button class="close" id="sheetClose" aria-label="닫기">✕</button></div>
+  <div class="body" id="sheetBody"></div>
+</section>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div class="top"><div class="tt" id="lbTitle"></div><button class="close" id="lbClose" aria-label="사진 닫기">✕</button></div>
+  <div class="imgwrap"><img id="lbImg" alt=""></div>
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   영덕 신년 관광지도 — 2027 신년 영덕 여행 가이드
+   좌표: maps 스킬(Kakao Map / Google Maps) 실측 2026-12-28
+   사진: 공공누리 안전 출처만 사용 (하단 출처 참조)
+   ========================================================= */
+
+/* ---------- 지도 좌표계 (실측 위·경도 → SVG world 1000 × 1966) ---------- */
+const GEO = { latMax:36.615, latMin:36.262, lngMin:129.245, lngMax:129.468 };
+const KX = Math.cos(36.44*Math.PI/180);
+const SX = 1000/((GEO.lngMax-GEO.lngMin)*KX);
+const WORLD_W = 1000, WORLD_H = (GEO.latMax-GEO.latMin)*SX;
+const px = (lat,lng)=>({x:(lng-GEO.lngMin)*KX*SX, y:(GEO.latMax-lat)*SX});
+
+/* ---------- 사진 출처 (공공누리) ---------- */
+const VK = '한국관광공사 「대한민국 구석구석」';
+const CREDIT_VK = {
+  org:'한국관광공사',
+  name:'대한민국 구석구석 대표사진 (TourAPI 개방 이미지 — 공공누리 제1·3유형, 원본 그대로 사용)',
+};
+function vkHref(cotid){ return 'https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid='+cotid; }
+
+/* ---------- 1. 명소 (SPOTS) ---------- */
+const SPOTS = [
+ {id:'jangsa', ic:'🏛', n:'장사상륙작전 전승기념관', ln:'장사 전승기념관', short:'바다 위 문산호 호국전시관', lat:36.280145, lng:129.378884,
+  addr:'경상북도 영덕군 남정면 동해대로 3560', tel:'054-730-7315',
+  badges:['역사·전시','무료','실내'],
+  photos:[{src:'img/jangsa_memorial.jpg', credit:'한국관광공사 「대한민국 구석구석」 장사상륙작전 전승기념관 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('15ba66b8-446d-4721-be3d-b331c8c45fa0')}],
+  tips:['11~2월 09:00~18:00 · 관람료 무료','전시해설 10:00~16:00 30분 간격(현장 안내)','주차 무료 · 화장실·수유실 있음'],
+  park:'전승기념관 주차장(남정면 장사리 100-1) · 주차요금 무료(한국관광공사 안내)',
+  wc:'기념관 내 화장실 있음(지도 등록 없음)',
+  shop:'GS25 영덕구계항점(동해대로 4054) · 백화점약국(동해대로 4068) 인근',
+  lp:'r'},
+ {id:'okgye', ic:'⛰', n:'옥계계곡', ln:'옥계계곡', short:'달산면 숨은 계곡 · 겨울엔 결빙 주의', lat:36.332310, lng:129.270202,
+  addr:'경상북도 영덕군 달산면 옥계리', tel:null,
+  badges:['내륙 계곡','겨울 결빙 주의'],
+  photos:[],
+  tips:['옥계침수정계곡(옥계리 232)이 바로 위쪽','그늘진 계곡길은 겨울 결빙·블랙아이스 주의','일찍 어두워짐 · 편의시설·주유소 적음 → 강구·영덕읍에서 생수·연료 미리'],
+  park:'전용 주차장 확인 안 됨(옥계계곡 야영장·팔각산 화장실 쪽 주차 — 현장 안내)',
+  wc:'팔각산 화장실(달산면 옥계리 232)',
+  shop:'없음(달산면사무소 인근 강구농협주유소 달산지점 · 강구/영덕읍에서 미리)',
+  lp:'r'},
+ {id:'palgak', ic:'🥾', n:'팔각산', ln:'팔각산', short:'옥계계곡 위 8봉 암릉 전망', lat:36.345242, lng:129.258244,
+  addr:'경상북도 영덕군 달산면 주응리 산 129', tel:null,
+  badges:['내륙 산행','전망'],
+  photos:[],
+  tips:['등산로 입구(달산면 옥계리 42)에서 출발','겨울 늦은 오후 하산 금지 — 해 질 무렵 빠르게 어두워짐','암릉 구간 결빙·체온 저하 주의'],
+  park:'등산로 입구·옥계계곡 야영장 일대(현장 안내)',
+  wc:'팔각산 화장실(달산면 옥계리 232)',
+  shop:'없음', lp:'t', sox:26, soy:-34},
+ {id:'samsa', ic:'🌅', n:'삼사해상공원', ln:'삼사해상공원', short:'경북대종 · 타종식 행사장', lat:36.348689, lng:129.385579,
+  addr:'경상북도 영덕군 강구면 해상공원길 120-7', tel:'054-730-6790',
+  badges:['인기 대표','타종식 행사장','일출 명소'], hot:true,
+  photos:[{src:'img/samsa_saesang_park.jpg', credit:'한국관광공사 「대한민국 구석구석」 삼사해상공원 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('0212ad30-3705-4e8e-b2c8-5bc7f2f740cc')}],
+  tips:['12/31 20:00~1/1 00:40 2027 도민화합 새해맞이 타종식','행사장 주변 도로 통제 12/31 23:00~1/1 00:40','경북대종·망향탑·해안 산책로 — 주차 후 도보 1~5분'],
+  park:'삼사해상공원 주차장 5·6·7·8 (강구면 삼사리 158-5·181·750 등)',
+  wc:'삼사해상공원 화장실 1(삼사리 173-1) · 화장실 2(삼사리 304-2)',
+  shop:'세븐일레븐 영덕삼사해상공원점(해상공원길 79-1) · CU 영덕삼사파나크점(해상공원길 200) · GS25 해상공원점(동해대로 4332)',
+  lp:'r', sox:-16, soy:12},
+ {id:'bridge', ic:'🌉', n:'강구해상대교', ln:'강구해상대교', short:'2026-09-22 개통 · 해상 보도교 1.5km', lat:36.358540, lng:129.390464,
+  addr:'경상북도 영덕군 강구면 강구리 253-29 (해파랑공원~삼사해상공원)', tel:null,
+  badges:['2026.9.22 개통','일출 전 통제 가능성'],
+  photos:[],
+  tips:['해파랑공원~삼사해상공원 1.5km 해상 보도교','신년 일출 전 통제 가능성 → 출발 전 영덕군/현장 안내 확인','강풍 시 보행 주의'],
+  park:'해파랑공원 주차장(영덕대게로 132) · 강구항영덕대게거리 공영주차장',
+  wc:'해파랑공원 공중화장실(강구면 강구리 581)',
+  shop:'이마트24 강구해파랑점(영덕대게로 114) · CU 강구항점(영덕대게로 81)',
+  lp:'l', sox:-58, soy:12, lblzoom:true},
+ {id:'ganggu', ic:'🦀', n:'강구항 · 영덕대게거리', ln:'강구항·대게거리', short:'겨울 대게 · 해파랑공원', lat:36.358949, lng:129.390912,
+  addr:'경상북도 영덕군 강구면 강구리 (강구항 일대)', tel:null,
+  badges:['인기 대표','겨울 대게','드라이브 기점'], hot:true,
+  photos:[{src:'img/ganggu_daege_street.jpg', credit:'한국관광공사 「대한민국 구석구석」 강구항 대게거리 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('e08625ae-1044-40cf-a01e-77eee3d35305')}],
+  tips:['강구항 박달대게 2026~27 시즌 초록색 정품 띠(선박명 각인, 매년 색 변경) 확인','해파랑공원·영덕대게거리 산책','강구항 → 고래불 바닷길 드라이브 출발점'],
+  park:'강구항영덕대게거리 공영주차장(강구리 256-100) · 강구공영주차장(강구리 363-22) · 해파랑공원 주차장(영덕대게로 132) · 영덕군공영주차장(오포리 333-91)',
+  wc:'해파랑공원 공중화장실(강구면 강구리 581)',
+  shop:'CU·이마트24·세븐일레븐·GS25 다수 · 강구농협하나로마트(강구시장길 40-6) · 강구식자재마트(동해대로 4446)',
+  lp:'r'},
+ {id:'hajeo', ic:'🏖', n:'하저해수욕장', ln:'하저해수욕장', short:'조용한 일출 · 캠핑카·차박 친화', lat:36.389722, lng:129.408215,
+  addr:'경상북도 영덕군 강구면 영덕대게로 470-5', tel:'054-730-7122',
+  badges:['조용한 일출','캠핑카·차박 친화'],
+  photos:[{src:'img/hajeo_beach.jpg', credit:'한국관광공사 「대한민국 구석구석」 하저해수욕장 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('cb900e43-6dfa-489a-9716-6e05e624c942')}],
+  tips:['1km 백사장 · 수심 1.3m 완만한 경사','새해 일출 조용히 보기 좋은 해변','화재 주의 · 쓰레기 되가져가기 · 기상/어촌계 구역 확인'],
+  park:'전용 주차장 확인 안 됨 — 해변 앞 도로변 주차(현장 안내, 지도 미등록)',
+  wc:'해변 화장실 1곳(지도 미등록)',
+  shop:'CU 영덕하저비치점(영덕대게로 482) · 이마트24 강구하저점(영덕대게로 558)',
+  lp:'l'},
+ {id:'wind', ic:'🌬', n:'영덕 풍력발전단지', ln:'풍력발전단지', short:'바다+풍차 파노라마 능선', lat:36.418462, lng:129.416366,
+  addr:'경상북도 영덕군 영덕읍 창포리 산 70', tel:'054-734-5871',
+  badges:['전망·드라이브','일출 명소'],
+  photos:[{src:'img/wind_farm.jpg', credit:'한국관광공사 「대한민국 구석구석」 영덕풍력발전단지 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('b709bcc7-f235-4842-aab6-62e08be4adeb')}],
+  tips:['24기 풍력발전기 · 해맞이공원 바로 위 능선','해맞이공원(일출전망대) ↔ 풍력단지 전망 곁길','능선 강풍 주의 · 화장실 미확인(해맞이공원 화장실 이용)'],
+  park:'전용 주차장 확인 안 됨(도로변·신재생에너지전시관 인근 — 현장 안내)',
+  wc:'미확인 → 해맞이공원 화장실(창포리 산 1-1 / 87-1) 이용',
+  shop:'바람개비매점(영덕읍 창포리 산24)',
+  lp:'l', sox:0, soy:0},
+ {id:'haemaji', ic:'🌅', n:'영덕 해맞이공원 · 창포말등대', ln:'해맞이공원·창포말등대', short:'새해 첫 해 일출 명소', lat:36.428443, lng:129.434638,
+  addr:'경상북도 영덕군 영덕읍 영덕대게로 968', tel:'054-730-7052',
+  badges:['인기 대표','일출 명소','전망·드라이브'], hot:true,
+  photos:[
+   {src:'img/haemaji_park.jpg', credit:'한국관광공사 「대한민국 구석구석」 영덕해맞이공원 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('839eeaf7-3f42-483b-934e-dfcef83849f3')},
+   {src:'img/haemaji_lighthouse_kogl.jpg', credit:'한국관광공사 「경북영덕군_해맞이공원」(2020 촬영, 창포말등대) — 공공누리 제1유형(출처표시), 공공누리 누리집 게재 원본', href:'https://www.kogl.or.kr/recommend/recommendDivView.do?division=img&recommendIdx=37892', kogl:true}
+  ],
+  tips:['창포말등대(대게 집게발 모양) · 전망데크 2곳 · 나무계단 1,500개','일출 07:34(2027-01-01) · 시민박명 07:05 — 해 뜨기 전 도착 권장','산불 복구 구간 출입 제한 안내 확인'],
+  park:'해맞이공원 주차장 1(대탄리 산 3-10) · 주차장 2(대탄리 산 6-10)',
+  wc:'영덕해맞이공원 화장실(창포리 산 1-1) · 화장실(창포리 87-1)',
+  shop:'해맞이공원편의점(영덕대게로 939) · 창포편의점(영덕대게로 779)',
+  lp:'l'},
+ {id:'chuksan', ic:'⚓', n:'축산항', ln:'축산항', short:'한적한 포구 · 죽도산 전망대', lat:36.509237, lng:129.448430,
+  addr:'경상북도 영덕군 축산면 축산항길 일대', tel:null,
+  badges:['한적한 포구','전망·드라이브'],
+  photos:[{src:'img/chuksan_port.jpg', credit:'한국관광공사 「대한민국 구석구석」 축산항 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('29e610f0-91e5-41c6-acbf-33e9e27114e9')}],
+  tips:['죽도산 전망대(항구에서 나무계단) · 대게 어시장','한독약국(축산항4길 11, 매일 09~21시) 영업 중','한적한 포구 감성 드라이브 구간'],
+  park:'전용 주차장 확인 안 됨(항구 주변 현장 안내)',
+  wc:'죽도산 화장실(축산면 축산항3길 55)',
+  shop:'CU 축산항점(영덕대게로 2080) · 세븐일레븐 영덕축산점(축산항길 32) · 이마트24 시포트리조트점(축산항2길 11) · 북영덕농협하나로마트 축산항점(축산항5길 3)',
+  lp:'l'},
+ {id:'goraebul', ic:'🐋', n:'고래불해수욕장', ln:'고래불해수욕장', short:'8km 백사장 · 탁 트인 북부 바다', lat:36.599836, lng:129.411597,
+  addr:'경상북도 영덕군 병곡면 병곡리 58-26', tel:'054-730-7802',
+  badges:['전망·드라이브','백사장'],
+  photos:[{src:'img/goraebul_beach.jpg', credit:'한국관광공사 「대한민국 구석구석」 고래불해수욕장 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('9d8c47a4-a3c1-4273-80a8-33f07a65c1f5')}],
+  tips:['8km 백사장 · 송림 · 고래불국민야영장','바닷길 드라이브 종점 — 강구항에서 축산항·경정항 거쳐 북상','주유소·EV 충전소 없음 → 강구·영덕읍에서 미리'],
+  park:'고래불해수욕장 주차장(병곡면 병곡리 72-17)',
+  wc:'고래불해변 화장실(병곡면 고래불로 394) · 공중화장실(병곡1길 66) · 화장실(병곡리 52-2)',
+  shop:'하나로마트 북영덕농협본점(병곡면 병곡길 76)',
+  lp:'l'}
+];
+
+/* ---------- 2. 편의시설 (실측) ---------- */
+/* c: park(주차) | wc(화장실) | shop(편의·마트) | med(약국·의원) | fuel(주유·EV) */
+const FAC = [
+ /* 주차 */
+ {c:'park', n:'삼사해상공원 주차장 5', a:'강구면 삼사리 158-5', lat:36.350540, lng:129.386479},
+ {c:'park', n:'삼사해상공원 주차장 6', a:'강구면 해상공원길 96-8', lat:36.350169, lng:129.386645},
+ {c:'park', n:'삼사해상공원 주차장 7', a:'강구면 삼사리 181', lat:36.348532, lng:129.384885},
+ {c:'park', n:'삼사해상공원 주차장 8', a:'강구면 삼사리 750', lat:36.349524, lng:129.384643},
+ {c:'park', n:'강구항영덕대게거리 공영주차장', a:'강구면 강구리 256-100', lat:36.358959, lng:129.385381},
+ {c:'park', n:'강구공영주차장', a:'강구면 강구리 363-22', lat:36.359763, lng:129.387951},
+ {c:'park', n:'영덕군공영주차장(강구 오포)', a:'강구면 오포리 333-91', lat:36.360060, lng:129.377716},
+ {c:'park', n:'영덕해파랑공원 주차장', a:'강구면 영덕대게로 132', lat:36.360223, lng:129.391911},
+ {c:'park', n:'해맞이공원 주차장 1', a:'영덕읍 대탄리 산 3-10', lat:36.430225, lng:129.434181},
+ {c:'park', n:'해맞이공원 주차장 2', a:'영덕읍 대탄리 산 6-10', lat:36.428412, lng:129.434762},
+ {c:'park', n:'영덕군공용주차장(영덕읍)', a:'영덕읍 남석리 155', lat:36.412243, lng:129.365529},
+ {c:'park', n:'장사상륙작전 전승기념관 주차장', a:'남정면 장사리 100-1 · 주차요금 무료', lat:36.278517, lng:129.377584},
+ {c:'park', n:'고래불해수욕장 주차장', a:'병곡면 병곡리 72-17', lat:36.600349, lng:129.410347, note:'요금·규모 미확인(현장 안내)'},
+ {c:'park', n:'영덕군청 주차장 1', a:'영덕읍 남석리 308-2', lat:36.415041, lng:129.366528},
+ /* 화장실 */
+ {c:'wc', n:'삼사해상공원 화장실 1', a:'강구면 삼사리 173-1', lat:36.349986, lng:129.385334},
+ {c:'wc', n:'삼사해상공원 화장실 2', a:'강구면 삼사리 304-2', lat:36.345862, lng:129.382522},
+ {c:'wc', n:'해파랑공원 공중화장실', a:'강구면 강구리 581', lat:36.362333, lng:129.394235},
+ {c:'wc', n:'영덕해맞이공원 화장실', a:'영덕읍 창포리 산 1-1', lat:36.427007, lng:129.434522},
+ {c:'wc', n:'영덕해맞이공원 화장실(창포리)', a:'영덕읍 창포리 87-1', lat:36.419627, lng:129.432245},
+ {c:'wc', n:'대부리방파제 옆 화장실', a:'영덕읍 영덕대게로 682', lat:36.400194, lng:129.421043},
+ {c:'wc', n:'죽도산 화장실', a:'축산면 축산항3길 55', lat:36.505859, lng:129.449668},
+ {c:'wc', n:'경정항 화장실', a:'축산면 영덕대게로 1758', lat:36.484094, lng:129.435219},
+ {c:'wc', n:'고래불해변 화장실', a:'병곡면 고래불로 394', lat:36.598692, lng:129.410270},
+ {c:'wc', n:'공중화장실(병곡)', a:'병곡면 병곡1길 66', lat:36.601300, lng:129.415145},
+ {c:'wc', n:'화장실(병곡리)', a:'병곡면 병곡리 52-2', lat:36.600036, lng:129.414162},
+ {c:'wc', n:'고래불 영리지구 야영장 화장실', a:'병곡면 고래불로 334', lat:36.593458, lng:129.408968},
+ {c:'wc', n:'팔각산 화장실', a:'달산면 옥계리 232', lat:36.333151, lng:129.265099},
+ /* 편의점·마트 */
+ {c:'shop', n:'CU 영덕삼사파나크점', a:'강구면 해상공원길 200', tel:'02-1577-8007', lat:36.348399, lng:129.386795, sub:'편의점'},
+ {c:'shop', n:'세븐일레븐 영덕삼사해상공원점', a:'강구면 해상공원길 79-1', tel:'054-733-3430', lat:36.349529, lng:129.384058, sub:'편의점'},
+ {c:'shop', n:'GS25 해상공원점', a:'강구면 동해대로 4332', tel:'054-733-3483', lat:36.344966, lng:129.381724, sub:'편의점'},
+ {c:'shop', n:'CU 영덕하저비치점', a:'강구면 영덕대게로 482', tel:'054-733-3303', lat:36.388643, lng:129.406938, sub:'편의점'},
+ {c:'shop', n:'이마트24 강구하저점', a:'강구면 영덕대게로 558', tel:'054-733-9933', lat:36.391514, lng:129.413595, sub:'편의점'},
+ {c:'shop', n:'이마트24 강구해파랑점', a:'강구면 영덕대게로 114', tel:'070-8873-8133', lat:36.359806, lng:129.390864, sub:'편의점'},
+ {c:'shop', n:'CU 강구항점', a:'강구면 영덕대게로 81', tel:'054-732-0223', lat:36.359916, lng:129.387411, sub:'편의점'},
+ {c:'shop', n:'이마트24 영덕강구항점', a:'강구면 영덕대게로 57', tel:'054-732-8450', lat:36.359518, lng:129.385015, sub:'편의점'},
+ {c:'shop', n:'세븐일레븐 영덕강구용진점', a:'강구면 영덕대게로 38-1', tel:'054-732-2004', lat:36.359965, lng:129.382960, sub:'편의점'},
+ {c:'shop', n:'CU 강구터미널점', a:'강구면 동해대로 4497', tel:'054-734-5506', lat:36.358672, lng:129.379373, sub:'편의점'},
+ {c:'shop', n:'GS25 영덕강구점', a:'강구면 동해대로 4419', tel:'054-734-7793', lat:36.352297, lng:129.378270, sub:'편의점'},
+ {c:'shop', n:'강구농협하나로마트', a:'강구면 강구시장길 40-6', tel:'054-734-6567', lat:36.359670, lng:129.378256, sub:'마트'},
+ {c:'shop', n:'강구식자재마트', a:'강구면 동해대로 4446', tel:'054-732-6996', lat:36.354305, lng:129.380025, sub:'마트'},
+ {c:'shop', n:'해맞이공원편의점', a:'영덕읍 영덕대게로 939', tel:'054-734-6378', lat:36.419777, lng:129.431953, sub:'편의점'},
+ {c:'shop', n:'창포편의점', a:'영덕읍 영덕대게로 779', tel:'054-733-1929', lat:36.406914, lng:129.426762, sub:'편의점'},
+ {c:'shop', n:'바람개비매점', a:'영덕읍 창포리 산24', tel:'070-8816-0511', lat:36.424715, lng:129.420661, sub:'매점'},
+ {c:'shop', n:'GS25 뉴영덕터미널점', a:'영덕읍 군청길 61', tel:'054-733-7456', lat:36.414167, lng:129.372584, sub:'편의점'},
+ {c:'shop', n:'영덕농협하나로마트 본점', a:'영덕읍 중앙길 117', tel:'054-733-7282', lat:36.411308, lng:129.367065, sub:'마트'},
+ {c:'shop', n:'영덕울진축협하나로마트 본점', a:'영덕읍 덕곡길 89', tel:'054-733-7124', lat:36.411773, lng:129.369799, sub:'마트'},
+ {c:'shop', n:'CU 축산항점', a:'축산면 영덕대게로 2080', tel:'054-734-0825', lat:36.507294, lng:129.443959, sub:'편의점'},
+ {c:'shop', n:'세븐일레븐 영덕축산점', a:'축산면 축산항길 32', lat:36.508300, lng:129.446441, sub:'편의점'},
+ {c:'shop', n:'이마트24 시포트리조트점', a:'축산면 축산항2길 11', tel:'054-734-5665', lat:36.504473, lng:129.446075, sub:'편의점'},
+ {c:'shop', n:'북영덕농협하나로마트 축산항점', a:'축산면 축산항5길 3', tel:'054-732-4025', lat:36.508839, lng:129.446186, sub:'마트'},
+ {c:'shop', n:'하나로마트 북영덕농협본점', a:'병곡면 병곡길 76', tel:'054-732-2671', lat:36.602558, lng:129.410014, sub:'마트'},
+ /* 약국·의원·응급실 — 대표 2곳 최상단 */
+ {c:'med', kind:'약국', top:1, badge:'대표 추천 · 7번 국도변', n:'백화점약국', a:'경상북도 영덕군 남정면 동해대로 4068, 1층', tel:'054-734-6616', hours:'매일(월~일·공휴일) 08:00~21:00', lat:36.322149, lng:129.381050, note:'지도에 따라 054-734-1616으로 표기된 곳이 있음 · 1월 1일 영업 여부는 전화 확인'},
+ {c:'med', kind:'응급실', top:1, badge:'대표 추천 · 365일 24시간', n:'영덕아산병원 24시간 응급실', a:'경상북도 영덕군 영해면 영덕로 1621', tel:'054-730-0119', tel2:'054-730-0152', hours:'응급실 24시간 · 대표 054-730-0152', lat:36.524595, lng:129.402406},
+ {c:'med', kind:'약국', n:'한독약국', a:'경상북도 영덕군 축산면 축산항4길 11', tel:'054-732-4201', hours:'매일(월~일·공휴일) 09:00~21:00', lat:36.507681, lng:129.446569},
+ {c:'med', kind:'약국', n:'장수약국', a:'경상북도 영덕군 강구면 동해대로 4479', tel:'054-733-7551', hours:'평일 08:00~19:00 · 토 08:00~18:00 · 일·공휴일 09:00~18:00', lat:36.357169, lng:129.380265},
+ {c:'med', kind:'약국', n:'연합약국 (공공심야약국)', a:'경상북도 영덕군 영덕읍 중앙길 108-47', tel:'054-733-7588', hours:'공공심야약국 · 주4일(월~목) 야간 운영 — 방문 전 전화 확인', lat:36.411929, lng:129.367961},
+ /* 그 외 약국 */
+ {c:'med', kind:'약국', n:'명신온누리약국', a:'강구면 영덕대게로 34', tel:'054-733-2777', lat:36.360179, lng:129.382567},
+ {c:'med', kind:'약국', n:'고은약국', a:'강구면 동해대로 4467', tel:'054-732-0898', lat:36.356067, lng:129.380505},
+ {c:'med', kind:'약국', n:'서울약국', a:'강구면 강구리 532', tel:'054-732-5205', lat:36.359700, lng:129.384190},
+ {c:'med', kind:'약국', n:'수정약국', a:'영덕읍 중앙길 91', tel:'054-734-9436', lat:36.410627, lng:129.369943},
+ {c:'med', kind:'약국', n:'큰사랑약국', a:'영덕읍 중앙길 107', tel:'054-733-0101', lat:36.411048, lng:129.368382},
+ {c:'med', kind:'약국', n:'광약국', a:'영덕읍 중앙길 94', tel:'054-512-7000', lat:36.411035, lng:129.369774},
+ {c:'med', kind:'약국', n:'영덕종합약국', a:'영덕읍 중앙길 96-16', tel:'054-734-0048', lat:36.411711, lng:129.369997},
+ /* 의원·보건소 */
+ {c:'med', kind:'의원', n:'신세계가정의학과의원', a:'강구면 동해대로 4465', tel:'054-733-1075', lat:36.355944, lng:129.380455},
+ {c:'med', kind:'의원', n:'강구성모의원', a:'강구면 강구대게2길 11-1', tel:'054-733-9345', lat:36.359543, lng:129.383550},
+ {c:'med', kind:'의원', n:'강구외과의원', a:'강구면 영덕대게로 31', tel:'054-733-9587', lat:36.360642, lng:129.382523},
+ {c:'med', kind:'보건지소', n:'강구건강증진형보건지소', a:'강구면 동해대로 4524', tel:'054-732-9669', lat:36.361399, lng:129.379670},
+ {c:'med', kind:'보건진료소', n:'창포보건진료소', a:'영덕읍 영덕대게로 767-6', tel:'054-732-8885', lat:36.407159, lng:129.425120},
+ {c:'med', kind:'보건소', n:'영덕군보건소', a:'영덕읍 군청길 53', tel:'054-734-2118', lat:36.413678, lng:129.373679},
+ {c:'med', kind:'의원', n:'김수환내과의원', a:'영덕읍 (영덕군청 인근)', tel:'054-733-6930', lat:36.411242, lng:129.368530},
+ {c:'med', kind:'의원', n:'영남의원', a:'영덕읍 덕곡2길 8', tel:'054-733-7633', lat:36.412290, lng:129.369807},
+ /* 주유소·EV 충전소 */
+ {c:'fuel', sub:'주유소', n:'평강주유소(SK)', a:'강구면 동해대로 4462', tel:'054-733-4159', lat:36.355678, lng:129.380922},
+ {c:'fuel', sub:'주유소', n:'유창주유소(GS칼텍스)', a:'강구면 동해대로 4369', tel:'054-733-3688', lat:36.347942, lng:129.379944},
+ {c:'fuel', sub:'주유소', n:'동경주유소(SK)', a:'강구면 동해대로 4791', tel:'054-734-3200', lat:36.382961, lng:129.373039},
+ {c:'fuel', sub:'주유소', n:'강구농협주유소', a:'강구면 강구시장길 40-6', lat:36.359904, lng:129.378297},
+ {c:'fuel', sub:'주유소', n:'영덕농협주유소', a:'영덕읍 영덕로 220', tel:'054-734-1414', lat:36.414452, lng:129.374045},
+ {c:'fuel', sub:'주유소', n:'해맞이주유소(SK)', a:'영덕읍 동해대로 5354', tel:'054-732-5145', lat:36.429755, lng:129.382250},
+ {c:'fuel', sub:'주유소', n:'매정주유소(S-OIL)', a:'영덕읍 영덕로 720', tel:'054-733-9760', lat:36.450049, lng:129.400592},
+ {c:'fuel', sub:'주유소', n:'화수주유소', a:'영덕읍 화수리 149-1', tel:'054-732-7799', lat:36.439612, lng:129.389266},
+ {c:'fuel', sub:'주유소', n:'동화주유소(HD현대오일뱅크)', a:'축산면 축산항길 6', tel:'054-733-2711', lat:36.507238, lng:129.444466},
+ {c:'fuel', sub:'주유소', n:'영덕울진축협주유소(행복주유소)', a:'축산면 동해대로 5937', tel:'054-733-7134', lat:36.476041, lng:129.408524},
+ {c:'fuel', sub:'주유소', n:'강구농협주유소 달산지점', a:'달산면 팔각산로 1828-13', tel:'054-733-9810', lat:36.399803, lng:129.303684},
+ {c:'fuel', sub:'주유소·충전', n:'구계휴게주유소충전소(S-OIL)', a:'남정면 동해대로 3945', tel:'054-734-1783', lat:36.311585, lng:129.378333},
+ {c:'fuel', sub:'EV 충전', n:'강구 해파랑공원 공공주차장 전기차충전소', a:'강구면 강구리 585', tel:'1661-9408', lat:36.362364, lng:129.393761},
+ {c:'fuel', sub:'EV 충전', n:'영덕해파랑공원 전기차충전소', a:'강구면 강구리 584', tel:'1522-2573', lat:36.360805, lng:129.392533},
+ {c:'fuel', sub:'EV 충전', n:'영덕 강구 건강활력센터 전기차충전소', a:'강구면 동해대로 4524', lat:36.361444, lng:129.379577},
+ {c:'fuel', sub:'EV 충전', n:'코레일 영덕역 전기차충전소', a:'영덕읍 중앙길 29', lat:36.410879, lng:129.376859},
+ {c:'fuel', sub:'EV 충전', n:'영덕시장 공영주차장 전기차충전소', a:'영덕읍 남석리 28-19', lat:36.405783, lng:129.370990},
+ {c:'fuel', sub:'EV 충전', n:'영덕 읍사무소 공공주차장 전기차충전소', a:'영덕읍 읍사무소1길 32-15', tel:'1661-9408', lat:36.408625, lng:129.373392}
+];
+FAC.forEach((f,i)=>{ f.id='f'+i; });
+
+/* 지도 경로(근사) — 실측 지점을 잇는 안내선 */
+const COAST_PATH = [[129.3909,36.3589],[129.4040,36.3800],[129.4079,36.3894],[129.4160,36.3975],[129.4240,36.4040],[129.4300,36.4120],[129.4346,36.4210],[129.4346,36.4284],[129.4370,36.4400],[129.4410,36.4530],[129.4450,36.4700],[129.4470,36.4860],[129.4482,36.5092],[129.4450,36.5220],[129.4380,36.5370],[129.4250,36.5530],[129.4140,36.5680],[129.4100,36.5850],[129.4110,36.5998]];
+const COAST_SPUR = [[129.4346,36.4284],[129.4164,36.4185]];
+const INLAND_PATH = [[129.3654,36.4151],[129.3300,36.4010],[129.3033,36.3991],[129.2880,36.3720],[129.2702,36.3323],[129.2671,36.3306]];
+const INLAND_SPUR = [[129.2702,36.3323],[129.2582,36.3452]];
+
+/* ---------- 카테고리(칩) ---------- */
+const CATS = [
+ {id:'all',  label:'전체',        icon:'🗺'},
+ {id:'coast',label:'바닷길',      icon:'🌊'},
+ {id:'okgye',label:'옥계',        icon:'⛰'},
+ {id:'wc',   label:'화장실',      icon:'🚻'},
+ {id:'shop', label:'편의·마트',   icon:'🛒'},
+ {id:'med',  label:'약국·병원',   icon:'💊'},
+ {id:'park', label:'주차',        icon:'🅿️'},
+ {id:'fuel', label:'주유·EV',     icon:'⛽'}
+];
+const CATCOLOR = {park:'#4f8fe0', wc:'#3fb98a', shop:'#e0a13f', med:'#e85d7a', fuel:'#9b7be8'};
+const CATICON  = {park:'P', wc:'WC', shop:'24', med:'+', fuel:'⛽'};
+const CATNAME  = {all:'전체 명소', coast:'강구항 → 고래불 바닷길', okgye:'옥계계곡 · 안동 가는 길', wc:'공용화장실', shop:'편의점·마트', med:'약국·의원·응급실', park:'주차장', fuel:'주유소·EV 충전소'};
+
+/* ---------- 추천 코스 (프리셋) ---------- */
+const COURSES = {
+ A:{name:'코스 A · 타종식 & 새해 첫 해', stops:['samsa','bridge','haemaji','ganggu'], memo:'삼사해상공원(타종식) → 강구해상대교 → 해맞이공원·창포말등대 → 강구항 대게거리'},
+ B:{name:'코스 B · 조용한 일출 & 캠핑카·차박', stops:['hajeo','haemaji','wind'], memo:'하저해수욕장 일출 → 해맞이공원(일출전망대) → 영덕 풍력발전단지 → 영덕 방면 진출'},
+ C:{name:'코스 C · 겨울 반나절 드라이브', stops:['jangsa','ganggu','hajeo','haemaji','wind','chuksan'], memo:'장사상륙작전 전승기념관 → 강구항 → 하저해수욕장 → 해맞이공원 → 풍력발전단지 → 축산항'}
+};
+
+/* ---------- 지도 위치 프리셋(수동 출발점) ---------- */
+const ORIGINS = [
+ {n:'영덕군청 (영덕읍)', lat:36.415062, lng:129.365307},
+ {n:'강구항', lat:36.358949, lng:129.390912},
+ {n:'삼사해상공원', lat:36.348689, lng:129.385579},
+ {n:'하저해수욕장', lat:36.389722, lng:129.408215},
+ {n:'해맞이공원', lat:36.428443, lng:129.434638},
+ {n:'축산항', lat:36.509237, lng:129.448430},
+ {n:'고래불해수욕장', lat:36.599836, lng:129.411597},
+ {n:'옥계계곡', lat:36.332310, lng:129.270202}
+];
+
+/* ---------- helpers ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtKm = d => d<1 ? Math.round(d*1000)+'m' : d.toFixed(1)+'km';
+function hav(a,b){
+  const R=6371, r=Math.PI/180;
+  const dLat=(b.lat-a.lat)*r, dLng=(b.lng-a.lng)*r;
+  const s=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));
+}
+const kakaoTo = o => 'https://map.kakao.com/link/to/'+encodeURIComponent(o.n)+','+o.lat.toFixed(6)+','+o.lng.toFixed(6);
+const googleTo = o => 'https://www.google.com/maps/dir/?api=1&destination='+o.lat.toFixed(6)+','+o.lng.toFixed(6);
+const telHref = t => 'tel:'+String(t).replace(/[^0-9+]/g,'');
+function fmtTel(t){
+  t = String(t).replace(/[^0-9]/g,'');
+  if(t.length===11) return t.slice(0,3)+'-'+t.slice(3,7)+'-'+t.slice(7);
+  if(t.length===10) return t.slice(0,3)+'-'+t.slice(3,6)+'-'+t.slice(6);
+  if(t.length===9) return t.slice(0,2)+'-'+t.slice(2,5)+'-'+t.slice(5);
+  if(t.length===8) return t.slice(0,4)+'-'+t.slice(4);
+  return t;
+}
+
+/* ---------- state ---------- */
+let origin = null;                 // {lat,lng,label}
+let activeCat = 'all';
+let selected = [];                 // spot ids, 선택 순서
+let sheetMode = null;              // 'spot'|'fac'|'list'|'route'|'course-coast'|'course-okgye'|'info'|'sos'|'origin'
+let currentSheetData = null;
+
+try{ const ss = sessionStorage.getItem('yd_sel'); if(ss) selected = JSON.parse(ss).filter(id=>SPOTS.some(s=>s.id===id)); }catch(e){}
+const saveSel = ()=>{ try{ sessionStorage.setItem('yd_sel', JSON.stringify(selected)); }catch(e){} };
+
+/* ---------- geo distance ---------- */
+function distOf(o){ return origin ? hav(origin,o) : null; }
+function sortByDist(list){ if(origin) return list.slice().sort((a,b)=>hav(origin,a)-hav(origin,b)); return list.slice().sort((a,b)=>(roleRank(b))-(roleRank(a))); }
+function roleRank(o){ return isSpot(o) ? (o.hot?2:(o.badges&&o.badges.includes('일출 명소')?1:0)) : 0; }
+function distSpan(o){ const d=distOf(o); return d==null ? '' : '<span class="ds">'+fmtKm(d)+'</span>'; }
+
+/* ---------- items by category ---------- */
+function itemsOf(cat){
+  if(cat==='all') return SPOTS;
+  if(cat==='coast') return ['ganggu','hajeo','haemaji','chuksan','goraebul','wind'].map(id=>SPOTS.find(s=>s.id===id)).filter(Boolean);
+  if(cat==='okgye') return ['okgye','palgak'].map(id=>SPOTS.find(s=>s.id===id)).filter(Boolean);
+  return FAC.filter(f=>f.c===cat);
+}
+function isSpot(x){ return !!x.tips; }
+
+/* =========================================================
+   SVG MAP
+   ========================================================= */
+const svg = $('#map'), wrap = $('#mapwrap');
+let W=0,H=0,fit=1;
+const cam = {cx:500, cy:WORLD_H/2, z:1, s:1};
+let gRoot=null, gLeader=null;
+
+function ptPath(lls){ return lls.map(p=>{const q=px(p[1],p[0]); return q.x.toFixed(1)+','+q.y.toFixed(1);}).join(' '); }
+
+function buildMap(){
+  const coast = [[129.363,36.262],[129.372,36.278],[129.378,36.292],[129.381,36.315],[129.383,36.330],[129.386,36.342],[129.390,36.352],[129.393,36.360],[129.398,36.370],[129.404,36.382],[129.408,36.391],[129.418,36.398],[129.424,36.404],[129.431,36.412],[129.434,36.420],[129.436,36.427],[129.438,36.438],[129.443,36.452],[129.446,36.470],[129.448,36.486],[129.450,36.509],[129.447,36.522],[129.440,36.537],[129.427,36.553],[129.415,36.568],[129.411,36.585],[129.412,36.600],[129.420,36.610],[129.423,36.615]];
+  const coastPts = ptPath(coast);
+  const landPts = '-2000,0 ' + coast.slice().reverse().map(p=>{const q=px(p[1],p[0]);return q.x.toFixed(1)+','+q.y.toFixed(1);}).join(' ') + ' -2000,'+WORLD_H.toFixed(0);
+  svg.innerHTML = `
+  <defs>
+    <linearGradient id="seaG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a2547"/><stop offset="1" stop-color="#05152c"/>
+    </linearGradient>
+    <linearGradient id="landG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13355c"/><stop offset="1" stop-color="#0d2745"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <g id="gRoot">
+    <rect x="-2000" y="-2000" width="5000" height="6000" fill="url(#seaG)"/>
+    <rect x="0" y="0" width="${WORLD_W}" height="${WORLD_H.toFixed(0)}" fill="#071a35" opacity=".35"/>
+    <polygon points="${landPts}" fill="url(#landG)"/>
+    <polyline points="${coastPts}" fill="none" stroke="#58b6e8" stroke-width="2.5" stroke-opacity=".85" vector-effect="non-scaling-stroke"/>
+    <polyline points="${coastPts}" fill="none" stroke="#58b6e8" stroke-width="9" stroke-opacity=".12" vector-effect="non-scaling-stroke"/>
+    <polyline points="${ptPath(COAST_PATH)}" fill="none" stroke="#3f6fa6" stroke-width="4" stroke-opacity=".9" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <polyline points="${ptPath(INLAND_PATH)}" fill="none" stroke="#3f6fa6" stroke-width="4" stroke-opacity=".9" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <polyline points="${ptPath(COAST_SPUR)}" fill="none" stroke="#3f6fa6" stroke-width="3" stroke-dasharray="6 6" stroke-opacity=".9" vector-effect="non-scaling-stroke"/>
+    <polyline points="${ptPath(INLAND_SPUR)}" fill="none" stroke="#3f6fa6" stroke-width="3" stroke-dasharray="6 6" stroke-opacity=".9" vector-effect="non-scaling-stroke"/>
+    <line x1="${px(36.3608,129.3926).x}" y1="${px(36.3608,129.3926).y}" x2="${px(36.3487,129.3856).x}" y2="${px(36.3487,129.3856).y}" stroke="#58b6e8" stroke-width="3" stroke-dasharray="3 5" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>
+    <g id="gDrive"></g>
+    <g id="gRoute"></g>
+  </g>
+  <g id="gLeader"></g>`;
+  gRoot = svg.querySelector('#gRoot'); gLeader = svg.querySelector('#gLeader');
+  // sea label
+  const sl = document.createElementNS('http://www.w3.org/2000/svg','text');
+  const sp = px(36.44, 129.455);
+  sl.setAttribute('x', sp.x); sl.setAttribute('y', sp.y); sl.setAttribute('fill','#7fb8e6'); sl.setAttribute('opacity','.55');
+  sl.setAttribute('font-size','44'); sl.setAttribute('font-weight','700'); sl.setAttribute('letter-spacing','8');
+  sl.setAttribute('text-anchor','middle'); sl.setAttribute('transform',`rotate(90 ${sp.x} ${sp.y})`);
+  sl.textContent = '동  해';
+  gRoot.insertBefore(sl, gRoot.querySelector('#gDrive'));
+  renderPins(); drawSelection(); drawDrive();
+}
+
+/* ---------- HTML pins: constant screen size, 44px hit ---------- */
+const pinsEl = $('#pins');
+function renderPins(){
+  const sel = selected;
+  let h = '';
+  if(origin){
+    h += `<div class="pin mine" data-lat="${origin.lat}" data-lng="${origin.lng}" aria-hidden="true"><span class="dot"></span><span class="lbl lbl-b">${esc(origin.label||'내 위치')}</span></div>`;
+  }
+  if(!(activeCat==='all' || activeCat==='coast' || activeCat==='okgye')){
+    const cat = activeCat, col = CATCOLOR[cat], sym = CATICON[cat];
+    FAC.filter(f=>f.c===cat).forEach(f=>{
+      h += `<button class="pin fp" data-fid="${f.id}" data-lat="${f.lat}" data-lng="${f.lng}" style="--c:${col}" aria-label="${esc(f.n)} 상세 보기"><span class="dot" style="font-size:${sym==='WC'?9:12}px">${sym}</span><span class="lbl lbl-r">${esc(f.n)}</span></button>`;
+    });
+  }
+  SPOTS.forEach((sp,i)=>{
+    const order = sel.indexOf(sp.id);
+    const isSel = order>=0;
+    const sox = sp.sox||0, soy = sp.soy||0;
+    h += `<button class="pin sp${isSel?' sel':''}${sp.hot?' hot':''}" data-spot="${sp.id}" data-lat="${sp.lat}" data-lng="${sp.lng}"${sox?` data-ox="${sox}"`:''}${soy?` data-oy="${soy}"`:''} aria-label="${i+1}번 ${esc(sp.n)} 상세 보기"><span class="dot">${i+1}</span>${isSel?`<span class="ord">${order+1}</span>`:''}<span class="lbl lbl-${sp.lp||'r'}${sp.lblzoom?' lblzoom':''}">${esc(sp.ln||sp.n.split(' ')[0])}</span></button>`;
+  });
+  pinsEl.innerHTML = h;
+  pinsEl.querySelectorAll('button.pin.sp').forEach(b=> b.addEventListener('click', ev=>{ ev.stopPropagation(); if(suppressClick) return; openSpot(b.dataset.spot); }));
+  pinsEl.querySelectorAll('button.pin.fp').forEach(b=> b.addEventListener('click', ev=>{ ev.stopPropagation(); if(suppressClick) return; openFac(b.dataset.fid); }));
+  layoutPins();
+}
+function layoutPins(){
+  if(!pinsEl) return;
+  let lead = '';
+  pinsEl.querySelectorAll('.pin').forEach(el=>{
+    const w = px(+el.dataset.lat, +el.dataset.lng);
+    const bx = W/2 + (w.x - cam.cx)*cam.s, by = H/2 + (w.y - cam.cy)*cam.s;
+    const ox = +el.dataset.ox||0, oy = +el.dataset.oy||0;
+    el.style.transform = `translate(${(bx+ox).toFixed(1)}px,${(by+oy).toFixed(1)}px)`;
+    if(ox||oy){
+      lead += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx+ox).toFixed(1)}" y2="${(by+oy).toFixed(1)}" stroke="#ffb54a" stroke-width="2.5"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.5" fill="#ffb54a" stroke="#06152b" stroke-width="2"/>`;
+    }
+  });
+  if(gLeader) gLeader.innerHTML = lead;
+  pinsEl.classList.toggle('lab2', cam.z >= 2.1);
+  pinsEl.classList.toggle('zlow', cam.z < 1.5);
+}
+function drawSelection(){
+  const g = svg.querySelector('#gRoute'); if(!g) return;
+  const pts = [];
+  if(origin) pts.push({lat:origin.lat,lng:origin.lng});
+  selected.forEach(id=>{ const sp=SPOTS.find(s=>s.id===id); if(sp) pts.push({lat:sp.lat,lng:sp.lng}); });
+  if(pts.length<2){ g.innerHTML=''; return; }
+  const p = pts.map(o=>{const q=px(o.lat,o.lng); return q.x.toFixed(1)+','+q.y.toFixed(1);}).join(' ');
+  g.innerHTML = `<polyline points="${p}" fill="none" stroke="#06152b" stroke-width="9" stroke-opacity=".7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <polyline points="${p}" fill="none" stroke="#5fd4ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8" vector-effect="non-scaling-stroke"/>`;
+}
+function drawDrive(){
+  const g = svg.querySelector('#gDrive'); if(!g) return;
+  let out='';
+  if(activeCat==='coast'){
+    out += `<polyline points="${ptPath(COAST_PATH)}" fill="none" stroke="#ffb54a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="18 10" vector-effect="non-scaling-stroke"/>
+            <polyline points="${ptPath(COAST_SPUR)}" fill="none" stroke="#ffd796" stroke-width="4" stroke-dasharray="4 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  } else if(activeCat==='okgye'){
+    out += `<polyline points="${ptPath(INLAND_PATH)}" fill="none" stroke="#ffb54a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="18 10" vector-effect="non-scaling-stroke"/>
+            <polyline points="${ptPath(INLAND_SPUR)}" fill="none" stroke="#ffd796" stroke-width="4" stroke-dasharray="4 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  g.innerHTML = out;
+}
+
+/* ---------- camera / pan / zoom ---------- */
+let editable = false;
+function applyCam(){
+  if(!gRoot) return;
+  const tx = W/2 - cam.cx*cam.s, ty = H/2 - cam.cy*cam.s;
+  gRoot.setAttribute('transform', `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${cam.s.toFixed(5)})`);
+  layoutPins();
+}
+function clampCam(){
+  cam.z = Math.max(1, Math.min(6, cam.z));
+  cam.s = fit*cam.z;
+  const halfW = W/(2*cam.s), halfH = H/(2*cam.s);
+  if(halfW >= WORLD_W/2) cam.cx = WORLD_W/2; else cam.cx = Math.max(halfW, Math.min(WORLD_W-halfW, cam.cx));
+  if(halfH >= WORLD_H/2) cam.cy = WORLD_H/2; else cam.cy = Math.max(halfH, Math.min(WORLD_H-halfH, cam.cy));
+}
+function resize(){
+  const r = wrap.getBoundingClientRect(); if(!r.width||!r.height) return;
+  W = r.width; H = r.height;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  fit = Math.min(W/WORLD_W, H/WORLD_H);
+  clampCam(); applyCam();
+}
+function zoomAt(pxx, pyy, z2){
+  z2 = Math.max(1, Math.min(6, z2));
+  const wx = cam.cx + (pxx - W/2)/cam.s, wy = cam.cy + (pyy - H/2)/cam.s;
+  cam.z = z2; cam.s = fit*cam.z;
+  cam.cx = wx - (pxx - W/2)/cam.s; cam.cy = wy - (pyy - H/2)/cam.s;
+  clampCam(); applyCam();
+}
+function fitTo(list, minZ){
+  if(!list.length){ cam.z=1; cam.cx=WORLD_W/2; cam.cy=WORLD_H/2; clampCam(); applyCam(); return; }
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  list.forEach(o=>{ const q=px(o.lat,o.lng); x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y); });
+  const bw = Math.max(160, x1-x0), bh = Math.max(200, y1-y0);
+  const zx = (W*0.84)/bw/fit, zy = (H*0.84)/bh/fit;
+  cam.z = Math.max(minZ||1, Math.min(5, Math.min(zx,zy)));
+  cam.cx = (x0+x1)/2; cam.cy = (y0+y1)/2;
+  clampCam(); applyCam();
+}
+function resetView(){ cam.z=1; cam.cx=WORLD_W/2; cam.cy=WORLD_H/2; clampCam(); applyCam(); }
+
+let ptrs = new Map(), drag=null, pinch=null, suppressClick=false, suppressT=0;
+function markDrag(){ suppressClick = true; clearTimeout(suppressT); suppressT = setTimeout(()=>{suppressClick=false;}, 120); }
+svg.addEventListener('pointerdown', e=>{
+  svg.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(ptrs.size===1){ drag = {x:e.clientX, y:e.clientY, moved:0}; svg.classList.add('drag'); }
+  else if(ptrs.size===2){ const [a,b]=[...ptrs.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}; drag=null; }
+});
+svg.addEventListener('pointermove', e=>{
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  const rect = svg.getBoundingClientRect();
+  if(ptrs.size===2 && pinch){
+    const [a,b]=[...ptrs.values()];
+    const nd=Math.hypot(a.x-b.x,a.y-b.y), mx=(a.x+b.x)/2-rect.left, my=(a.y+b.y)/2-rect.top;
+    if(pinch.d>0){ zoomAt(mx,my, cam.z*(nd/pinch.d)); markDrag(); }
+    pinch={d:nd};
+  } else if(drag){
+    const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    drag.x=e.clientX; drag.y=e.clientY; drag.moved += Math.abs(dx)+Math.abs(dy);
+    if(drag.moved>4){
+      cam.cx -= dx/cam.s; cam.cy -= dy/cam.s; clampCam(); applyCam(); markDrag();
+    }
+  }
+});
+function endPtr(e){
+  ptrs.delete(e.pointerId);
+  if(ptrs.size<2) pinch=null;
+  if(ptrs.size===0){ drag=null; svg.classList.remove('drag'); }
+}
+svg.addEventListener('pointerup', endPtr);
+svg.addEventListener('pointercancel', endPtr);
+svg.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const rect = svg.getBoundingClientRect();
+  const f = Math.exp(-e.deltaY*0.0016);
+  zoomAt(e.clientX-rect.left, e.clientY-rect.top, cam.z*f);
+}, {passive:false});
+svg.addEventListener('dblclick', e=>{
+  const rect = svg.getBoundingClientRect();
+  zoomAt(e.clientX-rect.left, e.clientY-rect.top, cam.z*1.7);
+});
+$('#zIn').addEventListener('click', ()=> zoomAt(W/2,H/2, cam.z*1.5));
+$('#zOut').addEventListener('click', ()=> zoomAt(W/2,H/2, cam.z/1.5));
+$('#zAll').addEventListener('click', ()=> resetView());
+if(window.ResizeObserver){ new ResizeObserver(()=>resize()).observe(wrap); }
+window.addEventListener('resize', resize);
+
+/* =========================================================
+   UI: chips, preview, panel, route bar
+   ========================================================= */
+function buildChips(){
+  $('#chips').innerHTML = CATS.map(c=>`<button class="chip" data-cat="${c.id}" aria-pressed="${c.id===activeCat}"><span aria-hidden="true">${c.icon}</span>${c.label}</button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(b=> b.addEventListener('click', ()=> setCat(b.dataset.cat)));
+}
+function setCat(cat){
+  activeCat = cat;
+  document.querySelectorAll('#chips .chip').forEach(b=> b.setAttribute('aria-pressed', b.dataset.cat===cat));
+  renderPins(); drawDrive();
+  // auto frame
+  if(cat==='all') resetView();
+  else if(cat==='coast') fitTo(itemsOf('coast'), 1);
+  else if(cat==='okgye') fitTo(itemsOf('okgye').concat([{lat:36.399,lng:129.3033},{lat:36.415,lng:129.3654}]), 1.4);
+  else fitTo(itemsOf(cat), 1.2);
+  renderLists();
+}
+function renderLists(){
+  renderPreview(); renderPanel(); renderRouteBar();
+}
+function originLabel(){ return origin ? (origin.label+(origin.auto?' (GPS)':'')) : '위치 미설정'; }
+function previewHTML(){
+  const cat = activeCat;
+  let lab = '가까운 곳', items, suffix='';
+  if(cat==='coast'){
+    return `<span class="lab">🌊 바닷길</span><span class="it"><b>강구항 → 하저 → 해맞이 → 축산항 → 고래불</b></span><span class="more">코스 보기 〉</span>`;
+  }
+  if(cat==='okgye'){
+    return `<span class="lab">⛰ 옥계계곡 길</span><span class="it"><b>영덕읍 → 달산 → 옥계계곡</b> <span>· 결빙 주의</span></span><span class="more">코스 보기 〉</span>`;
+  }
+  items = sortByDist(itemsOf(cat));
+  const top = items.slice(0,2);
+  const lab2 = origin ? '📍 가까운 곳' : '대표';
+  const html = `<span class="lab">${lab2}</span>` + top.map(o=>`<span class="it"><b>${esc(o.n)}</b>${origin?'<span>'+fmtKm(hav(origin,o))+'</span>':''}</span>`).join('') + `<span class="more">${items.length}곳 〉</span>`;
+  return html;
+}
+function renderPreview(){ $('#preview').innerHTML = previewHTML(); }
+
+function rowHTML(o, meta){
+  if(isSpot(o)){
+    const badges = (o.badges||[]).slice(0,2).map(b=>`<span class="badge${o.hot&&b==='인기 대표'?' hot':''}">${esc(b)}</span>`).join('');
+    return `<button class="row${o.hot?' top':''}" data-act="spot" data-id="${o.id}">
+      <span class="ic" aria-hidden="true">${o.ic||'🌅'}</span>
+      <span class="tx"><span class="nm">${esc(o.n)}</span><span class="sb">${esc(o.addr.split('(')[0])}</span></span>
+      ${distSpan(o)}<span class="av">›</span></button>`;
+  }
+  const ic = o.c==='park'?'🅿️':o.c==='wc'?'🚻':o.c==='shop'?'🛒':(o.kind==='응급실'?'🏥':(o.kind==='의원'||o.kind==='보건소'||o.kind==='보건지소'||o.kind==='보건진료소'?'🩺':(o.c==='fuel'?(o.sub==='EV 충전'?'🔌':'⛽'):'💊')));
+  const sub = o.hours || o.a;
+  return `<button class="row${o.top?' top':''}" data-act="fac" data-fid="${o.id}">
+    <span class="ic" aria-hidden="true">${ic}</span>
+    <span class="tx"><span class="nm">${esc(o.n)}${o.badge?' <span class="badge hot">'+esc(o.badge)+'</span>':''}</span><span class="sb">${esc(sub)}</span></span>
+    ${distSpan(o)}<span class="av">›</span></button>`;
+}
+function renderPanel(){
+  const cat = activeCat;
+  $('#panelTitle').textContent = CATNAME[cat]+(cat==='all'||cat==='coast'||cat==='okgye'?'':` (${itemsOf(cat).length})`);
+  $('#panelOrigin').textContent = origin ? '📍 '+origin.label : '위치 미설정';
+  const list = sortByDist(itemsOf(cat));
+  let html='';
+  if(cat==='coast') html += `<button class="row" data-act="course" data-course="coast"><span class="ic">🌊</span><span class="tx"><span class="nm">강구항 → 고래불해수욕장 바닷길</span><span class="sb">영덕대게로 해안선 · 곁길: 해맞이 ↔ 풍력단지</span></span><span class="av">›</span></button>`;
+  if(cat==='okgye') html += `<button class="row" data-act="course" data-course="okgye"><span class="ic">⛰</span><span class="tx"><span class="nm">옥계계곡 · 안동 가는 길</span><span class="sb">영덕읍 → 달산 → 옥계계곡 · 결빙 주의</span></span><span class="av">›</span></button>`;
+  html += list.map(o=>rowHTML(o)).join('');
+  if(cat==='all'){
+    html += `<div class="secttl">빠른 코스 불러오기</div><div class="coursebtn">` +
+      Object.keys(COURSES).map(k=>`<button data-act="course-load" data-k="${k}"><b>${esc(COURSES[k].name.split(' · ')[0])}</b>${esc(COURSES[k].name.split(' · ')[1])}</button>`).join('') + `</div>`;
+  }
+  $('#panelList').innerHTML = html;
+  bindListActions($('#panelList'));
+}
+function bindListActions(root){
+  root.querySelectorAll('[data-act]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const a = el.dataset.act;
+      if(a==='spot') openSpot(el.dataset.id);
+      else if(a==='fac') openFac(el.dataset.fid);
+      else if(a==='course') openCourse(el.dataset.course);
+      else if(a==='course-load') loadCourse(el.dataset.k);
+    });
+  });
+}
+function renderRouteBar(){
+  const rb = $('#routebar');
+  if(selected.length===0){ rb.hidden = true; return; }
+  rb.hidden = false;
+  const pts = []; if(origin) pts.push({lat:origin.lat,lng:origin.lng}); selected.forEach(id=>{const sp=SPOTS.find(s=>s.id===id); if(sp) pts.push(sp);});
+  let tot=0; for(let i=1;i<pts.length;i++) tot += hav(pts[i-1],pts[i]);
+  $('#routebarTx').textContent = `선택 ${selected.length}곳 · 총 ${fmtKm(tot)}${origin?'':' (출발점 미설정)'}`;
+}
+$('#routebar').addEventListener('click', e=>{ if(e.target.id==='routeClear'){ e.stopPropagation(); selected=[]; saveSel(); renderPins(); drawSelection(); renderRouteBar(); if(sheetMode==='route') closeSheet(); return;} openRoute(); });
+$('#preview').addEventListener('click', ()=>{
+  if(activeCat==='coast') openCourse('coast');
+  else if(activeCat==='okgye') openCourse('okgye');
+  else openList();
+});
+
+/* =========================================================
+   SHEET
+   ========================================================= */
+const sheet = $('#sheet'), backdrop = $('#backdrop');
+function showSheet(title, html, mode, data){
+  sheetMode = mode; currentSheetData = data||null;
+  $('#sheetTitle').textContent = title;
+  $('#sheetBody').innerHTML = html;
+  backdrop.classList.add('show'); sheet.classList.add('show');
+  $('#sheetBody').scrollTop = 0;
+}
+function closeSheet(){
+  backdrop.classList.remove('show'); sheet.classList.remove('show');
+  sheetMode = null; currentSheetData = null;
+}
+$('#sheetClose').addEventListener('click', closeSheet);
+backdrop.addEventListener('click', closeSheet);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(!$('#lb').hidden) closeLb(); else if(sheet.classList.contains('show')) closeSheet(); } });
+
+function creditHTML(p){
+  if(!p) return '';
+  return `사진: ${esc(p.credit)}${p.href?` · <a href="${esc(p.href)}" target="_blank" rel="noopener">원문 보기</a>`:''}`;
+}
+function photoHTML(sp){
+  if(!sp.photos || !sp.photos.length){
+    return `<div class="illus"><div class="big" aria-hidden="true">${sp.id==='okgye'?'⛰':'🌊'}</div><div class="t">${esc(sp.n)}</div><div class="s">실사 사진 미확보 — 깔끔한 카드로 대신합니다</div></div>
+      <div class="credit">공공누리 확인 사진을 찾지 못해 사진을 넣지 않았습니다(현장 사진 아님).</div>`;
+  }
+  let html = sp.photos.map((p,i)=>`
+    <button class="photo${p.kogl?' kogl':''}" data-lb="${sp.id}:${i}" aria-label="${esc(sp.n)} 사진 크게 보기" style="margin-bottom:6px">
+      <img src="${p.src}" alt="${esc(sp.n)} 사진 ${i+1}" loading="lazy">
+      <span class="zoom" aria-hidden="true">⤢</span>
+    </button>
+    <div class="credit">${creditHTML(p)}</div>`).join('');
+  return html;
+}
+function bindSheetCommon(root){
+  root.querySelectorAll('[data-lb]').forEach(b=> b.addEventListener('click', ()=>{
+    const [sid,idx] = b.dataset.lb.split(':');
+    const sp = SPOTS.find(s=>s.id===sid);
+    openLb(sp, +idx);
+  }));
+}
+
+/* ---- spot detail ---- */
+function openSpot(id){
+  const sp = SPOTS.find(s=>s.id===id); if(!sp) return;
+  const idx = SPOTS.indexOf(sp);
+  const d = distOf(sp);
+  const sel = selected.includes(id);
+  const embedName = 'embed/googlemap/'+sp.lat.toFixed(6)+','+sp.lng.toFixed(6)+',14';
+  const badges = (sp.badges||[]).map(b=>`<span class="badge${sp.hot&&b==='인기 대표'?' hot':''}">${esc(b)}</span>`).join('');
+  const html = `
+    <div class="badges">${badges}</div>
+    ${photoHTML(sp)}
+    ${d!=null?`<div class="distline">📍 ${esc(origin.label)}에서 ${fmtKm(d)}</div>`:''}
+    <p style="margin:0 0 4px;font-size:14px;color:#dbe9fa">${esc(sp.short)}</p>
+    <div class="actions">
+      <a class="k" href="${kakaoTo(sp)}" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+      <a class="g" href="${googleTo(sp)}" target="_blank" rel="noopener">🗺 구글지도 길찾기</a>
+      ${sp.tel?`<a class="t wide" href="${telHref(sp.tel)}">📞 ${esc(sp.tel)} 전화</a>`:''}
+      <button class="sel wide${sel?' on':''}" data-sel="${sp.id}">${sel?'✓ 경로에서 빼기 ('+selected.indexOf(sp.id)+'번째)':'➕ 경로에 담기'}</button>
+    </div>
+    <ul class="tips">${sp.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+    <ul class="facts">
+      <li><span class="k">주소</span><span class="v">${esc(sp.addr)}</span></li>
+      <li><span class="k">주차</span><span class="v">${esc(sp.park)}</span></li>
+      <li><span class="k">화장실</span><span class="v">${esc(sp.wc)}</span></li>
+      <li><span class="k">편의</span><span class="v">${esc(sp.shop)}</span></li>
+    </ul>
+    <div class="embed">
+      <iframe data-src="${embedName}" title="${esc(sp.n)} 위치 지도" loading="lazy"></iframe>
+      <div class="fallback">위 지도는 Pickle 미니앱에서만 표시됩니다. 일반 웹(브라우저)에서는 아래 버튼을 이용하세요.
+        <a href="${googleTo(sp)}" target="_blank" rel="noopener">구글 지도에서 열기</a> ·
+        <a href="${kakaoTo(sp)}" target="_blank" rel="noopener">카카오맵에서 열기</a></div>
+    </div>
+    <p class="note">정보 확인일 2026-12-28(kakao·google 지도 실측) · 현장 사정에 따라 달라질 수 있습니다.</p>`;
+  showSheet(`${idx+1}. ${sp.n}`, html, 'spot', id);
+  const root = $('#sheetBody');
+  bindSheetCommon(root);
+  const selBtn = root.querySelector('[data-sel]');
+  if(selBtn) selBtn.addEventListener('click', ()=>{ toggleSelect(sp.id); openSpot(sp.id); });
+  // single iframe: set src on open
+  const fr = root.querySelector('.embed iframe');
+  if(fr) fr.src = fr.dataset.src;
+  // gently center map on spot if zoomed out
+  if(cam.z < 1.6){ cam.cx = px(sp.lat, sp.lng).x; cam.cy = px(sp.lat, sp.lng).y; cam.z = Math.max(cam.z, 2.3); clampCam(); applyCam(); }
+}
+
+/* ---- facility detail ---- */
+const FACKIND = {park:'주차장', wc:'공용화장실', shop:'편의점·마트', med:'약국·의원·응급실', fuel:'주유소·EV 충전소'};
+function openFac(id){
+  const f = FAC.find(x=>x.id===id); if(!f) return;
+  const d = distOf(f);
+  const ic = f.c==='park'?'🅿️':f.c==='wc'?'🚻':f.c==='shop'?'🛒':(f.kind==='응급실'?'🏥':(f.kind==='의원'||f.kind==='보건소'||f.kind==='보건지소'||f.kind==='보건진료소'?'🩺':(f.c==='fuel'?(f.sub==='EV 충전'?'🔌':'⛽'):'💊')));
+  const html = `
+    <div class="badges">
+      <span class="badge">${esc(f.sub||f.kind||FACKIND[f.c])}</span>
+      ${f.badge?`<span class="badge hot">${esc(f.badge)}</span>`:''}
+      ${f.top?`<span class="badge green">대표 강조</span>`:''}
+    </div>
+    ${d!=null?`<div class="distline">📍 ${esc(origin.label)}에서 ${fmtKm(d)}</div>`:''}
+    <div class="actions">
+      <a class="k" href="${kakaoTo(f)}" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+      <a class="g" href="${googleTo(f)}" target="_blank" rel="noopener">🗺 구글지도 길찾기</a>
+      ${f.tel?`<a class="t wide" href="${telHref(f.tel)}">📞 ${esc(f.tel)} 전화</a>`:''}
+      ${f.tel2?`<a class="t wide" href="${telHref(f.tel2)}">📞 ${esc(f.tel2)} 대표 전화</a>`:''}
+    </div>
+    <ul class="facts">
+      <li><span class="k">분류</span><span class="v">${esc(f.sub||f.kind||FACKIND[f.c])}</span></li>
+      <li><span class="k">주소</span><span class="v">${esc(f.a)}</span></li>
+      ${f.hours?`<li><span class="k">시간</span><span class="v">${esc(f.hours)}</span></li>`:''}
+      ${f.tel?`<li><span class="k">전화</span><span class="v">${esc(f.tel)}</span></li>`:''}
+      ${f.c==='park'?`<li><span class="k">요금</span><span class="v">${esc(f.note||'요금·규모 미확인 (현장 안내 확인)')}</span></li>`:''}
+    </ul>
+    ${f.c==='med'?`<p class="note"><b>1월 1일 신년 휴무·단축운영 가능성이 있으니 방문 전 전화 확인을 권장합니다.</b> 영업시간은 2026-12-28 확인 자료 기준입니다.</p>`:''}
+    ${f.note&&f.c==='med'?`<p class="note">${esc(f.note)}</p>`:''}
+    ${f.c==='fuel'?`<p class="note">옥계계곡·안동 넘어가는 길, 해안 북부(축산·고래불) 진입 전 강구·영덕읍에서 연료·충전을 미리 확인하세요.</p>`:''}`;
+  showSheet(`${ic} ${f.n}`, html, 'fac', id);
+}
+
+/* ---- category list sheet (mobile) ---- */
+function openList(){
+  if(activeCat==='coast'){ openCourse('coast'); return; }
+  if(activeCat==='okgye'){ openCourse('okgye'); return; }
+  const list = sortByDist(itemsOf(activeCat));
+  const html = list.map(o=>rowHTML(o)).join('') +
+    (activeCat==='all' ? `<div class="secttl">빠른 코스 불러오기</div><div class="coursebtn">`+Object.keys(COURSES).map(k=>`<button data-act="course-load" data-k="${k}"><b>${esc(COURSES[k].name.split(' · ')[0])}</b>${esc(COURSES[k].name.split(' · ')[1])}</button>`).join('')+`</div>` : '') +
+    (activeCat==='med' ? `<p class="note"><b>1월 1일(신년)에는 휴무·단축운영 가능성이 있으니 방문 전 전화 확인을 권장합니다.</b> 대표 야간·휴일 약국은 백화점약국(054-734-6616), 24시간 응급실은 영덕아산병원(054-730-0119)입니다.</p>` : '');
+  showSheet(CATNAME[activeCat]+(origin?' · 가까운 순':''), html, 'list');
+  bindListActions($('#sheetBody'));
+}
+
+/* ---- course sheets ---- */
+function openCourse(kind){
+  if(kind==='coast'){
+    const stops = ['ganggu','hajeo','haemaji','chuksan','goraebul'].map(id=>SPOTS.find(s=>s.id===id));
+    const html = `
+      <div class="badges"><span class="badge hot">대표 해안 드라이브</span><span class="badge">강구항 → 고래불해수욕장</span><span class="badge">영덕대게로 해안선</span></div>
+      <p style="margin:2px 0 8px;font-size:14px">남→북으로 바다를 곁에 두고 달리는 <b>영덕대게로 해안선</b>. 중간에 <b>해맞이공원(일출전망대) ↔ 영덕 풍력발전단지</b> 전망 곁길을 들른 뒤 축산항을 지나 고래불해수욕장까지.</p>
+      <div>${stops.map((sp,i)=>`<button class="row" data-sp="${sp.id}"><span class="ic" style="background:var(--amber);color:#07172e;font-weight:800">${i+1}</span><span class="tx"><span class="nm">${esc(sp.n)}</span><span class="sb">${esc(sp.short)}</span></span><span class="av">›</span></button>`).join('')}
+      <button class="row" data-sp="wind"><span class="ic">✦</span><span class="tx"><span class="nm">곁길 · 영덕 풍력발전단지</span><span class="sb">해맞이공원 ↔ 풍력단지 전망 곁길</span></span><span class="av">›</span></button></div>
+      <div class="actions">
+        <a class="g" href="https://www.google.com/maps/dir/?api=1&origin=${stops[0].lat},${stops[0].lng}&destination=${stops[4].lat},${stops[4].lng}&waypoints=${stops[1].lat},${stops[1].lng}|${stops[2].lat},${stops[2].lng}|${stops[3].lat},${stops[3].lng}" target="_blank" rel="noopener">🗺 구글지도 전체 경로</a>
+        <a class="k" href="${kakaoTo(stops[4])}" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+      </div>
+      <ul class="tips"><li>겨울 강풍·해안 안개 주의, 야간 구간은 가로등이 적어 서행</li><li>편의점·화장실·연료는 강구항·축산항에서 미리 준비</li><li>고래불 북측은 주유소·EV 없음 → 강구/영덕읍에서 선제 주유·충전</li></ul>
+      <p class="note">지도에 표시된 경로선은 실측 지점을 이은 안내선이며 실제 도로와 다를 수 있습니다. 실제 길안내는 카카오맵·구글지도 버튼을 이용하세요.</p>`;
+    showSheet('🌊 강구항 → 고래불 바닷길', html, 'course-coast');
+    $('#sheetBody').querySelectorAll('[data-sp]').forEach(b=> b.addEventListener('click', ()=> openSpot(b.dataset.sp)));
+  } else {
+    const o = ORIGINS[0], dal = {n:'달산면사무소', lat:36.399067, lng:129.303277}, ok = SPOTS.find(s=>s.id==='okgye'), pg = SPOTS.find(s=>s.id==='palgak');
+    const html = `
+      <div class="badges"><span class="badge hot">내륙 드라이브</span><span class="badge">옥계계곡 · 안동 가는 길</span></div>
+      <p style="margin:2px 0 8px;font-size:14px">영덕읍에서 달산면으로 들어가 <b>옥계계곡</b>을 지나 안동 방면으로 빠지는 내륙길. 겨울에는 그늘진 계곡길 <b>결빙·블랙아이스</b>를 조심하세요.</p>
+      <div>
+        <button class="row" data-o="0"><span class="ic" style="background:var(--amber);color:#07172e;font-weight:800">1</span><span class="tx"><span class="nm">영덕군청 (영덕읍 출발)</span><span class="sb">${esc(o.n)} · 마지막 편의·주유 지점</span></span></button>
+        <button class="row" data-o="dal"><span class="ic">🏛</span><span class="tx"><span class="nm">달산면사무소</span><span class="sb">달산면 팔각산로 1829 · 강구농협주유소 달산지점 인근</span></span></button>
+        <button class="row" data-sp="${ok.id}"><span class="ic">⛰</span><span class="tx"><span class="nm">옥계계곡</span><span class="sb">달산면 옥계리 · 옥계침수정계곡</span></span><span class="av">›</span></button>
+        <button class="row" data-sp="${pg.id}"><span class="ic">🥾</span><span class="tx"><span class="nm">팔각산</span><span class="sb">옥계계곡 위 암릉 전망</span></span><span class="av">›</span></button>
+      </div>
+      <div class="actions">
+        <a class="g" href="https://www.google.com/maps/dir/?api=1&origin=${o.lat},${o.lng}&destination=${ok.lat},${ok.lng}&waypoints=${dal.lat},${dal.lng}" target="_blank" rel="noopener">🗺 구글지도 전체 경로</a>
+        <a class="k" href="${kakaoTo(ok)}" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+      </div>
+      <ul class="tips"><li>계곡 그늘진 구간은 겨울 <b>결빙·블랙아이스</b> — 감속·급제동 금지</li><li>일찍 어두워짐 · 편의시설·주유소 적음 → 강구/영덕읍에서 생수·화장실·연료 미리</li><li>옥계계곡·안동 넘어가는 길 진입 전 강구·영덕읍에서 연료·충전 미리 확인</li></ul>
+      <p class="note">지도에 표시된 경로선은 실측 지점을 이은 안내선이며 실제 도로와 다를 수 있습니다.</p>`;
+    showSheet('⛰ 옥계계곡 · 안동 가는 길', html, 'course-okgye');
+    const body = $('#sheetBody');
+    body.querySelectorAll('[data-sp]').forEach(b=> b.addEventListener('click', ()=> openSpot(b.dataset.sp)));
+    body.querySelectorAll('[data-o]').forEach(b=> b.addEventListener('click', ()=>{
+      const v = b.dataset.o;
+      const t = v==='dal' ? momDal : ORIGINS[0];
+      const url = kakaoTo({n: v==='dal'?'달산면사무소':'영덕군청', lat:t.lat, lng:t.lng});
+      window.open(url, '_blank', 'noopener');
+    }));
+  }
+}
+const momDal = {n:'달산면사무소', lat:36.399067, lng:129.303277};
+
+/* ---- selection route sheet ---- */
+function toggleSelect(id){
+  const i = selected.indexOf(id);
+  if(i>=0) selected.splice(i,1); else selected.push(id);
+  saveSel(); renderPins(); drawSelection(); renderRouteBar();
+}
+function segmentTip(a,b,d){
+  const names = [a.id||'', b.id||''];
+  if(names.includes('okgye')||names.includes('palgak')) return '내륙 산길 · 결빙 주의';
+  if((names.includes('chuksan')&&names.includes('goraebul'))) return '축산항–고래불 해안길(영덕대게로)';
+  if(names.includes('goraebul')||names.includes('chuksan')) return '해안도로(영덕대게로) · 차로 약 '+Math.max(3,Math.round(d*1.8))+'분';
+  if(d<1.2) return '도보권 · 걸어서 약 '+Math.max(3,Math.round(d*15))+'분';
+  return '해안도로·국도7호선 · 차로 약 '+Math.max(3,Math.round(d*1.8))+'분';
+}
+function openRoute(){
+  if(!selected.length) return;
+  const seq = [];
+  if(origin) seq.push({n:origin.label, lat:origin.lat, lng:origin.lng, start:true});
+  selected.forEach(id=>{ const sp=SPOTS.find(s=>s.id===id); if(sp) seq.push({n:sp.n, id:sp.id, lat:sp.lat, lng:sp.lng}); });
+  let html = `<div class="badges"><span class="badge hot">선택한 순서대로 연결</span><span class="badge">${selected.length}곳</span></div>`;
+  if(!origin) html += `<p class="note">출발점이 지정되지 않아 <b>첫 번째 선택지부터</b> 연결했습니다. 📍 내 위치를 누르면 현재 위치에서 출발합니다.</p>`;
+  html += `<div style="margin-top:6px">`;
+  let total = 0;
+  for(let i=1;i<seq.length;i++){
+    const a=seq[i-1], b=seq[i]; const d=hav(a,b); total+=d;
+    html += `<div class="seg"><span class="no${a.start?' start':''}">${i}</span><span class="tx"><b>${esc(a.start?a.n:a.n)}</b> → <b>${esc(b.n)}</b><br><span style="color:var(--dim);font-size:12.5px">${segmentTip(a,b,d)}</span></span><span class="km">${fmtKm(d)}</span></div>`;
+  }
+  html += `</div><div class="total"><span>총 직선거리 (${seq.length}개 지점)</span><span>${fmtKm(total)}</span></div>`;
+  // Links
+  const first = seq[0], last = seq[seq.length-1];
+  const wps = seq.slice(1,-1).map(p=>p.lat.toFixed(6)+','+p.lng.toFixed(6)).join('|');
+  const gUrl = 'https://www.google.com/maps/dir/?api=1&origin='+first.lat.toFixed(6)+','+first.lng.toFixed(6)+'&destination='+last.lat.toFixed(6)+','+last.lng.toFixed(6)+(wps?'&waypoints='+encodeURIComponent(wps):'');
+  const kName = last.n, kUrl = 'https://map.kakao.com/link/to/'+encodeURIComponent(kName)+','+last.lat.toFixed(6)+','+last.lng.toFixed(6);
+  html += `<div class="actions"><a class="g" href="${gUrl}" target="_blank" rel="noopener">🗺 구글지도 전체 경로</a><a class="k" href="${kUrl}" target="_blank" rel="noopener">🧭 카카오맵(최종 목적지)</a></div>
+    <p class="note">거리는 두 지점 사이 <b>직선거리</b>이며 실제 도로 거리와 다릅니다.구간별 안내 팁은 참고용이며 정확한 길안내는 지도 버튼을 이용하세요. 카카오맵은 경유지 일괄 지원이 제한적이어서 최종 목적지로 연결됩니다.</p>
+    <div class="actions" style="margin-top:10px"><button class="wide" id="routeClear2">🧹 선택 비우기</button></div>`;
+  showSheet(`🧭 선택 경로 (${selected.length}곳 · ${fmtKm(total)})`, html, 'route');
+  const c2 = $('#routeClear2'); if(c2) c2.addEventListener('click', ()=>{ selected=[]; saveSel(); renderPins(); drawSelection(); renderRouteBar(); closeSheet(); });
+}
+function loadCourse(k){
+  const c = COURSES[k]; if(!c) return;
+  selected = c.stops.slice(); saveSel(); renderPins(); drawSelection(); renderRouteBar();
+  openRoute();
+  fitTo(selected.map(id=>SPOTS.find(s=>s.id===id)).concat(origin?[origin]:[]), 1.3);
+}
+
+/* ---- origin (geo) ---- */
+function openOrigin(msg){
+  const rows = ORIGINS.map((o,i)=>`<button class="row" data-origin="${i}"><span class="ic">📍</span><span class="tx"><span class="nm">${esc(o.n)}</span><span class="sb">이 곳을 출발점으로</span></span><span class="av">›</span></button>`).join('');
+  const html = `${msg?`<p class="note" style="color:var(--amber2)">${esc(msg)}</p>`:''}
+    <div class="actions" style="margin-top:8px"><button class="wide" id="geoRetry">📍 내 현재 위치로 설정 (GPS)</button></div>
+    ${origin?`<div class="actions"><button class="wide" id="originOff">✕ 출발점 해제</button></div>`:''}
+    <div class="secttl">수동 출발점 선택</div>
+    ${rows}
+    <p class="note">위치 권한을 허용하면 내 위치가 지도에 표시되고 가까운 순으로 정렬됩니다. 허용하지 않아도 수동 출발점으로 같은 기능을 쓸 수 있습니다.</p>`;
+  showSheet('📍 출발점 설정', html, 'origin');
+  $('#geoRetry').addEventListener('click', requestGeo);
+  const off = $('#originOff'); if(off) off.addEventListener('click', ()=>{ origin=null; afterOriginChange(); closeSheet(); });
+  $('#sheetBody').querySelectorAll('[data-origin]').forEach(b=> b.addEventListener('click', ()=>{
+    const o = ORIGINS[+b.dataset.origin];
+    origin = {lat:o.lat, lng:o.lng, label:o.n}; afterOriginChange(); closeSheet();
+  }));
+}
+function requestGeo(){
+  if(!navigator.geolocation){ openOrigin('이 기기에서는 위치 기능을 쓸 수 없어요. 아래에서 출발점을 골라주세요.'); return; }
+  const note = $('#mapNote'); note.innerHTML = '📍 내 위치 확인 중…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    origin = {lat:pos.coords.latitude, lng:pos.coords.longitude, label:'내 위치', auto:true};
+    afterOriginChange(); closeSheet();
+    $('#mapNote').innerHTML = '📍 <b>내 위치</b> 기준 가까운 순으로 정렬됐어요';
+  }, err=>{
+    openOrigin(err && err.code===1 ? '위치 권한이 거부됐어요. 아래에서 출발점을 골라주세요.' : '위치를 가져오지 못했어요(실내·신호 약함). 아래에서 출발점을 골라주세요.');
+  }, {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+}
+function afterOriginChange(){
+  renderPins(); drawSelection(); renderLists();
+  if(origin){
+    $('#btnGeoTx').textContent = origin.auto ? '내 위치 ✓' : '출발점 ✓';
+    $('#btnGeo').classList.add('on');
+    $('#mapNote').innerHTML = '📍 출발점: <b>'+esc(origin.label)+'</b> · 가까운 순 정렬';
+    const p = px(origin.lat, origin.lng); cam.cx = p.x; cam.cy = p.y; cam.z = Math.max(cam.z, 1.9); clampCam(); applyCam();
+  } else {
+    $('#btnGeoTx').textContent = '내 위치';
+    $('#btnGeo').classList.remove('on');
+    $('#mapNote').innerHTML = '📍 내 위치를 누르면 가까운 순으로 정렬돼요';
+  }
+}
+$('#btnGeo').addEventListener('click', ()=>{
+  if(origin) openOrigin('현재 출발점: '+origin.label);
+  else requestGeo();
+});
+
+/* ---- info sheet ---- */
+function openInfo(){
+  const html = `
+    <div class="secttl">🌅 2027 신년 핵심 정보</div>
+    <ul class="ilist">
+      <li><b>일출 07:34 · 시민박명 07:05</b> (2027-01-01, 한국천문연구원 기준)</li>
+      <li><b>2027 도민화합 새해맞이 타종식</b> — 12/31 20:00 ~ 1/1 00:40, 삼사해상공원</li>
+      <li>행사장 주변 <b>도로 통제 12/31 23:00 ~ 1/1 00:40</b></li>
+      <li><b>강구해상대교</b>(2026-09-22 개통, 해파랑공원~삼사해상공원 1.5km): 신년 일출 전 통제 가능성 → 출발 전 영덕군·현장 안내 확인</li>
+    </ul>
+    <div class="secttl">🎒 출발 전 준비 (영덕 인프라 체크)</div>
+    <ul class="ilist">
+      <li>💧 <b>생수·간식·온음료</b> — 해안·전망대·풍력단지 오르기 전 편의점·마트(🛒 칩)에서 미리</li>
+      <li>🚻 <b>공용화장실 위치</b> — 지도 🚻 칩으로 확인 (하저해변·풍력단지는 지도 미등록 → 현장/인근 화장실 이용)</li>
+      <li>💊 <b>약국·응급실</b> — 대표: 백화점약국(7번 국도변, 매일 08~21시) · 영덕아산병원 24시간 응급실. <b>1월 1일 신년 휴무 가능성 → 전화 확인</b></li>
+      <li>⛽ <b>연료·충전</b> — 옥계계곡·안동 넘어가는 길 및 해안 북부 구간 진입 전 강구·영덕읍에서 미리 확인</li>
+      <li>🚗 <b>주차</b> — 각 핀을 탭하면 카카오맵·구글지도 원탭 길찾기</li>
+    </ul>
+    <div class="secttl">❄ 겨울 꿀팁</div>
+    <ul class="ilist">
+      <li>영덕 곳곳 쾌적한 공용화장실 · 화재 주의 · 쓰레기 되가져가기 · 기상/어촌계 구역 확인</li>
+      <li>강구항 <b>박달대게 2026~27 시즌 초록색 정품 띠</b>(선박명 각인, 매년 색 변경)</li>
+      <li>방한 철저 · 산불 복구 구간 출입 제한 주의 · 계곡 그늘길 결빙·블랙아이스 주의</li>
+    </ul>
+    <details class="more"><summary>지도·사진 출처 및 라이선스 보기</summary>
+      <p>지도 좌표: Kakao Map·Google Maps 실측(2026-12-28, maps 도구) · 지도 그림은 실측 위·경도를 비율에 맞춰 그린 자체 약도이며 실제 도로·경계와 다를 수 있습니다.</p>
+      <p>사진: 한국관광공사 「대한민국 구석구석」 TourAPI 개방 이미지(공공누리 제1·3유형) 및 공공누리 누리집 게시 「경북영덕군_해맞이공원」(한국관광공사, 2020, 공공누리 제1유형). 사진마다 상세 출처는 각 장소 카드에 표시.</p>
+      <p>본 가이드는 특정 업소의 광고가 아닌 순수 영덕 여행 정보입니다.</p>
+    </details>`;
+  showSheet('ⓘ 신년 정보 · 출발 전 준비', html, 'info');
+}
+
+/* ---- emergency sheet ---- */
+const SOS = [
+  {ic:'🚨', nm:'119 (응급·구조)', sb:'화재·구조·구급', tel:'119'},
+  {ic:'🏥', nm:'영덕아산병원 응급실', sb:'365일 24시간 · 대표 054-730-0152', tel:'054-730-0119'},
+  {ic:'💊', nm:'백화점약국', sb:'대표 야간·휴일 약국 · 매일 08~21시 · 7번 국도변', tel:'054-734-6616'},
+  {ic:'🏛', nm:'영덕군청', sb:'군청 안내 · 054-730-6114', tel:'054-730-6114'}
+];
+function openSOS(){
+  const html = `<div class="sosgrid">${SOS.map(s=>`
+    <a class="sosrow" href="${telHref(s.tel)}"><span class="ic" aria-hidden="true">${s.ic}</span><span class="tx"><span class="nm">${esc(s.nm)}</span><span class="sb">${esc(fmtTel(s.tel))} · ${esc(s.sb)}</span></span><span class="go">전화</span></a>`).join('')}</div>
+    <p class="note"><b>1월 1일(신년)은 약국·의원 휴무·단축운영 가능성이 있으니 방문 전 전화 확인을 권장합니다.</b> 전화번호·운영시간은 2026-12-28 확인 자료 기준.</p>
+    <div class="actions"><button class="wide" id="sosMed">💊 약국·병원 지도에서 보기</button></div>`;
+  showSheet('☎ 비상 연락처', html, 'sos');
+  $('#sosMed').addEventListener('click', ()=>{ closeSheet(); setCat('med'); });
+}
+$('#btnSOS').addEventListener('click', openSOS);
+$('#btnInfo').addEventListener('click', openInfo);
+
+/* ---- lightbox ---- */
+function openLb(sp, idx){
+  const p = sp.photos && sp.photos[idx]; if(!p) return;
+  $('#lbTitle').textContent = sp.n;
+  const img = $('#lbImg'); img.src = p.src; img.alt = sp.n+' 사진';
+  $('#lbCap').innerHTML = `<b>${esc(sp.n)}</b><br>${esc(p.credit)}${p.href?` · <a href="${esc(p.href)}" target="_blank" rel="noopener" style="color:var(--cyan)">원문 보기</a>`:''}`;
+  $('#lb').hidden = false;
+}
+function closeLb(){ $('#lb').hidden = true; $('#lbImg').removeAttribute('src'); }
+$('#lbClose').addEventListener('click', closeLb);
+$('#lb').addEventListener('click', e=>{ if(e.target.id==='lb') closeLb(); });
+
+/* =========================================================
+   INIT
+   ========================================================= */
+buildMap();
+buildChips();
+resize();
+renderLists();
+applyCam();
+</script>
+</body>
+</html>
