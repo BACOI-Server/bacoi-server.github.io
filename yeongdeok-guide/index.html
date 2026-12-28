@@ -1912,10 +1912,11 @@ function taxiFare(roadKm){
   if(roadKm > 1.7) f += Math.ceil((roadKm-1.7)*1000/128)*163;
   return Math.ceil(f/100)*100;
 }
+const SAY_NAME = {jangsa:'장사상륙작전 전승기념관', okgye:'옥계계곡', palgak:'팔각산', samsa:'삼사해상공원', bridge:'강구해상대교', ganggu:'강구항', hajeo:'하저해수욕장', wind:'풍력발전단지', haemaji:'해맞이공원', chuksan:'축산항', goraebul:'고래불해수욕장'};
 function taxiSayText(){
   const b = taxiBase(); if(!b) return '';
   let sp = b.sp ? SPOTS.find(s=>s.id===b.sp) : null;
-  if(sp){ const a = sp.addr.replace('경상북도 영덕군 ','').replace(/\s*\(.*\)\s*$/,''); return '영덕군 '+a+'('+sp.n.split(' ')[0]+') 앞입니다'; }
+  if(sp){ const a = sp.addr.replace('경상북도 영덕군 ','').replace(/\s*\(.*\)\s*$/,''); return '영덕군 '+a+'('+(SAY_NAME[sp.id]||sp.n)+') 앞입니다'; }
   if(b.say) return b.say;
   if(b.auto){ // GPS → 가장 가까운 지명으로 위치 문장
     let best=ORIGINS[0], bd=1e9; ORIGINS.forEach(o=>{ const d=hav(b,o); if(d<bd){bd=d; best=o;} });
