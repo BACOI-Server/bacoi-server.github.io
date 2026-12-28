@@ -795,11 +795,11 @@ function buildMap(){
       ${roadLine(roadD.s, '#d3b55c', 3.4, '#fbe9a2', 2.1)}
       ${roadLine(roadD.n, '#c89130', 4.8, '#f8c559', 3.0)}
       ${roadLine(roadD.m, '#c96c22', 5.6, '#f39a4f', 3.4)}
-      <path d="${myeonD}" fill="none" stroke="#a89f8d" stroke-width="1" stroke-dasharray="4 3" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>
       <text x="${seaLbl.x.toFixed(0)}" y="${seaLbl.y.toFixed(0)}" fill="#3d81b0" opacity=".55" font-size="34" font-weight="700" letter-spacing="8" text-anchor="middle" transform="rotate(90 ${seaLbl.x.toFixed(0)} ${seaLbl.y.toFixed(0)})">동 해</text>
     </g>
     <g id="gOverlay">
       <path d="M-4000 -4000H${WORLD_W+4000}V${(WORLD_H+4000).toFixed(0)}H-4000Z ${countyD}" fill="#f6f7f4" fill-opacity=".5" fill-rule="evenodd"/>
+      <path d="${myeonD}" fill="none" stroke="#44566e" stroke-width="1.1" stroke-dasharray="5 4" stroke-opacity=".42" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
       <path d="${countyD}" fill="#4f86e8" fill-opacity=".13"/>
       <path d="${countyD}" fill="none" stroke="#2f6fe0" stroke-opacity=".2" stroke-width="9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
       <path d="${countyD}" fill="none" stroke="#2b6de0" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
