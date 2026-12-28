@@ -145,6 +145,35 @@ img{display:block;max-width:100%}
 @keyframes pulseAva{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.75);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pin.mine::before{animation:none}}
 
+
+/* ---------- R7: 대표 관광지 1~11 — 번호+이름 배지 (핀·라벨 단일 표시) ---------- */
+.pin.sp{width:0;height:0;margin:0;display:block;pointer-events:none;z-index:5}
+.pin.sp .anchor{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;
+  background:var(--amber);border:2px solid #06152b;box-shadow:0 0 0 1.5px #fff,0 1px 4px rgba(0,0,0,.5);pointer-events:none;box-sizing:border-box}
+.pin.sp .pbadge{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 2px;
+  border-radius:999px;background:#0b1d36;border:1.5px solid #ffd796;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:-.02em;
+  white-space:nowrap;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.55);pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);box-sizing:border-box}
+.pin.sp .pbadge::after{content:'';position:absolute;inset:-7px;border-radius:999px}
+.pin.sp .pbadge .num{flex:none;width:16px;height:16px;border-radius:50%;background:var(--amber);color:#07172e;font-size:10px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;letter-spacing:-.06em;line-height:1}
+.pin.sp .pbadge .nm{font-weight:800}
+.pin.sp.sel .pbadge{background:var(--amber);border-color:#fff;color:#07172e}
+.pin.sp.sel .pbadge .num{background:#07172e;color:#ffd796}
+.pin.sp .ord{position:absolute;right:-9px;top:-16px;width:17px;height:17px;border-radius:50%;background:#fff;color:#07172e;font-size:10px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;border:2px solid #06152b;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+/* ---------- R7: 대형 숙소(🏨)·공원(🌳) 전용 핀 ---------- */
+.pin.hp{width:0;height:0;margin:0;display:block;pointer-events:none;z-index:4}
+.pin.hp.hotel{--c:#6d4bd8}
+.pin.hp.park{--c:#15803d}
+.pin.hp .hanchor{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c);
+  border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(6,21,44,.55);pointer-events:none;box-sizing:border-box}
+.pin.hp .hpill{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px 0 4px;
+  border-radius:999px;background:rgba(255,255,255,.97);border:1.5px solid var(--c);color:#10213a;font-size:10px;font-weight:800;letter-spacing:-.02em;
+  white-space:nowrap;line-height:1;box-shadow:0 1px 5px rgba(0,0,0,.42);pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);box-sizing:border-box}
+.pin.hp .hpill::after{content:'';position:absolute;inset:-7px;border-radius:999px}
+.pin.hp .hpill .hi{font-size:10.5px;line-height:1}
+.pin.hp.park .hpill{color:#0c3b22;border-color:#15803d;background:rgba(244,255,248,.97)}
+
 /* ---------- sheet ---------- */
 .backdrop{position:fixed;inset:0;background:rgba(2,8,18,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s}
 .backdrop.show{opacity:1;pointer-events:auto}
@@ -372,7 +401,6 @@ table.bus tr:last-child td{border-bottom:0}
 .fuelnote-inline{font-size:12.5px;line-height:1.5;color:#e9e2ff;background:#2a1f4d;border:1px solid #7c5ce0;border-radius:10px;padding:8px 10px;margin:8px 0}
 /* 차타고 기본 화면 정리: 보조 문구·소형 라벨·비핵심 라벨 최소화 */
 body.m-car .mapnote:not(.live){display:none}
-body.m-car .pins.zlow .pin.sp:not(.hot) .lbl{display:none}
 body.m-walk #gRoadsCar{display:none}
 body.m-walk .fuelnote{display:none}
 body.m-walk .preview{display:none}
@@ -962,7 +990,7 @@ const SPOTS = [
   tips:['죽도산 전망대(항구에서 나무계단) · 대게 어시장','한독약국(축산항4길 11, 매일 09~21시) 영업 중','한적한 포구 감성 드라이브 구간'],
   park:'전용 주차장 확인 안 됨(항구 주변 현장 안내)',
   wc:'죽도산 화장실(축산면 축산항3길 55)',
-  shop:'CU 축산항점(영덕대게로 2080) · 세븐일레븐 영덕축산점(축산항길 32) · 이마트24 시포트리조트점(축산항2길 11) · 북영덕농협하나로마트 축산항점(축산항5길 3)',
+  shop:'CU 축산항점(영덕대게로 2080) · 세븐일레븐 영덕축산점(축산항길 32) · 이마트24·시포트리조트점(축산항2길 11) · 북영덕농협하나로마트 축산항점(축산항5길 3)',
   lp:'l'},
  {id:'goraebul', ic:'🐋', n:'고래불해수욕장', ln:'고래불해수욕장', short:'넓은 백사장 · 탁 트인 북부 바다', lat:36.599836, lng:129.411597,
   bus:'223·231~238번 병곡(고래불) 정류소 하차(도보 151m) · 영해 06:30 → 병곡 06:40 · 08:20 → 08:30 · 10:30 → 10:40 · 공식 표 열 이름은 병곡',
@@ -1031,7 +1059,7 @@ const FAC = [
  {c:'shop', n:'영덕울진축협하나로마트 본점', a:'영덕읍 덕곡길 89', tel:'054-733-7124', lat:36.411773, lng:129.369799, sub:'마트'},
  {c:'shop', n:'CU 축산항점', a:'축산면 영덕대게로 2080', tel:'054-734-0825', lat:36.507294, lng:129.443959, sub:'편의점'},
  {c:'shop', n:'세븐일레븐 영덕축산점', a:'축산면 축산항길 32', lat:36.508300, lng:129.446441, sub:'편의점'},
- {c:'shop', n:'이마트24 시포트리조트점', a:'축산면 축산항2길 11', tel:'054-734-5665', lat:36.504473, lng:129.446075, sub:'편의점'},
+ {c:'shop', n:'이마트24·시포트리조트점', a:'축산면 축산항2길 11', tel:'054-734-5665', lat:36.504473, lng:129.446075, sub:'편의점'},
  {c:'shop', n:'북영덕농협하나로마트 축산항점', a:'축산면 축산항5길 3', tel:'054-732-4025', lat:36.508839, lng:129.446186, sub:'마트'},
  {c:'shop', n:'하나로마트 북영덕농협본점', a:'병곡면 병곡길 76', tel:'054-732-2671', lat:36.602558, lng:129.410014, sub:'마트'},
  /* 약국·의원·응급실 — 대표 2곳 최상단 */
@@ -1081,7 +1109,7 @@ const CATS = [
  {id:'fuel', label:'주유·EV',     icon:'⛽'}
 ];
 const CATCOLOR = {park:'#4f8fe0', wc:'#3fb98a', shop:'#e0a13f', med:'#e85d7a', fuel:'#0d9488'};
-const CATICON  = {park:'P', wc:'WC', shop:'24', med:'+', fuel:'⛽'};
+const CATICON  = {park:'P', wc:'WC', shop:'🛒', med:'+', fuel:'⛽'};
 const CATNAME  = {all:'전체 명소', coast:'강구항 → 고래불 바닷길', okgye:'옥계계곡 · 안동 가는 길', wc:'공용화장실', shop:'편의점·마트', med:'약국·의원·응급실', park:'주차장', fuel:'주유소·EV 충전소', gas:'⛽ 주유소', lpg:'🔥 LPG 충전소', ev:'⚡ 전기차 충전소'};
 
 /* ---------- 추천 코스 (프리셋) ---------- */
@@ -1437,12 +1465,16 @@ function geoLabelVisible(el, zl){
 /* 화면 UI(확대 버튼·ⓘ·안내문·출처) 충돌 상자 */
 function uiObstacles(){
   const b = [[W-60, H-162, W, H], [4, 4, 62, 62], [4, H-32, 224, H]];
+  const at = $('#attrib');
+  if(at){ const r = at.getBoundingClientRect(), m = wrap.getBoundingClientRect(); if(r.width>0){ b[2] = [r.left-m.left-2, r.top-m.top-2, r.right-m.left+2, r.bottom-m.top+2]; } }
+  const rc = $('#btnRecenter');
+  if(rc && !rc.hidden){ const r = rc.getBoundingClientRect(), m = wrap.getBoundingClientRect(); if(r.width>0) b.push([r.left-m.left-2, r.top-m.top-2, r.right-m.left+2, r.bottom-m.top+2]); }
   const n = $('#mapNote');
   if(n){ const r = n.getBoundingClientRect(), m = wrap.getBoundingClientRect(); if(r.width>0) b.push([r.left-m.left-2, r.top-m.top-2, r.right-m.left+2, r.bottom-m.top+2]); }
   const nb = $('#nyBanner');
   if(nb){ const r = nb.getBoundingClientRect(), m = wrap.getBoundingClientRect(); if(r.width>0) b.push([r.left-m.left-2, r.top-m.top-2, r.right-m.left+2, r.bottom-m.top+2]); }
   const lg = $('#roadLeg');
-  if(lg && travelMode==='car'){ const r = lg.getBoundingClientRect(), m = wrap.getBoundingClientRect(); if(r.width>0) b.push([r.left-m.left-4, r.top-m.top-2, r.right-m.left+4, r.bottom-m.top+2]); }
+  if(lg){ const r = lg.getBoundingClientRect(), m = wrap.getBoundingClientRect(); if(r.width>0) b.push([r.left-m.left-4, r.top-m.top-2, r.right-m.left+4, r.bottom-m.top+2]); }
   return b;
 }
 function rectOverlap(r, boxes){
@@ -1550,8 +1582,13 @@ function renderPins(){
   SPOTS.forEach((sp,i)=>{
     const order = sel.indexOf(sp.id);
     const isSel = order>=0;
-    const sox = sp.sox||0, soy = sp.soy||0;
-    h += `<button class="pin sp${isSel?' sel':''}${sp.hot?' hot':''}" data-spot="${sp.id}" data-lat="${sp.lat}" data-lng="${sp.lng}" data-lp="${sp.lp||'r'}"${sp.lfix?` data-lfix="${sp.lfix}"`:''}${sox?` data-ox="${sox}"`:''}${soy?` data-oy="${soy}"`:''} aria-label="${i+1}번 ${esc(sp.n)} 상세 보기"><span class="dot">${i+1}</span>${isSel?`<span class="ord">${order+1}</span>`:''}<span class="lbl lbl-${sp.lp||'r'}${sp.lblzoom?' lblzoom':''}">${esc(sp.ln||sp.n.split(' ')[0])}</span></button>`;
+    const bp = SPOT_BP[sp.id] || 'R';
+    h += `<button type="button" class="pin sp${isSel?' sel':''}${sp.hot?' hot':''}" data-spot="${sp.id}" data-lat="${sp.lat}" data-lng="${sp.lng}" data-bp="${bp}" aria-label="${i+1}번 ${esc(sp.n)} 상세 보기"><span class="anchor" aria-hidden="true"></span><span class="pbadge"><span class="num">${i+1}</span><span class="nm">${esc(sp.ln||sp.n)}</span>${isSel?`<span class="ord">${order+1}</span>`:''}</span></button>`;
+  });
+  /* R7: 대형 숙소(🏨)·공원(🌳) 전용 핀 — 기본 뷰=대표(tier1) 숙소, 확대 시 전체+공원 */
+  HP_PLACES.forEach(p=>{
+    const ic = p.map==='park' ? '🌳' : '🏨';
+    h += `<button type="button" class="pin hp ${p.map==='park'?'park':'hotel'}${p.map==='hotel'&&p.tier===1?' tier1':''}" data-place="${p.id}" data-lat="${p.lat}" data-lng="${p.lng}" aria-label="${esc(p.cat||'시설')} ${esc(p.n)} — 상세·길찾기·최근접 정류장"><span class="hanchor" aria-hidden="true"></span><span class="hpill"><span class="hi" aria-hidden="true">${ic}</span><span class="hn">${esc(p.sn||p.n)}</span></span></button>`;
   });
   const spotCat = (activeCat==='all' || activeCat==='coast' || activeCat==='okgye');
   if(!spotCat){
@@ -1569,100 +1606,200 @@ function renderPins(){
       h += `<button class="pin fp fdef fdot fk-${f.fk||'gas'}" data-fid="${f.id}" data-fk="${f.fk||'gas'}" data-lat="${f.lat}" data-lng="${f.lng}" style="--c:${kd.color}" aria-label="${kd.ic} ${esc(f.n)} ${kd.label} 상세 보기"><span class="dot"></span><span class="lbl lbl-r">${esc(f.n)}</span></button>`;
     });
   }
-  pinsEl.innerHTML = h;
+  pinsEl.innerHTML = h; _pinsGen++;
   pinsEl.querySelectorAll('button.pin.sp').forEach(b=> b.addEventListener('click', ev=>{ ev.stopPropagation(); if(suppressClick) return; openSpot(b.dataset.spot); }));
+  pinsEl.querySelectorAll('button.pin.hp').forEach(b=> b.addEventListener('click', ev=>{ ev.stopPropagation(); if(suppressClick) return; openPlace(b.dataset.place); }));
   pinsEl.querySelectorAll('button.pin.fp').forEach(b=> b.addEventListener('click', ev=>{ ev.stopPropagation(); if(suppressClick) return; openFac(b.dataset.fid); }));
   pinsEl.querySelectorAll('button.pin.mine').forEach(b=> b.addEventListener('click', ev=>{ ev.stopPropagation(); if(suppressClick) return; toggleCrewPop(); }));
   layoutPins();
   if(typeof markNearFuel==='function') markNearFuel();
 }
+/* ---------- R7: 번호+이름 배지 · 대형 숙소/공원 핀 자동 배치 (겹침 회피 + 지시선) ---------- */
+let _pinsGen = 0, _pillCache = {key:'', res:null};
+function distPtRect(x, y, r){ const dx = Math.max(r[0]-x, 0, x-r[2]), dy = Math.max(r[1]-y, 0, y-r[3]); return Math.hypot(dx, dy); }
+function nearestOnRect(x, y, r){ return [Math.min(Math.max(x, r[0]), r[2]), Math.min(Math.max(y, r[1]), r[3])]; }
+function genPillCands(it){
+  const w=it.w, h=it.h, cx=it.cx, cy=it.cy, out=[], seen=new Set();
+  const xMin=w/2+2, xMax=W-w/2-2, yMin=h/2+2, yMax=H-h/2-2;
+  const add=(x, y, sd)=>{
+    x = xMin>xMax ? W/2 : Math.min(Math.max(x, xMin), xMax);
+    y = Math.min(Math.max(y, yMin), yMax);
+    const k = Math.round(x*2)+'_'+Math.round(y*2);
+    if(seen.has(k)) return; seen.add(k); out.push({x, y, sd});
+  };
+  const DIST=[4,10,18,28,40,54,70,88,108,130,156];
+  for(let d=0; d<DIST.length; d++){
+    const g=DIST[d], dx=w/2+g;
+    for(let k=-10; k<=10; k++){ const oy=k*8; add(cx+dx, cy+oy, 'R'); add(cx-dx, cy+oy, 'L'); }
+    for(let k=-2; k<=2; k++){ const ox=k*w*0.24; add(cx+ox, cy-(h/2+g), 'T'); add(cx+ox, cy+(h/2+g), 'B'); }
+  }
+  for(let gy=14; gy<H-8; gy+=10){ add(W-w/2-2, gy, 'R'); add(w/2+2, gy, 'L'); }
+  return out;
+}
+function pillScore(it, c, placed, anchors){
+  const w=it.w, h=it.h, r=[c.x-w/2, c.y-h/2, c.x+w/2, c.y+h/2];
+  for(let i=0;i<placed.length;i++){
+    const p=placed[i];
+    const ox=Math.min(r[2],p[2])-Math.max(r[0],p[0]); if(ox<=0) continue;
+    const oy=Math.min(r[3],p[3])-Math.max(r[1],p[1]); if(oy<=0) continue;
+    return 1e8 + ox*oy*1000;
+  }
+  let pen=0;
+  for(let i=0;i<anchors.length;i++){
+    const a=anchors[i]; if(a.k===it.k) continue;
+    if(a.x>r[0]-4 && a.x<r[2]+4 && a.y>r[1]-4 && a.y<r[3]+4) pen += a.p||3000;
+  }
+  const ad = distPtRect(it.cx, it.cy, r);
+  if(it.cx > r[0]+5 && it.cx < r[2]-5 && it.cy > r[1]+5 && it.cy < r[3]-5) pen += 6000;   // 자기 앵커 점을 배지 속에 완전히 묻으면 감점
+  else if(ad < 5) pen += 500;                                                               // 살짝 걸치면 약한 감점(점은 배지 위에 그려짐)
+  if(r[0]<0 || r[2]>W || r[1]<0 || r[3]>H) pen += 1e7;
+  const sw = c.sd===it.pref ? 0 : ((c.sd==='R'||c.sd==='L') && (it.pref==='R'||it.pref==='L') ? 45 : 24);
+  pen += ad*5 + Math.abs(c.y-it.cy)*0.85 + sw;
+  if(ad>70) pen += (ad-70)*6;
+  return pen;
+}
+function solvePills(items, obstacles, anchors){
+  const N=items.length; if(!N) return {};
+  const cc = items.map(genPillCands);
+  const crowd = i => { let n=0; for(let j=0;j<N;j++) if(j!==i && Math.hypot(items[j].cx-items[i].cx, items[j].cy-items[i].cy) < 80) n++; return n; };
+  const order = items.map((_,i)=>i).sort((a,b)=> (items[a].prio-items[b].prio) || (crowd(b)-crowd(a)) || (a-b));
+  const rectOf = (i, c) => [c.x-items[i].w/2, c.y-items[i].h/2, c.x+items[i].w/2, c.y+items[i].h/2];
+  const bestFor = (i, others) => {
+    let best=null, bs=Infinity; const cs=cc[i];
+    for(let k=0;k<cs.length;k++){
+      const sc = pillScore(items[i], cs[k], others, anchors);
+      if(sc < bs){ bs=sc; best=cs[k]; if(sc===0) break; }
+    }
+    return {c:best, s:bs};
+  };
+  const cur = obstacles.slice();
+  const res = new Array(N).fill(null);
+  for(let oi=0; oi<N; oi++){
+    const i=order[oi], b=bestFor(i, cur), r=rectOf(i, b.c);
+    res[i] = {c:b.c, s:b.s, r}; cur.push(r);
+  }
+  for(let round=0; round<2; round++){
+    for(let oi=0; oi<N; oi++){
+      const i=order[oi];
+      const others = obstacles.slice();
+      for(let j=0;j<N;j++) if(j!==i && res[j]) others.push(res[j].r);
+      const b=bestFor(i, others), r=rectOf(i, b.c);
+      res[i] = {c:b.c, s:b.s, r};
+    }
+  }
+  // 겹침을 피할 자리가 없으면(숙소·공원 핀) 이름 배지 숨김 — 관광지 배지는 항상 표시
+  for(let oi=N-1; oi>=0; oi--){
+    const i=order[oi];
+    if(items[i].hard || !res[i]) continue;
+    if(res[i].s >= 1e7) res[i].hidden = true;
+  }
+  const out = {};
+  for(let i=0;i<N;i++) out[items[i].k] = res[i].hidden ? {hidden:true} : {dx:res[i].c.x-items[i].cx, dy:res[i].c.y-items[i].cy};
+  return out;
+}
+function hpPriority(p){ return p.map==='park' ? 2 : (p.tier===1 ? 1 : 3); }
 function layoutPins(){
-  if(!pinsEl) return;
-  let lead = '';
-  const dots = [];   // 핀 점 충돌 상자
-  const spots = [];
-  const placed = []; // 겹침 솎아내기용 (명소·내위치 우선, 기본 주유소 핀은 겹치면 숨김)
+  if(!pinsEl || !W || !H) return;
+  const spotList = [], hpList = [], allPins = [];
   pinsEl.querySelectorAll('.pin').forEach(el=>{
     const w = px(+el.dataset.lat, +el.dataset.lng);
     const bx = W/2 + (w.x - cam.cx)*cam.s, by = H/2 + (w.y - cam.cy)*cam.s;
-    const ox = +el.dataset.ox||0, oy = +el.dataset.oy||0;
-    el.style.transform = `translate(${(bx+ox).toFixed(1)}px,${(by+oy).toFixed(1)}px)`;
+    el.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
     el.style.visibility = '';
-    const cx = bx+ox, cy = by+oy;
-    const isSp = el.classList.contains('sp'), isFp = el.classList.contains('fp'), isMine = el.classList.contains('mine'), isDef = el.classList.contains('fdef');
-    const rad = isSp ? 15 : isFp ? (isDef ? 6 : 13) : isMine ? 20 : 10;
-    if(isDef){
-      // R4: 주유소·LPG·EV 전수 표시 — 겹침 숨김 없음
-      placed.push({cx, cy, r: rad});
-    } else {
-      placed.push({cx, cy, r: rad});
-      if(ox||oy){
-        lead += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx+ox).toFixed(1)}" y2="${(by+oy).toFixed(1)}" stroke="#ffb54a" stroke-width="2.5"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.5" fill="#ffb54a" stroke="#06152b" stroke-width="2"/>`;
-      }
+    const cls = el.classList;
+    allPins.push({el, bx, by, cls});
+    if(cls.contains('sp')) spotList.push({el, bx, by, k:'s:'+el.dataset.spot, pref:el.dataset.bp||'R', color:'#ffb54a'});
+    else if(cls.contains('hp')) hpList.push({el, bx, by, k:'p:'+el.dataset.place, place:HP_BY_ID[el.dataset.place]});
+  });
+  const zKey = Math.round(cam.z*1000)/1000;
+  const qx = Math.round(cam.cx*cam.s/48), qy = Math.round(cam.cy*cam.s/48);
+  const key = [_pinsGen, W, H, zKey, qx, qy, travelMode, activeCat, selected.length, origin?1:0, fuelType].join('|');
+  const zall = cam.z >= 1.6;
+  const inView = (x, y) => x > -6 && x < W+6 && y > -6 && y < H+6;   // 화면 밖 앵커의 배지가 가장자리에 끌려오지 않게 제외
+  // 대형 숙소·공원 핀: 기본(z<1.6)=대표(tier1) 숙소만 / 확대=전체+공원. 앵커 점 겹침은 우선순위대로 솎아냄
+  const kept = spotList.map(s=>({x:s.bx, y:s.by}));
+  const hideDist = cam.z < 2.2 ? 11 : (cam.z < 3.2 ? 9 : 7);
+  hpList.sort((a,b)=> hpPriority(a.place)-hpPriority(b.place));
+  const hpVis = {};
+  hpList.forEach(h=>{
+    const t1 = h.place.map==='hotel' && h.place.tier===1;
+    let show = (t1 || zall) && inView(h.bx, h.by);
+    if(show && !t1){
+      for(let i=0;i<kept.length;i++){ if(Math.hypot(kept[i].x-h.bx, kept[i].y-h.by) < hideDist){ show=false; break; } }
     }
-    dots.push([cx-rad, cy-rad, cx+rad, cy+rad]);
-    if(isSp) spots.push({el, cx, cy});
+    if(show) kept.push({x:h.bx, y:h.by});
+    hpVis[h.k] = show;
+  });
+  if(_pillCache.key !== key){
+    hpList.forEach(h=>{ if(hpVis[h.k]){ h.el.style.display=''; const pl=h.el.querySelector('.hpill'); if(pl) pl.style.display=''; } });
+    const items = [];
+    spotList.forEach(s=>{
+      if(!inView(s.bx, s.by)) return;
+      const pill = s.el.querySelector('.pbadge');
+      const w = s.el._pw || (s.el._pw = Math.max(40, Math.ceil(pill.getBoundingClientRect().width) || 90));
+      items.push({k:s.k, cx:s.bx, cy:s.by, w, h:22, pref:s.pref, prio:0, hard:true});
+    });
+    hpList.forEach(h=>{
+      if(!hpVis[h.k]) return;
+      const pill = h.el.querySelector('.hpill');
+      const w = h.el._pw || (h.el._pw = Math.max(40, Math.ceil(pill.getBoundingClientRect().width) || 80));
+      const isPark = h.place.map==='park';
+      const pref = isPark ? 'R' : (h.place.id==='panaq' ? 'L' : (h.place.id==='siport' ? 'R' : 'L'));
+      items.push({k:h.k, cx:h.bx, cy:h.by, w, h:20, pref, prio: isPark?2:(h.place.tier===1?1:3), hard:false});
+    });
+    const obstacles = uiObstacles().slice();
+    if(origin){
+      const op = px(origin.lat, origin.lng); const osx = W/2+(op.x-cam.cx)*cam.s, osy = H/2+(op.y-cam.cy)*cam.s;
+      obstacles.push([osx-20, osy-20, osx+20, osy+20]);
+    }
+    const anchors = [];
+    spotList.forEach(s=> anchors.push({k:s.k, x:s.bx, y:s.by, p:3500}));
+    hpList.forEach(h=>{ if(hpVis[h.k]) anchors.push({k:h.k, x:h.bx, y:h.by, p:2200}); });
+    _pillCache = {key, res: solvePills(items, obstacles, anchors)};
+  }
+  const res = _pillCache.res;
+  let lead = '';
+  const pillRects = [];
+  const drawLead = (bx, by, rect, col) => {
+    const gap = distPtRect(bx, by, rect); if(gap <= 5) return;
+    const q = nearestOnRect(bx, by, rect);
+    lead += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="#ffffff" stroke-opacity=".88" stroke-width="3.2" stroke-linecap="round"/><line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${col}" stroke-width="1.7" stroke-linecap="round"/>`;
+  };
+  spotList.forEach(s=>{
+    const pill = s.el.querySelector('.pbadge'); const r = res[s.k];
+    if(!pill) return;
+    if(!r || r.hidden){ pill.style.display='none'; return; }
+    pill.style.display=''; pill.style.left = r.dx.toFixed(1)+'px'; pill.style.top = r.dy.toFixed(1)+'px';
+    const rect = [s.bx+r.dx-s.el._pw/2, s.by+r.dy-11, s.bx+r.dx+s.el._pw/2, s.by+r.dy+11];
+    pillRects.push(rect); drawLead(s.bx, s.by, rect, s.color);
+  });
+  hpList.forEach(h=>{
+    const vis = hpVis[h.k];
+    h.el.style.display = vis ? '' : 'none';
+    if(!vis) return;
+    const pill = h.el.querySelector('.hpill'); if(!pill) return;
+    const r = res[h.k];
+    if(!r || r.hidden){ pill.style.display='none'; return; }
+    pill.style.display=''; pill.style.left = r.dx.toFixed(1)+'px'; pill.style.top = r.dy.toFixed(1)+'px';
+    const rect = [h.bx+r.dx-h.el._pw/2, h.by+r.dy-10, h.bx+r.dx+h.el._pw/2, h.by+r.dy+10];
+    pillRects.push(rect); drawLead(h.bx, h.by, rect, h.place.map==='park' ? '#15803d' : '#6d4bd8');
   });
   if(gLeader) gLeader.innerHTML = lead;
   pinsEl.classList.toggle('lab2', cam.z >= 2.1);
   pinsEl.classList.toggle('lab3', cam.z >= 3.4);
   pinsEl.classList.toggle('zlow', cam.z < 1.5);
   pinsEl.classList.toggle('zdeep', cam.z >= 9);
-  // 라벨 배치: 1) 읍면 라벨 → 2) 명소 핀 라벨(겹침 회피) → 3) 리·봉우리 라벨
-  const obstacles = dots.concat(uiObstacles());
-  const myBoxes = layoutMyLabels(obstacles);
-  const boxes = myBoxes.slice();
-  spots.forEach(({el, cx, cy})=>{
-    const lab = el.querySelector('.lbl'); if(!lab) return;
-    const txt = lab.textContent || '';
-    const w = txt.length*12.2 + 4, hh = 16;
-    const pref = el.dataset.lp || 'r';
-    const R = [34+w/2, 0], L = [-(34+w/2), 0];
-    const cand = [];
-    const push = (o)=>{ if(o) cand.push(o); };
-    const prefMap = { r:[R[0],0], l:[L[0],0], t:[0,-43], b:[0,43] };
-    // 선호 위치부터, 그 다음 주변 8방향 + 미세 이동
-    const all = [
-      prefMap[pref] || [R[0],0],
-      [R[0],0], [L[0],0], [0,-43], [0,43],
-      [R[0],-17], [R[0],17], [L[0],-17], [L[0],17],
-      [R[0],-32], [R[0],32], [L[0],-32], [L[0],32],
-      [0,-43-w*0.55], [0,-43+w*0.55], [0,43-w*0.55], [0,43+w*0.55],
-      [R[0],-48], [L[0],-48], [R[0],48], [L[0],48], [0,-62], [0,62],
-      [0,-80], [0,80], [R[0],-65], [L[0],-65], [R[0],65], [L[0],65], [R[0],-82], [L[0],-82], [R[0],82], [L[0],82]
-    ];
-    const seen = new Set();
-    all.forEach(o=>{ const k=o[0].toFixed(0)+','+o[1].toFixed(0); if(!seen.has(k)){ seen.add(k); cand.push(o); } });
-    // lfix(고정 앵커) — 'R','L','T','B' 또는 'dx,dy'. 겹침이 아주 작으면(≤250) 그 자리에 고정(멀리 밀리지 않게),
-    // 겹침이 크면 아래 겹침 회피 탐색으로 넘어간다(예: 강구해상대교·해맞이공원).
-    const lfixRaw = el.dataset.lfix || '';
-    const tokMap = { R:prefMap.r, L:prefMap.l, T:prefMap.t, B:prefMap.b };
-    const lfix = lfixRaw ? (tokMap[lfixRaw] ? tokMap[lfixRaw].slice() : lfixRaw.split(',').map(Number)) : null;
-    let best = null, bestScore = 1e18, bestR = null;
-    if(lfix){
-      const r0 = [cx+lfix[0]-w/2, cy+lfix[1]-hh/2, cx+lfix[0]+w/2, cy+lfix[1]+hh/2];
-      const ov0 = rectOverlap(r0, boxes);
-      const hid0 = (r0[2]<=1 || r0[0]>=W-1 || r0[3]<=1 || r0[1]>=H-1) ? 1 : 0;
-      if(W < 600 && ov0 === 0 && outPenalty(r0) === 0 && !hid0){ best = lfix; bestR = r0; bestScore = -1; }  // 겹침 0일 때만 고정 앵커
-    }
-    const baseDx = 34 + w/2;
-    if(!best) for(let i=0;i<cand.length;i++){
-      const o = cand[i];
-      const r = [cx+o[0]-w/2, cy+o[1]-hh/2, cx+o[0]+w/2, cy+o[1]+hh/2];
-      // 앵커 거리 페널티: 핀에서 멀어질수록 불리 → 가까운 자리를 우선(겹침 회피로 멀리 밀리지 않게)
-      const drift = Math.abs(o[1])*0.9 + Math.max(0, Math.abs(o[0]) - baseDx)*1.6;
-      const ov = rectOverlap(r, boxes);
-      const hid = (r[2]<=2 || r[0]>=W-2 || r[3]<=2 || r[1]>=H-2 || r[0]<0 || r[2]>W || r[1]<0 || r[3]>H) ? 1 : 0;
-      const sc = (ov > 0 ? 50000 + ov : 0) + outPenalty(r)*600 + drift + hid*90000;
-      if(sc < bestScore){ bestScore = sc; best = o; bestR = r; }
-    }
-    lab.style.left = (22+best[0]).toFixed(1)+'px';
-    lab.style.top = (22+best[1]).toFixed(1)+'px';
-    lab.style.right = 'auto'; lab.style.bottom = 'auto';
-    lab.style.transform = 'translate(-50%,-50%)';
-    boxes.push(bestR);
+  // 핀 점 충돌 상자(읍면 라벨 회피용)
+  const dots = [];
+  allPins.forEach(({el, bx, by, cls})=>{
+    if(el.style.display==='none') return;
+    const rad = cls.contains('sp') ? 8 : cls.contains('hp') ? 5 : cls.contains('mine') ? 20 : (cls.contains('fdef') ? 6 : 13);
+    dots.push([bx-rad, by-rad, bx+rad, by+rad]);
   });
-  layoutSubLabels(boxes);
+  // 읍면 라벨은 지리적 위치를 지키도록 핀 점·UI만 피한다(배지 밑에 깔리는 것은 허용)
+  const boxes = dots.concat(uiObstacles());
+  const myBoxes = layoutMyLabels(boxes);
+  layoutSubLabels(myBoxes);
   updateRecenter();
 }
 function drawSelection(){
@@ -1983,6 +2120,7 @@ function renderPanel(){
   let html='';
   if(cat==='coast') html += `<button class="row" data-act="course" data-course="coast"><span class="ic">🌊</span><span class="tx"><span class="nm">강구항 → 고래불해수욕장 바닷길</span><span class="sb">영덕대게로 해안선 · 곁길: 해맞이 ↔ 풍력단지</span></span><span class="av">›</span></button>`;
   if(cat==='okgye') html += `<button class="row" data-act="course" data-course="okgye"><span class="ic">⛰</span><span class="tx"><span class="nm">옥계계곡 · 안동 가는 길</span><span class="sb">영덕읍 → 달산 → 옥계계곡 · 결빙 주의</span></span><span class="av">›</span></button>`;
+  if(cat==='shop') html += `<p class="note" style="margin:2px 0 6px">※ 매장별 영업시간 상이(방문 전 확인)</p>`;
   html += list.map(o=>rowHTML(o)).join('');
   if(cat==='all' && travelMode!=='walk'){
     html += `<div class="secttl">빠른 코스 불러오기</div><div class="coursebtn">` +
@@ -2148,12 +2286,53 @@ function openFac(id){
   showSheet(`${ic} ${f.n}`, html, 'fac', id);
 }
 
+/* ---- R7: 대형 숙소 🏨 · 공원 🌳 핀 상세 (길찾기·최근접 정류장·버스 목적지 연결) ---- */
+function openPlace(id){
+  const p = PLACES.find(x=>x.id===id); if(!p) return;
+  const ps = planStopsFor(p.lat, p.lng);
+  const d = distOf(p);
+  const isPark = p.cat==='공원';
+  const ic = isPark ? '🌳' : '🏨';
+  const kmTxt = k => k<1 ? Math.round(k*1000)+'m' : k.toFixed(1)+'km';
+  const near = ps.all.slice(0,4).map(x=>`${esc(x.st.short)} 정류소 — 도보 약 ${x.walkMin}분(${kmTxt(x.km)} · 하루 ${x.svc}개 노선)`);
+  const html = `
+    <div class="badges">
+      <span class="badge${isPark?' green':' hot'}">${ic} ${esc(isPark?'강구항 공원':(p.tier===1?'대표 대형 숙소·리조트':'대형 숙소·리조트'))}</span>
+      <span class="badge">${esc(p.cat||'시설')}</span>
+    </div>
+    ${p.desc?`<p style="margin:0 0 6px;font-size:14px;color:#dbe9fa">${esc(p.desc)}</p>`:''}
+    ${d!=null?`<div class="distline">📍 ${esc(origin.label)}에서 ${fmtKm(d)}</div>`:''}
+    <div class="stopbadge">🚏 최근접 정류장: ${esc(ps.nearest.st.short)} 정류소 · 도보 약 ${ps.nearest.walkMin}분(${kmTxt(ps.nearest.km)})</div>
+    <div class="stopdir">🚌 버스타고 자동 매칭: ${esc(ps.walkTxt)}</div>
+    <div class="actions">
+      <a class="k" href="${kakaoTo(p)}" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
+      <a class="g" href="${gooDir(p)}" target="_blank" rel="noopener">${travelMode==='walk' ? '🚌 대중교통 길찾기' : '🗺 구글지도 길찾기'}</a>
+      ${p.tel?`<a class="t wide" href="${telHref(p.tel)}">📞 ${esc(p.tel)} 전화</a>`:''}
+      <button type="button" class="sel wide" data-plbus="${p.id}">🚌 버스타고 목적지로 설정</button>
+    </div>
+    <ul class="facts">
+      <li><span class="k">주소</span><span class="v">${esc(p.addr)}</span></li>
+      ${p.full&&p.full!==p.n?`<li><span class="k">정식명</span><span class="v">${esc(p.full)}</span></li>`:''}
+      ${p.tel?`<li><span class="k">전화</span><span class="v">${esc(p.tel)}</span></li>`:''}
+      <li><span class="k">정류장</span><span class="v">${near.join('<br>')}</span></li>
+      ${p.note?`<li><span class="k">안내</span><span class="v">${esc(p.note)}</span></li>`:''}
+    </ul>
+    <p class="note">좌표·주소는 ${isPark?'OpenStreetMap Overpass 실측(2026-12-28) · 한국관광공사/영덕군 공개 자료':'OpenStreetMap·공식 안내(2026-12-28)'} 기준이며 현장 사정에 따라 달라질 수 있습니다.</p>`;
+  showSheet(`${ic} ${p.n}`, html, 'place', id);
+  const nb = $('#sheetBody').querySelector('[data-plbus]');
+  if(nb) nb.addEventListener('click', ()=>{
+    closeSheet();
+    if(travelMode!=='walk') setMode('walk');
+    chooseBusDest('place:'+p.id);
+  });
+}
+
 /* ---- category list sheet (mobile) ---- */
 function openList(){
   if(activeCat==='coast'){ openCourse('coast'); return; }
   if(activeCat==='okgye'){ openCourse('okgye'); return; }
   const list = sortByDist(itemsOf(activeCat));
-  const html = list.map(o=>rowHTML(o)).join('') +
+  const html = (activeCat==='shop' ? `<p class="note" style="margin:2px 0 6px">※ 매장별 영업시간 상이(방문 전 확인)</p>` : '') + list.map(o=>rowHTML(o)).join('') +
     (activeCat==='all' && travelMode!=='walk' ? `<div class="secttl">빠른 코스 불러오기</div><div class="coursebtn">`+Object.keys(COURSES).map(k=>`<button data-act="course-load" data-k="${k}"><b>${esc(COURSES[k].name.split(' · ')[0])}</b>${esc(COURSES[k].name.split(' · ')[1])}</button>`).join('')+`</div>` : '') +
     (activeCat==='med' ? `<p class="note"><b>1월 1일(신년)에는 휴무·단축운영 가능성이 있으니 방문 전 전화 확인을 권장합니다.</b> 대표 야간·휴일 약국은 백화점약국(054-734-6616), 24시간 응급실은 영덕아산병원(054-730-0119)입니다.</p>` : '');
   showSheet(CATNAME[activeCat]+(origin?' · 가까운 순':''), html, 'list');
@@ -2767,19 +2946,20 @@ function planAutoStop(){ return taxiBase() ? nbDefaultStop() : 'yeongdeok'; }
      영덕로하스수산식품지원센터 공식(lohasea.or.kr · 강구면 금호샛길 126 · 054-730-3503)
    ========================================================= */
 const PLACES = [
- {id:'panaq', ic:'🏨', cat:'숙소', n:'파나크 영덕', full:'파나크 영덕 바이 소노벨', addr:'강구면 해상공원길 200', tel:'054-513-7101', lat:36.34840, lng:129.38640,
+ {id:'panaq', ic:'🏨', cat:'숙소', map:'hotel', tier:1, sn:'파나크 영덕', n:'파나크 영덕', full:'파나크 영덕 바이 소노벨', addr:'강구면 해상공원길 200', tel:'054-513-7101', lat:36.34840, lng:129.38640,
+  desc:'삼사해상공원·강구해상대교 바로 옆 대형 리조트(소노벨) — 해상공원 정류소 도보권.',
   alias:'파나크 파나크영덕 파나크 호텔 파나크호텔 파나크 영덕 호텔 파나크 바이 소노 파나크바이소노 소노벨 소노 삼사해상공원 호텔 해상공원 호텔'},
- {id:'libera', ic:'🏨', cat:'숙소', n:'리베라호텔', addr:'강구면 해상공원길 115', lat:36.35110, lng:129.38312, alias:'리베라 리베라 호텔'},
- {id:'cloud9', ic:'🏨', cat:'숙소', n:'클라우드나인호텔', addr:'강구면 신강구6길 25', lat:36.35734, lng:129.38668, alias:'클라우드나인 클라우드 나인 클라우드9'},
- {id:'oceanbeach', ic:'🏨', cat:'숙소', n:'오션비치골프앤리조트', addr:'강구면 동해대로 4265-43', lat:36.33912, lng:129.37389, alias:'오션비치 오션비치 리조트 골프'},
- {id:'dalto', ic:'🏨', cat:'숙소', n:'달토리조트·달토풀빌라글램핑', addr:'병곡면 흰돌로 85-32', lat:36.61247, lng:129.40747, alias:'달토 달토리조트 달토 풀빌라 글램핑'},
- {id:'siport', ic:'🏨', cat:'숙소', n:'시포트리조트', addr:'축산면 축산항2길 11', lat:36.504473, lng:129.446075, alias:'시포트 시포트 리조트'},
+ {id:'libera', ic:'🏨', cat:'숙소', map:'hotel', tier:2, sn:'리베라호텔', n:'리베라호텔', addr:'강구면 해상공원길 115', lat:36.35110, lng:129.38312, alias:'리베라 리베라 호텔'},
+ {id:'cloud9', ic:'🏨', cat:'숙소', map:'hotel', tier:2, sn:'클라우드나인호텔', n:'클라우드나인호텔', addr:'강구면 신강구6길 25', lat:36.35734, lng:129.38668, alias:'클라우드나인 클라우드 나인 클라우드9'},
+ {id:'oceanbeach', ic:'🏨', cat:'숙소', map:'hotel', tier:2, sn:'오션비치골프앤리조트', n:'오션비치골프앤리조트', addr:'강구면 동해대로 4265-43', lat:36.33912, lng:129.37389, alias:'오션비치 오션비치 리조트 골프'},
+ {id:'dalto', ic:'🏨', cat:'숙소', map:'hotel', tier:1, sn:'달토리조트', n:'달토리조트·달토풀빌라글램핑', addr:'병곡면 흰돌로 85-32', lat:36.61247, lng:129.40747, alias:'달토 달토리조트 달토 풀빌라 글램핑'},
+ {id:'siport', ic:'🏨', cat:'숙소', map:'hotel', tier:1, sn:'시포트리조트', n:'시포트리조트', addr:'축산면 축산항2길 11', lat:36.504473, lng:129.446075, alias:'시포트 시포트 리조트'},
  {id:'onepension', ic:'🏨', cat:'숙소', n:'일키로미터 마음속거리펜션', addr:'병곡면 흰돌로 117', lat:36.61508, lng:129.41149, alias:'일키로미터 펜션 마음속거리펜션'},
- {id:'youthsea', ic:'🏫', cat:'시설', n:'국립청소년해양센터', addr:'영덕읍 창포리 산 42', lat:36.42061, lng:129.42500, alias:'해양센터 국립청소년해양센터 청소년해양센터'},
- {id:'edusea', ic:'🏫', cat:'시설', n:'경상북도교육청해양수련원', addr:'병곡면 고래불로 201', lat:36.57906, lng:129.41224, alias:'해양수련원 교육청 해양수련원'},
+ {id:'youthsea', ic:'🏫', cat:'시설', map:'hotel', tier:2, sn:'국립청소년해양센터', n:'국립청소년해양센터', addr:'영덕읍 창포리 산 42', lat:36.42061, lng:129.42500, alias:'해양센터 국립청소년해양센터 청소년해양센터'},
+ {id:'edusea', ic:'🏫', cat:'시설', map:'hotel', tier:2, sn:'경북교육청 해양수련원', n:'경상북도교육청해양수련원', addr:'병곡면 고래불로 201', lat:36.57906, lng:129.41224, alias:'해양수련원 교육청 해양수련원'},
  {id:'goraebulcamp', ic:'⛺', cat:'시설', n:'고래불국민야영장', addr:'병곡면 덕천리 1-59', lat:36.57277, lng:129.41799, alias:'국민야영장 야영장 고래불 야영장 캠핑'},
- {id:'samsung', ic:'🏫', cat:'시설', n:'삼성전자 영덕연수원', addr:'병곡면 칠보산1길 71', lat:36.62503, lng:129.37219, alias:'삼성 삼성전자 삼성 연수원 삼성전자 연수원 삼성인력개발원 삼성인력개발원 영덕연수원 삼성인력개발원 영덕 연수원'},
- {id:'daegu', ic:'🏫', cat:'시설', n:'대구대학교 영덕연수원', addr:'강구면 번영길 235', lat:36.37990, lng:129.40315, alias:'대구대 대구대학교 대구대 연수원 대구대학교 영덕연수원'},
+ {id:'samsung', ic:'🏫', cat:'시설', map:'hotel', tier:1, sn:'삼성전자 영덕연수원', n:'삼성전자 영덕연수원', addr:'병곡면 칠보산1길 71', lat:36.62503, lng:129.37219, alias:'삼성 삼성전자 삼성 연수원 삼성전자 연수원 삼성인력개발원 삼성인력개발원 영덕연수원 삼성인력개발원 영덕 연수원'},
+ {id:'daegu', ic:'🏫', cat:'시설', map:'hotel', tier:2, sn:'대구대 영덕연수원', n:'대구대학교 영덕연수원', addr:'강구면 번영길 235', lat:36.37990, lng:129.40315, alias:'대구대 대구대학교 대구대 연수원 대구대학교 영덕연수원'},
  {id:'lohas', ic:'🏛', cat:'시설', n:'영덕로하스수산식품지원센터', addr:'강구면 금호샛길 126', tel:'054-730-3503', lat:36.394114, lng:129.377526, alias:'로하스 로하스 센터 수산식품지원센터 영덕로하스'},
  {id:'yeju', ic:'🏛', cat:'시설', n:'예주문화예술회관', addr:'영해면 318만세길 36', lat:36.52978, lng:129.40640, alias:'예주 예주문화회관 예주문화예술회관 예주 문화 예술 회관'},
  {id:'gun', ic:'🏛', cat:'관공서', n:'영덕군청', addr:'영덕읍 군청길 116', tel:'054-730-6114', lat:36.41474, lng:129.36648, alias:'군청 영덕군청'},
@@ -2788,8 +2968,21 @@ const PLACES = [
  {id:'police', ic:'🏫', cat:'시설', n:'영덕경찰수련원', addr:'병곡면 영덕로 2108-152', lat:36.56880, lng:129.41694, alias:'경찰수련원 영덕경찰수련원'},
  {id:'wellbeing', ic:'🏫', cat:'시설', n:'웰빙문화테마마을', addr:'남정면 남호리 269-1', lat:36.32770, lng:129.37250, alias:'웰빙마을 웰빙문화테마마을'},
  {id:'culture', ic:'🏛', cat:'시설', n:'영덕문화체육센터', addr:'영덕읍 강변길 324', lat:36.41998, lng:129.36124, alias:'문화체육센터 영덕문화체육센터'},
- {id:'green', ic:'🏛', cat:'시설', n:'영덕신재생에너지전시관', addr:'영덕읍 해맞이길 254-20', lat:36.42308, lng:129.42012, alias:'신재생에너지전시관 에너지전시관'}
+ {id:'green', ic:'🏛', cat:'시설', n:'영덕신재생에너지전시관', addr:'영덕읍 해맞이길 254-20', lat:36.42308, lng:129.42012, alias:'신재생에너지전시관 에너지전시관'},
+ /* R7: 강구항 인근 공원 2곳 — 좌표 OpenStreetMap Overpass 2026-12-28 실측(way 651645183 / way 651645184) */
+ {id:'haeparang', ic:'🌳', cat:'공원', map:'park', sn:'해파랑공원', n:'해파랑공원', full:'영덕해파랑공원', addr:'강구면 영덕대게로 132(강구리 584)', tel:'054-730-6114', lat:36.3606741, lng:129.3928016,
+  desc:'강구항 옆 해안 공원 — 영덕대게축제·행사장, 블루로드 산책로, 넓은 잔디광장. 주차장·공중화장실 있음.',
+  note:'주차 — 영덕해파랑공원 주차장(영덕대게로 132) · 화장실 — 해파랑공원 공중화장실(강구리 581)',
+  alias:'해파랑 해파랑공원 영덕해파랑공원 강구 해파랑 공원 대게축제 블루로드 산책로 광장'},
+ {id:'ganggupark', ic:'🌳', cat:'공원', map:'park', sn:'강구생활체육공원', n:'강구생활체육공원', full:'강구생활체육공원(강구대게축구장)', addr:'강구면 금진길 일대(금진리) · 강구대게축구장', lat:36.3630673, lng:129.3894716,
+  desc:'봉화산 자락(강구리·금진리 일대) 체육공원 — 강구대게축구장(천연·인조잔디)·풋살장, 산책·일출 조망. 축구장 사용은 예약(054-730-7645).',
+  note:'강구대게축구장 주소: 강구면 강영로 16-111 · 운영시간·예약은 영덕군(054-730-7645) 확인',
+  alias:'강구생활체육공원 생활체육공원 강구체육공원 강구대게축구장 대게축구장 축구장 풋살장 금진길 금진리'}
 ];
+/* R7: 지도 전용 핀(대형 숙소 🏨 · 강구항 공원 🌳)과 관광지 배지 선호 방향 */
+const HP_PLACES = PLACES.filter(p=>p.map==='hotel'||p.map==='park');
+const HP_BY_ID = {}; HP_PLACES.forEach(p=>{ HP_BY_ID[p.id]=p; });
+const SPOT_BP = {jangsa:'B', okgye:'L', palgak:'L', samsa:'L', bridge:'L', ganggu:'B', hajeo:'L', wind:'L', haemaji:'T', chuksan:'L', goraebul:'B'};
 const SPOT_WALK_MIN = {jangsa:8, okgye:1, palgak:28, samsa:2, bridge:2, ganggu:2, hajeo:1, wind:18, haemaji:1, chuksan:2, goraebul:2};
 const STOP_NICK = {yeongdeok:'영덕터미널', changpo:'해맞이공원', hajeo:'하저', ganggu:'강구', samsa:'삼사해상공원', jangsa:'장사', chuksan:'축산', chuksanhang:'축산항', yeonghae:'영해터미널', goraebul:'고래불', okgye:'옥계'};
 const TAXI_ALT = {ratio:2.5, diffMin:20, speedKmh:32, detour:1.3, fixedMin:1, walkFactor:1.15, walkMpm:67};
@@ -3821,7 +4014,8 @@ function busSearchIndex(){
   planDestDefs().filter(d=> String(d.v).indexOf('place:')===0).forEach(d=>{
     const p=d.place, st=nbStopById(d.stop);
     const nearTx=(d.nearest && d.nearest.id!==d.stop) ? (d.nearest.st.short+' 도보 '+d.nearest.walkMin+'분('+d.nearest.svc+'개 노선) / '+stopNick(d.stop)+' '+d.walkMin+'분') : (stopNick(d.stop)+' 정류소 도보 '+d.walkMin+'분');
-    add({v:d.v, kind:'place', ic:p.ic||'🏨', nm:p.n, full:p.full||p.n, sub:(p.cat||'시설')+' · '+nearTx, keys:(p.n+' '+(p.full||'')+' '+(p.alias||'')+' '+p.addr+' '+(p.cat||'')+' 숙소 호텔 리조트 '+st.short+' '+st.name).toLowerCase()});
+    const tail = p.cat==='공원' ? ' 공원 체육공원 축구장 산책 산책로' : ' 숙소 호텔 리조트';
+    add({v:d.v, kind:'place', ic:p.ic||'🏨', nm:p.n, full:p.full||p.n, sub:(p.cat||'시설')+' · '+nearTx, keys:(p.n+' '+(p.sn||'')+' '+(p.full||'')+' '+(p.alias||'')+' '+p.addr+' '+(p.cat||'')+tail+' '+st.short+' '+st.name).toLowerCase()});
   });
   planDestDefs().filter(d=> String(d.v).indexOf('ri:')===0).forEach(d=>{
     const st=nbStopById(d.stop), nm=d.label.replace(/^[^\s]+\s/,'');
