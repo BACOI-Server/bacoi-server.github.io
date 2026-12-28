@@ -1059,8 +1059,8 @@ function openCourse(kind){
       <div class="badges"><span class="badge hot">내륙 드라이브</span><span class="badge">옥계계곡 · 안동 가는 길</span></div>
       <p style="margin:2px 0 8px;font-size:14px">영덕읍에서 달산면으로 들어가 <b>옥계계곡</b>을 지나 안동 방면으로 빠지는 내륙길. 겨울에는 그늘진 계곡길 <b>결빙·블랙아이스</b>를 조심하세요.</p>
       <div>
-        <button class="row" data-o="0"><span class="ic" style="background:var(--amber);color:#07172e;font-weight:800">1</span><span class="tx"><span class="nm">영덕군청 (영덕읍 출발)</span><span class="sb">${esc(o.n)} · 마지막 편의·주유 지점</span></span></button>
-        <button class="row" data-o="dal"><span class="ic">🏛</span><span class="tx"><span class="nm">달산면사무소</span><span class="sb">달산면 팔각산로 1829 · 강구농협주유소 달산지점 인근</span></span></button>
+        <a class="row" href="${kakaoTo(o)}" target="_blank" rel="noopener"><span class="ic" style="background:var(--amber);color:#07172e;font-weight:800">1</span><span class="tx"><span class="nm">영덕군청 (영덕읍 출발)</span><span class="sb">${esc(o.n)} · 마지막 편의·주유 지점 · 카카오맵 〉</span></span></a>
+        <a class="row" href="${kakaoTo(momDal)}" target="_blank" rel="noopener"><span class="ic">🏛</span><span class="tx"><span class="nm">달산면사무소</span><span class="sb">달산면 팔각산로 1829 · 강구농협주유소 달산지점 인근 · 카카오맵 〉</span></span></a>
         <button class="row" data-sp="${ok.id}"><span class="ic">⛰</span><span class="tx"><span class="nm">옥계계곡</span><span class="sb">달산면 옥계리 · 옥계침수정계곡</span></span><span class="av">›</span></button>
         <button class="row" data-sp="${pg.id}"><span class="ic">🥾</span><span class="tx"><span class="nm">팔각산</span><span class="sb">옥계계곡 위 암릉 전망</span></span><span class="av">›</span></button>
       </div>
@@ -1073,12 +1073,6 @@ function openCourse(kind){
     showSheet('⛰ 옥계계곡 · 안동 가는 길', html, 'course-okgye');
     const body = $('#sheetBody');
     body.querySelectorAll('[data-sp]').forEach(b=> b.addEventListener('click', ()=> openSpot(b.dataset.sp)));
-    body.querySelectorAll('[data-o]').forEach(b=> b.addEventListener('click', ()=>{
-      const v = b.dataset.o;
-      const t = v==='dal' ? momDal : ORIGINS[0];
-      const url = kakaoTo({n: v==='dal'?'달산면사무소':'영덕군청', lat:t.lat, lng:t.lng});
-      window.open(url, '_blank', 'noopener');
-    }));
   }
 }
 const momDal = {n:'달산면사무소', lat:36.399067, lng:129.303277};
