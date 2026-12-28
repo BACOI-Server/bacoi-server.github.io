@@ -217,7 +217,7 @@ img{display:block;max-width:100%}
 .ql-sub a{color:#ffd88f;font-weight:800;text-decoration:underline}
 .pk-fallback{margin:-2px 0 8px;padding:6px 8px;border:1px solid #a7781f;border-radius:10px;background:#1a2640}
 .pk-fallback .pkf-lb{font-size:10.5px;font-weight:800;color:#ffd88f;margin-bottom:4px}
-.pk-fallback textarea{width:100%;border:1px solid #2a4a72;border-radius:8px;background:#0b2140;color:#fff;font:inherit;font-size:12.5px;padding:6px 8px;resize:none}
+.pk-fallback textarea{width:100%;border:1px solid #2a4a72;border-radius:8px;background:#0b2140;color:#fff;font:inherit;font-size:12.5px;padding:6px 8px;resize:none;-webkit-user-select:text;user-select:text}
 .copytoast{position:fixed;left:50%;bottom:calc(18px + var(--pad));transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100% - 28px);
   background:#0f2f52;border:1.5px solid var(--amber);color:#fff;font-size:12.5px;font-weight:800;padding:9px 15px;border-radius:16px;
   box-shadow:0 6px 22px rgba(0,0,0,.6);text-align:center;line-height:1.4;animation:toastIn .18s ease-out}
@@ -3039,7 +3039,7 @@ function syncDestPinFocus(v){
    R10: Pickle은 웹 버전·공개 딥링크가 없어 새 탭 이동 대신 "이 장소 질문 문장"을 클립보드에 복사 + 토스트.
         미설치자만 작은 보조 링크(pickle.com/ko)로 안내. ChatGPT·Gemini·Claude는 기존처럼 새 탭. */
 function pickleAskText(name){
-  const nm = String(name||'영덕 여행지').replace(/^영덕\s+/, '');
+  const nm = String(name||'영덕 여행지').replace(/^영덕\s+/, '').replace(/\s+영덕$/, '');
   return '경북 영덕 ' + nm + '의 운영시간·주차·주변 이동 팁 알려줘';
 }
 function showCopyToast(msg, ms){
@@ -3066,7 +3066,7 @@ function pickleCopyQuestion(btn){
   };
   const fail = ()=>{
     fallbackCopy(q);
-    showCopyToast('질문을 복사했어요 — 자동 복사가 안 되면 아래 문장을 길게 눌러 복사하세요', 3600);
+    showCopyToast('질문을 준비했어요 — 아래 문장을 길게 눌러 복사한 뒤 피클 앱 채팅창에 붙여넣어 보세요', 3800);
     showPickleFallback(q);
   };
   try{
