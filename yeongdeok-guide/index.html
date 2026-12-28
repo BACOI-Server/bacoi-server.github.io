@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>영덕 신년 관광지도</title>
-<meta name="description" content="2027 신년 영덕 여행 가이드 — 내 위치에서 가까운 순으로 보는 일출 명소, 강구항→고래불 바닷길 드라이브, 옥계계곡 내륙길, 약국·응급실·주차·화장실·편의점·주유소.">
-<meta property="og:title" content="영덕 신년 관광지도">
-<meta property="og:description" content="내 위치 기준 가까운 순 — 영덕 동해안 일출·바닷길 드라이브·옥계계곡·약국·주차·화장실 한 화면 지도.">
+<title>영덕 한눈에 — 영덕 여행 지도·일출·바닷길 드라이브·야간약국·화장실·전기차 충전소</title>
+<meta name="description" content="경상북도 영덕군 실제 지도 위에 내 위치를 표시해 2027 일출 명소, 강구항~고래불 바닷길 드라이브, 옥계계곡, 공용화장실, 편의점·마트, 야간·공휴일 약국(백화점약국), 24시간 응급실(영덕아산병원), 주유소·전기차 충전소를 한눈에 찾는 무료 가이드." />
+<meta property="og:title" content="영덕 한눈에">
+<meta property="og:description" content="경상북도 영덕군 실제 지도 위에 내 위치를 표시해 2027 일출 명소, 강구항~고래불 바닷길 드라이브, 옥계계곡, 공용화장실, 편의점·마트, 야간·공휴일 약국(백화점약국), 24시간 응급실(영덕아산병원), 주유소·전기차 충전소를 한눈에 찾는 무료 가이드.">
 <meta property="og:image" content="https://bacoi-server.github.io/yeongdeok-guide/img/haemaji_park.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#06152b">
@@ -42,9 +42,26 @@ img{display:block;max-width:100%}
 .hbtn.on{background:var(--amber);border-color:var(--amber);color:#07172e}
 
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
-.mapwrap{position:relative;flex:1;min-height:0;background:#061730;overflow:hidden;touch-action:none;user-select:none}
-#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.mapwrap{position:relative;flex:1;min-height:0;background:#aad3e2;overflow:hidden;touch-action:none;user-select:none}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:1}
 #map.drag{cursor:grabbing}
+/* 실제 상세 지도 타일(OpenStreetMap) — 로드되면 벡터 배경 위로 표시, 차단되면 벡터 지도 유지 */
+#tiles{position:absolute;inset:0;z-index:0;overflow:hidden;background:#aad3e2;opacity:0;transition:opacity .35s}
+.tileson #tiles{opacity:1}
+#tiles img{position:absolute;display:block;max-width:none;user-select:none;pointer-events:none;border:0}
+/* 읍면·리·봉우리·정류장 라벨 (화면 고정 크기) */
+.mylbls{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.mylbl{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;line-height:1.05;font-weight:700;
+  color:#4f5d70;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 1px 2px rgba(255,255,255,.95)}
+.mylbl.my{font-size:13px;letter-spacing:.03em;color:#3f4f66;font-weight:800}
+.mylbl.my.eup{font-size:14px;color:#1f4f96;letter-spacing:.02em}
+.mylbl.ri{font-size:11px;color:#53647a;font-weight:600}
+.mylbl.pk{font-size:10.5px;color:#7a6a52;font-weight:600}
+.mylbl.pk i{font-style:normal;font-weight:500;opacity:.85;font-size:9.5px}
+.mylbl.bt{font-size:11px;color:#1f4f96;font-weight:800}
+.mylbl.bs{font-size:10px;color:#4a5e78;font-weight:600}
+.attrib{position:absolute;left:8px;bottom:8px;z-index:5;pointer-events:none;font-size:10px;line-height:1.25;
+  color:#31445c;background:rgba(255,255,255,.82);padding:2px 6px;border-radius:5px;max-width:calc(100% - 78px)}
 #map rect,#map polygon,#map polyline,#map line{pointer-events:none}
 #map text{pointer-events:none}
 #map text.lbl{pointer-events:auto}
@@ -58,8 +75,8 @@ img{display:block;max-width:100%}
   display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
 .zoombar button:active{background:#1b4068}
 .mapnote{position:absolute;left:10px;top:60px;max-width:calc(100% - 20px);z-index:5;pointer-events:none;
-  font-size:12px;color:var(--dim);background:rgba(6,21,43,.72);padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mapnote b{color:var(--amber2);font-weight:700}
+  font-size:12px;color:#2b3d55;background:rgba(255,255,255,.9);border:1px solid rgba(20,40,70,.14);padding:3px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapnote b{color:#0b4bb5;font-weight:800}
 
 /* desktop panel (hidden on phone) */
 .panel{display:none}
@@ -91,8 +108,8 @@ img{display:block;max-width:100%}
 .pin .dot{width:30px;height:30px;border-radius:50%;background:var(--amber);color:#07172e;font-weight:800;font-size:13.5px;
   display:flex;align-items:center;justify-content:center;border:2.5px solid #06152b;box-shadow:0 2px 6px rgba(0,0,0,.55);line-height:1}
 .pin.sel .dot{background:#ffe0ad;border-color:#fff}
-.pin .lbl{position:absolute;left:34px;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:700;color:#fff;
-  text-shadow:0 1px 2px #000,0 0 5px #06152b,0 0 2px #06152b;white-space:nowrap;pointer-events:none}
+.pin .lbl{position:absolute;left:34px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:#132038;
+  text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff,0 1px 2px rgba(255,255,255,.95);white-space:nowrap;pointer-events:none}
 .pin .lbl-l{left:auto;right:34px}
 .pin .lbl-t{left:50%;top:auto;bottom:34px;transform:translateX(-50%)}
 .pin .lbl-b{left:50%;top:36px;transform:translateX(-50%)}
@@ -106,7 +123,7 @@ img{display:block;max-width:100%}
 .pin.mine{pointer-events:none}
 .pin.mine .dot{width:20px;height:20px;background:#5fd4ff;border:3px solid #fff}
 .pin.mine::before{content:'';position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid #5fd4ff;animation:pulse 2.2s ease-out infinite}
-.pin.mine .lbl{color:#5fd4ff;font-weight:800}
+.pin.mine .lbl{color:#0b5fc7;font-weight:800}
 @keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pin.mine::before{animation:none}}
 
@@ -165,9 +182,9 @@ img{display:block;max-width:100%}
 .row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 4px;text-align:left;border-bottom:1px solid #16345a}
 .row:last-child{border-bottom:0}
 .row .ic{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;background:#12304f;border:1px solid var(--line)}
-.row .tx{flex:1;min-width:0}
-.row .nm{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .sb{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.row .nm{display:block;font-weight:700;font-size:14.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sb{display:block;font-size:12px;line-height:1.3;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .ds{flex:none;font-size:13px;font-weight:800;color:var(--cyan)}
 .row .av{flex:none;color:var(--dim);font-size:16px;width:26px;text-align:center}
 .row.top .nm{color:var(--amber2)}
@@ -188,8 +205,9 @@ img{display:block;max-width:100%}
 .sosrow{display:flex;align-items:center;gap:10px;min-height:56px;border-radius:14px;border:1px solid var(--line);background:#12304f;padding:6px 12px}
 .sosrow .ic{font-size:20px;flex:none}
 .sosrow .tx{flex:1;min-width:0}
-.sosrow .nm{font-weight:800;font-size:14.5px}
-.sosrow .sb{font-size:12px;color:var(--dim)}
+.sosrow .tx{display:flex;flex-direction:column;gap:1px}
+.sosrow .nm{display:block;font-weight:800;font-size:14.5px;line-height:1.3}
+.sosrow .sb{display:block;font-size:12px;line-height:1.3;color:var(--dim)}
 .sosrow .go{flex:none;min-height:44px;padding:0 14px;border-radius:999px;background:var(--amber);color:#07172e;font-weight:800;font-size:14px;display:flex;align-items:center}
 .note{font-size:12px;color:var(--dim);margin:8px 0 0;line-height:1.5}
 .note b{color:var(--amber2)}
@@ -209,17 +227,47 @@ details.more a{text-decoration:underline;word-break:break-all}
 .lb .cap{flex:none;font-size:12.5px;color:var(--dim);padding:8px 6px 0;line-height:1.45}
 .lb .cap b{color:var(--txt)}
 
+/* ---------- 이동 모드 토글 (🚗 자차 / 🚌 뚜벅이) ---------- */
+.modebar{flex:none;display:flex;align-items:center;gap:8px;padding:5px 10px;background:#071730;border-bottom:1px solid #17335a;z-index:25}
+.modebar .seg{flex:1;display:flex;gap:4px;background:#0c2240;border:1px solid #244468;border-radius:12px;padding:3px;max-width:520px}
+.modebar button{flex:1;min-height:36px;border-radius:9px;font-size:13.5px;font-weight:800;color:#b9cde6;
+  display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.modebar button[aria-pressed="true"]{background:var(--amber);color:#07172e}
+.modebar .mnote{flex:none;font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:520px){.modebar .mnote{display:none}}
+
+/* ---------- 교통 시트 (택시부·버스 시간표) ---------- */
+.chip.act{background:#0d3a52;border-color:var(--cyan);color:#c9f2ff}
+.taxi-grp{margin:8px 0 4px;font-weight:800;font-size:13px;color:var(--amber2)}
+.taxi-grp span{font-weight:600;font-size:11.5px;color:var(--dim);margin-left:5px}
+.telrow{display:flex;flex-wrap:wrap;gap:6px}
+.telbtn{min-height:44px;padding:0 12px;border-radius:11px;border:1px solid #2a4a72;background:#12304f;color:#eef4ff;
+  font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.telbtn:active{background:#1b4068}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0 10px;border:1px solid #1c3a5f;border-radius:10px}
+table.bus{border-collapse:collapse;width:100%;font-size:12px;min-width:300px}
+table.bus th,table.bus td{padding:5px 5px;border-bottom:1px solid #16345a;text-align:center;white-space:nowrap}
+table.bus th{background:#0f2a49;color:var(--amber2);font-weight:800;font-size:11.5px}
+table.bus td:first-child,table.bus th:first-child{color:var(--amber2);font-weight:800}
+table.bus tr:last-child td{border-bottom:0}
+.tblnote{font-size:11.5px;color:var(--dim);margin:-4px 0 10px;line-height:1.5}
+.busline{font-size:13px;margin:8px 0 4px;color:#dbe9fa;line-height:1.45}
+.busline b{color:var(--amber2)}
+.warn{font-size:12.5px;color:#ffd9a1;background:#3a2d0c;border:1px solid #7a5a1f;border-radius:10px;padding:8px 10px;margin:8px 0;line-height:1.5}
+.bustip{font-size:12.5px;line-height:1.5;color:#d9f7c7;background:#123c2c;border:1px solid #1f6b4d;border-radius:10px;padding:8px 10px;margin:6px 0 10px}
+
 /* ---------- desktop / tablet ---------- */
 @media (min-width:768px){
-  .app{display:grid;grid-template-columns:1fr 384px;grid-template-rows:var(--hdr) 1fr auto;height:100dvh}
-  .hdr{grid-column:1/-1}
+  .app{display:grid;grid-template-columns:1fr 384px;grid-template-rows:var(--hdr) auto 1fr auto;height:100dvh}
+  .hdr{grid-column:1/-1;grid-row:1}
+  .modebar{grid-column:1/-1;grid-row:2}
   .stage{display:contents}
-  .mapwrap{grid-column:1;grid-row:2/4}
-  .panel{display:flex;flex-direction:column;grid-column:2;grid-row:2;min-height:0;background:#081a33;border-left:1px solid #17335a}
+  .mapwrap{grid-column:1;grid-row:3/5}
+  .panel{display:flex;flex-direction:column;grid-column:2;grid-row:3;min-height:0;background:#081a33;border-left:1px solid #17335a}
   .panel .ptop{flex:none;padding:10px 14px 6px;font-size:13px;color:var(--dim);display:flex;justify-content:space-between;gap:8px}
   .panel .ptop b{color:var(--amber2);font-size:14px}
   .panel .plist{flex:1;min-height:0;overflow-y:auto;padding:0 10px 10px}
-  .bar{grid-column:2;grid-row:3;border-top:1px solid #17335a}
+  .bar{grid-column:2;grid-row:4;border-top:1px solid #17335a}
   .preview{display:none}
   .sheet{left:auto;right:12px;bottom:12px;width:400px;max-height:calc(100dvh - var(--hdr) - 24px);border-radius:18px;border-bottom:1px solid #24476f}
   .sheet .grab{padding-top:10px}
@@ -239,17 +287,28 @@ details.more a{text-decoration:underline;word-break:break-all}
 <body>
 <div class="app">
   <header class="hdr">
-    <div class="brand"><span class="sun" aria-hidden="true">🌅</span><h1>영덕 신년 지도</h1></div>
+    <div class="brand"><span class="sun" aria-hidden="true">🌅</span><h1>영덕 한눈에</h1></div>
     <div class="hbtns">
       <button id="btnGeo" class="hbtn" aria-label="내 위치로 출발점 설정"><span aria-hidden="true">📍</span><span id="btnGeoTx">내 위치</span></button>
       <button id="btnSOS" class="hbtn sos" aria-label="비상 연락처"><span aria-hidden="true">☎</span><span>비상</span></button>
     </div>
   </header>
 
+  <div class="modebar" id="modebar" role="group" aria-label="이동 수단 선택">
+    <div class="seg">
+      <button type="button" data-mode="car" aria-pressed="true">🚗 자차</button>
+      <button type="button" data-mode="walk" aria-pressed="false">🚌 뚜벅이</button>
+    </div>
+    <div class="mnote" id="modeNote">자차 기준 · 주차·주유·길찾기</div>
+  </div>
+
   <main class="stage">
     <section class="mapwrap" id="mapwrap" aria-label="영덕 지도 (드래그·핀치·휠로 확대 축소)">
-      <svg id="map" role="img" aria-label="영덕군 관광 약도"></svg>
+      <div id="tiles" aria-hidden="true"></div>
+      <svg id="map" role="img" aria-label="영덕군 실제 지도 — 행정경계·도로·읍면·리"></svg>
+      <div id="mylbls" class="mylbls" aria-hidden="true"></div>
       <div id="pins" class="pins"></div>
+      <div class="attrib" id="attrib">지도 © OpenStreetMap contributors · ODbL</div>
       <button id="btnInfo" class="fab info" aria-label="신년 정보와 출발 전 준비">ⓘ</button>
       <div class="mapnote" id="mapNote">📍 내 위치를 누르면 가까운 순으로 정렬돼요</div>
       <div class="zoombar">
@@ -292,12 +351,19 @@ details.more a{text-decoration:underline;word-break:break-all}
    사진: 공공누리 안전 출처만 사용 (하단 출처 참조)
    ========================================================= */
 
-/* ---------- 지도 좌표계 (실측 위·경도 → SVG world 1000 × 1966) ---------- */
-const GEO = { latMax:36.615, latMin:36.262, lngMin:129.245, lngMax:129.468 };
-const KX = Math.cos(36.44*Math.PI/180);
+/* ---------- 지도 좌표계 (실측 위·경도 → SVG world 1000 × ~1577) ----------
+   영덕군 실제 행정경계(OSM relation 7029833, admin_level=6) 기준 세계 좌표.
+   경계·읍면(admin_level=8)·도로·하천·해안선·숲·해변·봉우리·마을·버스정류장은
+   OpenStreetMap(Nominatim·Overpass API, 2026-12-28 수집) — © OpenStreetMap contributors, ODbL 1.0 */
+const GEO = { latMax:36.6815, latMin:36.2600, lngMin:129.1400, lngMax:129.4725 };
+const KX = Math.cos(36.47*Math.PI/180);
 const SX = 1000/((GEO.lngMax-GEO.lngMin)*KX);
 const WORLD_W = 1000, WORLD_H = (GEO.latMax-GEO.latMin)*SX;
 const px = (lat,lng)=>({x:(lng-GEO.lngMin)*KX*SX, y:(GEO.latMax-lat)*SX});
+/* ---------- 실측 지리 데이터 (base36 델타 인코딩: lat,lng × 1e5) ---------- */
+const YD_GEO = {"src":"OpenStreetMap contributors, ODbL 1.0 — Nominatim/Overpass 2026-12-28 수집","countyRel":7029833,"county":"26k04.7p92i 77.8y g5.95 3r.1a 1d.8o 5z.5y -2k.gx 6a.2q 2v.8o 8t.ii -9s.ae 21.ce a.8j -53.4n -7s.g -1g.6k 1n.8k -fl.n7 -88.11 10.5k -3x.97 -88.5i -7c.h -5k.4a -1j.8t -2d.3 -2i.-2l -k.j -1.-19 -1z.-2h -m.p 16.-1i -2x.-6f -2z.-2r -7v.-1o -gu.f -a3.-6k -4a.-11 -u.-x -a.-2o -z.-o -1u.-6 -12.1b -26.-2x -1d.-h -cq.2 -6o.1d -l3.62 -29.z -d.19 -8s.1r -28.-1b -36.2 -5f.-1g -4.-3f -3i.4 11.-29 -x.-2y -2r.-33 -2n.-1j -6u.-s -61.r -df.3h -fs.72 -7m.46 -gu.bm -ax.9s -8r.94 -39.4v 6.16 -1a.2s -1y.1w -14.12 -1c.-1a -36.2f -1k.2 3.3p -1z.a 1.1j -44.-1p -19.-3c -1o.p 9.3v 2k.42 -v.h -2j.-1k -3g.6m -22.20 a.t -12.-3 -z.2n -w.-e -d.-1e -1d.3l -q.-n -1.z -2h.v -d.2k -13.1 -10.-1l 7.-15 -m.7 u.3a -1f.-26 -1d.o -1.-s -18.1 -21.w t.l -r.w -t.-2r -16.-u -m.v -6.-s -4l.1x -2z.-m -l.-22 -35.-6 -31.1w -t.1m -1g.-g 2.-1a -g.m -b.-x -w.a -m.-s -7.21 -l.-v -11.j -w.-1d -11.-2 -4.1h -l.4 f.-23 -n.-15 -v.9 l.1h -s.y -1u.-2p -1s.j -4.1c -1q.-2 -h.-1h -34.-1 -1r.1r -36.-k -3v.15 -2h.-13 -2f.2a -4w.-1a -h.k g.16 -s.u -8k.2m -3w.-t -80.l -24.3u -1g.-y f.1d -2n.f -14.2w -r.-s -1e.e -e.-u -1i.r -14.-h 8.1e -r.9 -2y.-q i.v -y.1 -3h.-22 -3b.o -8.-w -s.n -36.-v -10.1d 1l.5f -1u.51 1i.2g -b.u -5f.-36 -46.-13 -n.-u 11.-13 -t.-16 -2x.1t -l.1l k.4b 3d.-1e 1s.15 -f.5j -o.1 r.53 -1h.-m -2f.l -4d.-2k -3r.-4u 1r.-3z -6.-2m -1q.-2k -32.-23 -77.-15 -3r.f -h.s -1f.-1e -11.1b -39.-y -18.x -21.-2 -51.-3q -2r.-l -r.-1o -45.-15 -5w.z j.1x -15.t o.-z -c.-x -s.j 4.-2n -15.k 6.2f -3r.-5a -2q.-8v -1s.-o -q.m -g.-z -r.g -z.-u -1.-1d 1q.-5 -1t.-30 -2t.-22 -3.-3w -l.i -1i.-3w -2s.-21 -13.1a -r.-20 -1c.-14 -2x.j -33.-n -t.12 1.1s -l.a -t.-1a -19.3f d.-2p -16.9 f.-1f -q.-1d -2m.-a -23.28 1j.3l -s.7 -26.-4k -1i.11 e.1f -1o.-10 -n.x w.1b 14.-h 16.14 -3g.-3 -25.-2k -5u.5g -4x.t -3a.1g -11.1f -2u.-9 -9.-x -w.-1 -w.22 -12.-u -32.z -68.-24 -3t.x -1s.-1h -n.r -3i.-1c -2g.-2c -64.f -4j.-i -25.-1a -62.2e -2k.-s -31.1k -7j.10 -2a.-3h -9.-2i -1c.-c -3n.2c -s.-3 4.-w -1m.z -1n.-9 -2i.-24 -1.-1z -s.4 -2.-1j -1h.-1c -4b.1o -5y.-i -6j.3i -3m.-o -2n.o -32.2d -1j.-n -f.1g 1.-t -27.1n -9x.s -20.-15 -1.q -k.-8 2.-t -i.g -s.-10 -13.7 -17.-1r -w.q -65.-5b -4i.-s -6r.-4n -3a.2 -3l.-2d -8m.-1a -2n.h -4z.-1i -3b.-43 -33.-r -15.-16 8.-4k -47.-56 -3r.-3 -88.-65 -1p.h -h.-3s -1y.-7 -p.-44 -21.-46 -9w.-45 -5m.-3x -28.-n -54.-74 m.-7d -1i.5 -21.-3x -cr.-3j -8e.-r -72.-6o -1u.-f -6k.-6s -6f.-27 -32.-4q -6r.-1l -s.-41 -5t.-4z -22.2 -6.1e -3o.-33 -4p.8 -1m.-v -x.5 -1g.29 -1z.l -23.-z -1i.-29 -34.1 -20.-6f 1o.-4i u.-a -2o.-4h -2l.5v -3g.-5j -24.-x -1e.7n 1m.1i -46.-27 1j.-7b -u.-13 -39.-5 -2k.1i -1f.-k -9k.2j 3.-1y -2d.-25 -1o.-v -1p.c -3a.-1t -v.-3 -a.z -1f.-s -1b.-44 8.-2a -4z.-55 -3e.-p -6r.m -38.-2j -3z.-9 -3w.-2x -m.11 -1.-17 -1s.-1a -o.j b.-13 -bo.g -ae.2w -1g.1t -1o.-l -12.1l -3o.-c -28.t -4a.-3a -2q.20 -i.-1a 1y.-1o -2b.-3m -1s.-8 -k.w -1f.-14 -1f.k -3y.-v -13.1q -1w.-d -1d.1i -16.-27 -2c.1c -p.-2 -3.-11 -5n.1b -3j.-1f -1g.w -3a.-4p -3n.-z -2n.1e -4z.l -9.1l -10.t -1k.8 -u.-v -14.k -3f.-1i -1k.1n 13.x -z.5 0.14 -14.-12 -1y.16 -1o.-q 0.-25 -2x.-11 -12.1g z.1u -x.18 -s.-n -u.-3i -2h.-x -1x.y z.2c -32.15 -7.-2i -2b.-2k -1f.j 2.1s -u.k -23.-3b -17.2r -1s.f 9.-19 -t.-c -x.-28 j.-17 -l.-48 -21.-1w -3b.-p -7v.10 -ac.40 -3z.2o -q.2n -21.-10 -3g.s -1n.1s s.10 3.20 -11.4 o.2l -34.-29 r.1d -20.o -2k.-19 v.18 -m.-9 -6.1b -11.-1q 5.-2f -o.-6 -o.17 -16.-10 -b.17 -14.-32 -w.-1 -b.-2d -3d.-1z -27.-2u -z.-b -c.r -1w.-2h -3u.l -1w.-94 2k.-am -2.-6w o.-26 4g.-5s 3v.-8m 2h.-6t 1s.-9l -r.-4j -5v.-59 f.-9b -46.-6k -1z.-9q -48.-88 3k.-bx -3d.-7e 1m.-bt 3v.-84 -u.-gx 74.-ba -a1.-iy -h.-ak 9k.-ah 5y.n 55.-d0 3f.-6f lo.-c6 6r.-7a 87.50 m7.-9j eh.jq 9u.0 bu.gl m0.-j 3d.4t ca.-3c q8.-10j -bm.-9h -6i.-ke b0.-az -51.-6k -9s.2l -7.-3i -25.-20 -8u.-b -2u.-x 7d.-s5 -67.-dc cg.-46 a3.9s 8b.-1x jq.2i jz.-w0 -91.-p4 2o.-h6 7e.-7x 7q.1i 7u.-9i 4z.-2l 51.r 2e.-1i 72.-a 42.-9q 8p.-o lt.5s dx.do 6t.9n 9i.2 bf.-hc k2.dw bj.6k 6a.-fx ko.-vf cm.1k h3.-31 gi.-fc dt.-b9 7.-dd -7r.-m4 8j.-dw 5m.-iy 9j.-fe nd.-6b 7q.10 lc.-l1 cv.25 iz.-la cy.-82 ka.-8a 3u.5q jr.1u j7.8q 84.-8d db.3r a4.vb 3k.h2 5k.aq -y.f7 y.4k -x.31 -2v.-1t -2c.1b -d.64 -1s.2i -c9.8k -2.1k 8z.8l -7s.hf b.es 2x.1b -4.7l -58.b5 1s.75 -ep.d9 -ai.h -1u.1f x.82 -4p.6v 39.2z 53.-3g 58.6x lh.-97 vl.9o -3u.e9 18.9n -73.76 -30.hi 4p.b1 em.-5q 59.-7i e8.-bz 8c.-11 dr.-79 l1.3k 36.-2m jz.ct 8k.-4p bi.w 78.3n 1p.-34 8c.7v 8.7r 6s.2b 9z.-ap 1p.-3e a.-4s 2i.-69 n4.-b4 8c.-1o d9.-5l 5f.-cn l.-d9 8t.-b7 54.-l 92.6q 8z.cc 8j.-5m 9r.2e 2.13 -54.7r 64.cg -h.5e j7.-3t 9g.-43 fb.3m 4c.k3 6a.3s 8n.-4y 4f.8h sd.-8u 2z.-69 4h.1b 3r.-2v t.-8p 1l.-w f6.-1d bt.1f e7.57 5i.-21 74.7x -h.6o m0.1d7 -5g.fi d3.k3 c.2c -24.79 -6p.88 -v.8x q.56 -3v.2i -5a.b8 60.gv y.52 44.2a -72.cb -25.jq 8.dz -7i.om 5a.k8 -3o.5b -ac.41 -1g.2x -84.qu -j.9d -2q.4v -19.8l -6g.9p -76.3h -3t.57","countyPts":719,"myeon":[{"n":"창수면","p":"26k04.7p92i 3t.-57 76.-3h 6g.-9p 4i.-mt 9k.-tr ac.-41 3o.-5b -5a.-k8 7i.-om 1x.-xp 72.-cb -44.-2a -6y.-lx 5a.-b8 3v.-2i 5.-e3 6p.-88 24.-79 -df.-mf 5g.-fi -m0.-1d7 h.-6o -74.-7x -5i.21 -q0.-6m -f6.1d -2e.9l -3r.2v -4h.-1b -2z.69 -sd.8u -4f.-8h -8n.4y -6a.-3s -4c.-k3 -fb.-3m -sn.7w h.-5e -64.-cg 52.-8u -9r.-2e -8j.5m -8z.-cc -92.-6q -54.l -8t.b7 -l.d9 -5f.cn -18p.id -4h.ef -9z.ap -6s.-2b -2z.141 -67.ox -6m.eh 41.86 -61.97 -6f.-q -2n.-92 -87.-3a -f8.-2 -2x.-3d -l3.-4t -4l.nf -8o.a0 0.hl -5w.ch 5s.ht 4p.4w 70.4o 8m.-13 4h.7l 7y.4c -8f.s9 2j.b8 66.2g -5.g1 -cp.xt 4.bd 2a.21 -f.d9 bx.gz 73.-s 58.j5 8t.jg -18.p7 -8k.9z 57.4 dg.-ad 36.-7c 9j.-5o 17.-6x 9z.-4w 1x.4f 54.-1x 19.-4y bc.-2e ie.-g5 24.-6v -2j.-7g 2t.-du 6w.s 29.-4b c3.-23 m.-40 83.-25 5k.1v 5z.-42 d8.bo 3g.-8c pd.-1v 2x.-3c 90.-2b 4p.3c m.7r jx.27 4u.3w 8d.-1a 3x.-52 4z.-1s 5h.14 67.aa 9t.3g 2.4l ff.-88 67.-af 9j.6x 9d.-11 6h.53"},{"n":"병곡면","p":"26bu1.7pbbz 57.4 dg.-ad 36.-7c 9j.-5o 17.-6x 9z.-4w 1x.4f 54.-1x 19.-4y bc.-2e ie.-g5 24.-6v -2j.-7g 2t.-du 6w.s 29.-4b c3.-23 m.-40 83.-25 5k.1v 5z.-42 d8.bo 3g.-8c pd.-1v 2x.-3c 90.-2b 4p.3c m.7r jx.27 4u.3w 8d.-1a 3x.-52 4z.-1s 5h.14 67.aa 9t.3g 2.4l ff.-88 67.-af 9j.6x d0.8 a1.cs jw.af 1d.8o 5z.5y -2k.gx 6a.2q bo.r6 -9s.ae 2b.kx -53.4n -7s.g -1g.6k 1n.8k -fl.n7 -88.11 10.5k -3x.97 -l4.a9 -1j.8t -81.-50 16.-1i -5w.-96 -op.-19 -mv.-e3 -je.1f -wh.a1 -at.-2p -4.-3f -3i.4 r.-3u -3e.-4g -9h.-2b -jg.48 -ne.b8 -gu.bm -gr.g0 -9w.-df -fp.-h -79.-2v -3c.-9k 7i.-j6 -42.-bn -q4.-jf -5i.-c6 52.-r2"},{"n":"영해면","p":"269bi.7pfok 3i.-u gt.-qf ir.q h.-84 -is.-17e x.-94 5d.-80 3q.-mp -97.-5z -e.-6z 4w.-q2 -3q.-f3 l8.-xk -i.-2t -8y.-60 -27.-7a -he.d -8c.-3l -11.-4u -a9.-3x -54.1o 19.-9h 73.-63 -dj.-tp j.-86 3a.-6q -2n.-9m 2c.-3v -1l.-9k 5t.-7e -5b.-eq 24.-am -4k.-g5 3v.-a9 j.-f1 -20.-4d 41.-3r -4i.-7k -80.-4m g6.-so -12.-ch -2n.-g -3e.-6p 11.-v2 7q.-3p ae.53 8s.-1k -48.-j3 -ge.-qo em.-5q 59.-7i e8.-bz 8c.-11 dr.-79 l1.3k 36.-2m jz.ct 8k.-4p bi.w 78.3n 1p.-34 8c.7v 8.7r -2z.141 -67.ox -6m.eh 41.86 -90.a9 -3g.-1s -2n.-92 -87.-3a -f8.-2 -2x.-3d -l3.-4t -4l.nf -8o.a0 0.hl -5w.ch 5s.ht 4p.4w 70.4o 8m.-13 4h.7l 7y.4c -8f.s9 2j.b8 66.2g o.86 -4q.k7 -8s.lh 4.bd 2a.21 -f.d9 bx.gz 73.-s 58.j5 8t.jg -18.p7 -5p.4m -50.9f -2x.n0 5i.c6 q4.jf 42.bn -7i.j6 3c.9k 79.2v fp.h 9w.df -98.dl -7h.2l -1k.56 -71.-4c 2t.7x -3e.-13 -79.bz -19.-1s -4y.7c -2i.-2i u.3a -41.-29 -1z.2d -1z.-3l -8c.1e -1t.-2h -5r.3r -3n.-2j -7.21 -48.-6 -8.-38 -12.2o -1u.-2p -ig.1k -go.66 -bw.-8 -6w.7k -92.v -a5.-2k -q.-9y"},{"n":"축산면","p":"266y7.7p6o7 n.-ee 33.-7v 4x.-1u u.-7j aa.-5q 9n.-ib dk.1x bm.-l8 99.-a5 80.4m 4i.7k -41.3r 20.4d -j.f1 -3v.a9 4k.g5 -24.am 5b.eq -5t.7e 1l.9k -2c.3v 2n.9m -3a.6q -j.86 dj.tp -73.63 -19.9h 54.-1o a9.3x 11.4u 8c.3l he.-d 27.7a 8y.60 i.2t -l8.xk 3q.f3 -4w.q2 e.6z 97.5z -3q.mp -5d.80 -x.94 is.17e -h.84 -ir.-q -gt.qf -3i.u q.9y -1t.1f 1l.5f -1u.51 1e.30 -9s.-3z -f.-33 -2x.1t -1.5w 55.-9 -v.ax -8h.-3r -30.-3y 1l.-6l -4s.-4n -kd.-4 -co.-74 -5w.z -m.2q -c.-40 -z.2z -3r.-5a -2q.-8v -4o.-1f 1p.-1i -4m.-52 -26.-7a -5y.-3v -60.-4 -3f.59 -14.-58 -2m.-a -23.28 1j.3l -2y.-4d -3f.2d 36.1y -5l.-2n -5u.5g -98.3o 8t.-h2 -8z.-16p -ax.-c1 -56.y -46.-j3 -37.-47 -dd.l -4a.-gj 24.-ey 2z.-2l jq.84 9a.-y 5h.-40 7s.-pt 5u.-q bt.-zc ac.-4j 1n.-gj -3b.-27 -3w.-8w b.-7e -31.-2z -e.-7c 87.-8c n.-7r -50.-ly 72.-ds -7.-4n 3j.-32 35.-hr -42.-29"},{"n":"지품면","p":"268f2.7otha do.1cd 5k.aq 0.jr -x.31 -57.-i -25.8m -c9.8k 8x.a5 -7s.hf b.es 2x.1b -4.7l -58.b5 1s.75 -ep.d9 -cc.1w x.82 -4p.6v 39.2z 53.-3g 58.6x lh.-97 vl.9o -3u.e9 18.9n -73.76 -30.hi l3.11p 48.j3 -8s.1k -ae.-53 -7q.3p -1i.pm 15.7n 5d.4y 12.ch -2b.5d -dv.nb -99.a5 -bm.l8 -dk.-1x -9n.ib -aa.5q -u.7j -4x.1u -33.7v -n.ee -d6.3i -7f.-25 -3n.4u -gu.3x -8u.hd -ep.35 -6c.40 -9l.-8 -1s.aj -5c.9k -bz.-1x -fw.8w -ab.-1z -kh.md 1x.a4 -67.-7g e.-50 -aw.-kr -8s.-75 -1h.-8b -6l.-1s -5r.-5w -bf.8 -2b.-25 77.-n2 x.-k6 46.-8p -v.-7p -3i.-61 hn.-he -15.-16z -5k.-d4 5b.-8h 1k.-78 -2r.-qn -dk.-cl -36.-o9 9b.-94 -q.-eu -2d.-4o -5p.-1q -cv.-dw -ds.-w2 -c5.-ba 3r.-9i ko.-vf cm.1k h3.-31 ub.-ql 7.-dd -7r.-m4 8j.-dw 5m.-iy 9j.-fe nd.-6b 7q.10 lc.-l1 cv.25 iz.-la x8.-gc 3u.5q jr.1u j7.8q 84.-8d db.3r"},{"n":"달산면","p":"261oz.7p6ep 46.-8p -v.-7p -3i.-61 hn.-he -15.-16z -5k.-d4 5b.-8h 1k.-78 -2r.-qn -dk.-cl -36.-o9 9b.-94 -q.-eu -2d.-4o -5p.-1q -cv.-dw -ds.-w2 -c5.-ba -2j.6f -vl.-kg -bf.hc -9i.-2 -kq.-nb -lt.-5s -8p.o -42.9q -fs.1j -bi.bl -7q.-1i -7e.7x -2o.h6 91.p4 -jz.w0 -jq.-2i -8b.1x -a3.-9s -cg.46 67.dc -7d.s5 bo.18 2c.5i 9s.-2l 51.6k -b0.az 6i.ke bm.9h 3c.e5 af.ml 6x.7e 60.f1 aj.4g -2b.c4 15.8j 7g.40 7l.-h 2q.3c 6n.-4s hv.7v qi.-p 1.2b 9w.5z bm.-19 8n.6b pn.3y 1m.-6g -25.-5f 32.-4j 4y.-1v 6t.2g 7q.-3i 4f.2i ca.-80 48.b iq.b7"},{"n":"영덕읍","p":"261gv.7p7lx 2b.25 bf.-8 5r.5w 6l.1s 1h.8b 8s.75 aw.kr -e.50 67.7g -1x.-a4 kh.-md ab.1z fw.-8w bz.1x 5c.-9k 1s.-aj 9l.8 6c.-40 ep.-35 8u.-hd gu.-3x 3n.-4u 7f.25 f9.-42 1z.2t -35.hr -3j.32 7.4n -72.ds 50.ly -n.7r -87.8c e.7c 31.2z -b.7e 3w.8w 3b.27 -1n.gj -ac.4j -bt.zc -5u.q -7s.pt -5h.40 -9a.y -jq.-84 -2z.2l -24.ey 4a.gj dd.-l 37.47 46.j3 56.-y ax.c1 8z.16p -6f.fb -bd.2r -v6.-6y -j6.46 -2j.-5z -8w.1r -4u.-6u -n1.4o -8m.4c -ai.1 -mc.-d5 -ng.-4t -76.-5t 8.-4k -47.-56 -do.-5r -dj.-ld 1g.-8u 6m.-1h 5w.3g bj.-1z 24.-aw bc.-7c 3m.3n 7y.-k 96.54 2t.-5k 67.-3l -u.-4g -55.-2i 1w.-sw -6w.-ar -c7.11 -8b.-8y -ik.-2i -6l.-8a -a9.-2e -17.-9q -9y.-cn -48.-17 -ds.88 -79.-bk jz.-10u qo.-lv n1.-u0 q.-4p 7e.-1k"},{"n":"강구면","p":"25ypg.7p6j0 28.8c -3v.6k -5i.q2 -9.bv -kj.l4 -iv.cv -4a.bm -kz.r7 -cq.bc -c7.1y -8h.5o -7c.8s b1.ev ao.i 4g.4q 1u.73 6s.o 3y.4y gs.-3c -p.8e 46.27 -1m.-1i 1e.-7n 5k.6g 2l.-5v 2o.4h -2i.4s 20.6f 6p.37 4c.-2z 9z.3q 28.-1g 5t.4z s.41 6r.1l 32.4q 6f.27 fg.dv l5.4a 3j.3s s.9v 3q.4m hq.8p 55.c9 -dj.-ld 1g.-8u 6m.-1h 5w.3g bj.-1z 24.-aw bc.-7c 3m.3n 7y.-k 96.54 2t.-5k 67.-3l -u.-4g -55.-2i 1w.-sw -6w.-ar -c7.11 -8b.-8y -ik.-2i -6l.-8a -a9.-2e -17.-9q -9y.-cn -48.-17 -ds.88 -79.-bk jz.-10u qo.-lv n1.-u0 q.-4p 7e.-1k 77.-n2 x.-k6 -my.-bi -ca.80 -4f.-2i -4l.3a -9y.-28 -4y.1v -32.4j 25.5f -1m.6g -pn.-3y -8n.-6b -bm.19"},{"n":"남정면","p":"25qfa.7pagp 36.-jo 8b.-ee 49.-ge -r.-4j -5v.-59 f.-9b -ad.-oi 3k.-bx -3d.-7e 1m.-bt 3v.-84 -u.-gx 74.-ba -a1.-iy -h.-ak 9k.-ah 5y.n 8k.-jf lo.-c6 6r.-7a 87.50 m7.-9j eh.jq 9u.0 bu.gl m0.-j 3d.4t ca.-3c q8.-10j 3c.e5 af.ml 6x.7e 60.f1 aj.4g -2b.c4 15.8j 7g.40 7l.-h 2q.3c 6n.-4s hv.7v qi.-p 1.2b 9w.5z 28.8c -3v.6k -5i.q2 -9.bv -kj.l4 -iv.cv -4a.bm -kz.r7 -cq.bc -c7.1y -ey.b8 12.7r 94.ac -f4.-7y -uv.6v -4a.-3a -2q.20 1g.-2y -2b.-3m -sc.y -5i.-5o -7g.19 -2u.34 -6x.-1l -1g.3t -7n.-3s -10.4i -43.-52 -40.4f -2i.-52 -27.2v -23.-3b -2z.36 -1j.-98 -4f.-2m -j4.51 -4p.5b -6k.s -8.6m -2y.-2e -19.21 -2k.-19 3.2a -w.-45 -2t.18 -7v.-a9 -71.-1g -1w.-94"}],"towns":[{"name":"영해면","lat":36.5396568,"lon":129.4090665},{"name":"병곡면","lat":36.59168,"lon":129.39236},{"name":"창수면","lat":36.60483,"lon":129.29989},{"name":"남정면","lat":36.31153,"lon":129.34768},{"name":"강구면","lat":36.37562,"lon":129.37399},{"name":"달산면","lat":36.37404,"lon":129.27316},{"name":"지품면","lat":36.45856,"lon":129.25209},{"name":"축산면","lat":36.49669,"lon":129.38424},{"name":"영덕읍","lat":36.42963,"lon":129.39175}],"roads":[{"k":"m30","n":"서산영덕고속도로","r":"30","p":["25zhx.7pa8g -4j.-2r -4j.-8c -5j.-w6 -2.-i3 28.-bi wg.-2zn 54.-d4 53.-8d 6z.-7y pd.-ie 8t.-8g 18v.-1ok ex.-mz kc.-1fv 9r.-hm a4.-am qp.-f0 99.-9t dj.-10j 58.-88 pt.-uc 77.-cg 54.-hf 2q.-ty 2n.-bq 4b.-ay j5.-117","267m2.7ot0a -jt.12d -39.8o -2h.b0 -2t.un -5s.iv -7z.da -s5.za -5h.bg -59.i2 -45.8w -8j.95 -pi.dr -ay.ai -c8.mb -8r.jt -9c.q9 -6i.bm -1gm.20r -dl.cj -oz.iw -73.91 -3m.6x -117.3f3 -1l.cs a.ai 50.v9 28.76"]},{"k":"m65","n":"포항영덕고속도로","r":"65","p":["25qcr.7padb y1.-l1 ax.-30 9i.1o lm.c8 8k.38 1ah.1p 11q.-eg zi.-7u y9.-fp 1tf.-dq","25yrf.7p8s5 -1o6.c4 -yl.fm -146.93 -11n.eb -18e.-1k -7o.-2s -m8.-ci -9t.-1x -df.3n -wr.kp"]},{"k":"n7","n":"국도 7호선 동해대로","r":"7","p":["25qfq.7paku 63.2d an.7z 4j.1l 5l.-1l bn.-9t 8s.g b0.-1k 3n.17 6u.6c 46.1g gw.x gp.-2j d2.5p mh.-1j 36.1b 52.56 3a.y op.-7n 31.12 5g.4r 8g.31 l8.w 4c.-1b 8b.-63 3p.-x 4w.13 69.4k 3f.c h3.-8m 4x.-1e 6g.x 9q.4r 49.8 ck.-7c e9.-5f b9.-bg 3c.-23 4d.-o ik.1y 6p.2o jf.ja 5g.2z hb.-k ga.-4s 5k.j 6k.2k ta.f7 ry.ry fe.hy 5h.4a 7r.2b o9.-q 5t.r 62.2s ir.c9 43.1m 12d.4z xt.6w 2x.-o 4r.-33 e2.-g2 ja.-ad 8l.-8 bz.60 5p.o 4j.-1n mb.-dt 7f.-33 1h6.-69 74.0 pq.69 di.1k 14r.99 tw.bj kq.en 6a.2t 70.6 p5.-6j 9t.13 8c.4t 8a.9u 3k.2k 40.t cn.-22 5s.1x 9v.aw 8w.5q 7l.c5 5x.3j","25s54.7pakr -34.-s -b2.1l -8i.-l -35.1p -8v.8a -50.1k -43.-12 -b2.-8a -6m.-2m","26jv9.7peov -34.-39 -67.-ad -8x.-5t -ab.-b6 -5m.-1p -br.20 -4o.-r -3e.-2d -8h.-a0 -8c.-4t -9y.-14 -p3.6k -6z.-7 -65.-2t -ky.-eq -tq.-bg -14w.-98 -dh.-1j -og.-63 -77.-a -1id.6d -6e.2j -nf.ee -4g.1m -5n.-o -bz.-61 -7y.0 -kq.b5 -f1.gy -4i.22 -43.a -v6.-6x -12v.-55 -mx.-e4 -69.-2l -si.9 -6a.-1d -77.-4u -fg.-i3 -rn.-rn -4s.-3f -rt.-dk -6s.-1v -5y.b -ch.49 -i0.m -56.-2p -j0.-iz -58.-2q -jo.-2b -4v.g -3z.2c -bu.bt -ck.4i -by.7f -3t.m -3j.-z","25vfc.7pavi -35.-7 -nd.7l -38.-17 -46.-4i -38.-1m -mx.1h -d5.-5q -gq.2h -gt.-w -50.-1z -55.-57","25yb1.7paxh -84.-41 -6m.-o -mq.a2 -2t.-u -6a.-4l -50.-n -3n.18 -80.5y -40.10 -kx.-x -8t.-34 -5l.-4v"]},{"k":"n34","n":"국도 34호선 경동로","r":"34","p":["261uy.7paeu -37.3u","261tm.7paww -3e.-4h 29.-6f -t.-30","267oj.7ot8s -3a.db -6.88 1a.5p 8v.gg 1x.c4 4.e3 -44.lf -9q.97 -42.6d -78.2d -28.al -3h.5c -5s.2a -5d.-c -8j.25 -b3.66 -5d.6j -aw.7b -3p.g3 -c7.ur -7y.51 -93.dx -3e.dx -3k.43 -gj.sy -1g.h9 -2k.bu 1m.1m 61.-2p 2n.39 g.2q -2n.dc 33.6z i.4r 3a.a1 -h.b0 -6j.ix -db.s6 -31.3u -9z.62 -8m.fq -b4.cf -1z.kn 1g.ak -15.9e -4q.6x -3w.2w -17.2x d.3g 29.4p qf.gk 2y.47 -3i.i2 -6y.6r -49.6b -70.kp h.2o al.ij d.7r -1t.2u -6t.4m -bm.-7u -4b.6 -7g.2y -eg.bm -53.c7"]},{"k":"s20","n":"지방도/2차","r":"20","p":["25xn1.7pbzo 5y.3s cr.2h 5d.4e 23.4k 5u.1j 39.3q 69.3e 60.5y 9q.6r ki.38 3n.5l -n.5m s.2u 4a.5c 7t.56 9t.3z 5w.b8 8z.6c 4d.x 4d.4f b.5e 3u.1v 2k.3i mv.3c 7l.5y 4n.n 3q.2s 52.1f 3p.-p 34.24 2a.-g 2l.-2v 5o.1q 3q.-2r 5f.17 92.-3m 3z.19 2y.-1m 44.1q 5.44 1s.1k 5f.-1y 4p.-4h 8j.5t el.-e 1s.-1d 2b.35 6v.-1 2h.1y 5j.i 8b.-l 3h.-27 8g.a 2x.-2j 51.-1l q.-2o 34.-1z ak.-1 9i.1v 3a.-13 7k.5l 1h.2u 2.4d 7j.89 2c.6u 2j.1z d3.-c 4e.-38 3e.-4m 4a.-ej 80.-4s 9e.-9h 2p.-4v 2x.-70 p.-aj -38.-m9 -1u.-64"]},{"k":"s69","n":"지방도/2차","r":"69","p":["26bm2.7pb38 -v.-c4 -5h.-e8 g.-60 2p.-9f 3d.-5v 2g.-db -j.-3s -2j.-4e -r.-7r 45.-76 6m.-6l 1x.-4h 8b.k 45.-1i a9.-5n 1u.-3e 3m.-33 bw.g 3z.1i 4o.-3o 6x.-w et.4a bh.-2l oe.1p nx.-4m 2i.-25 1a.-4d -4.-7w -32.-8e g.-6r a2.-61 ai.-10 36.-1m 1b.-4t -3h.-9y 1y.-3z 70.u 3f.3a 55.-10 7q.3d 4t.-n 8j.-57 7h.-6w fr.-1q h3.-cc 4x.46 6g.1k 22.7x 64.7k m.4r 7r.-f 41.83 3d.h 3a.36 6i.-4 3v.-39 40.23 5h.-8 94.4z 37.5b 18.6t -4.29 -2c.3t e.3p 2y.-41 24.-1 1f.2t 46.-3s 9r.p 4i.-1k 68.22 ca.-1l 8t.x","25uup.7p2ew 2d.2v 4g.-o 7d.-3r 2c.32 11.-g 8b.7o 65.3n 67.1o co.-a 4a.5y 56.35 6y.9 3c.3i ap.4e 6i.6w 3k.1y 5r.b0 4o.19l 5w.af bs.8i 7s.-b 3y.-4w bj.-7u 3a.-3k e5.-6q 62.3j 2m.-12 9f.8y b9.4f b3.-7s 8n.-40 5c.-5j 8i.-2b 3s.-45 bm.-61 ed.-2c 8x.-7i 1k.10 4o.9z mm.rh 2r.1c","2646q.7p3im 1i.j 5b.-4q 4t.2c ey.x 7i.-2z 54.-5f 3t.-h 9s.2f 96.-1i 6i.2d 6w.-2e 6s.-a 2r.-2q 71.5x 3q.1c 83.-3l ag.-t 4c.-2z 6p.1c 3n.2a 31.-30 88.-2z 3d.s 8h.-3o 51.f 8y.-5q 31.-16 1v.1c 2r.-2l d.26 2e.19 aq.-18 13.11 6j.-5h 21.i 77.-3k 3g.2c f.4c 1k.2n -5p.8v -8.4r 1t.8b -49.i5 o.2u -x.60 2o.a4 -2z.ak -w.ah 19.at -t.4z -3f.3j -14.9r 44.9b 6.71 32.47 19.4t 4o.c 14.1j -1n.7j -5j.7s 1y.4j 39.38 -m.bq 1o.ez 19.2e 2d.12 8w.-2r 4b.78 7v.c 2x.2h 2o.7m -1p.4w -1r.si 5u.7i 6a.42 3f.66 h.6b 2w.9c -29.4z 1f.6k 78.92 5v.2f","263o9.7p48x 50.fp -v.54 -3h.38 -bk.1a -at.3v"]},{"k":"s914","n":"지방도/2차","r":"914","p":["25w1t.7oyaj ep.6d 7u.75 t.5o 8b.-14 3r.-21 2x.1i 2n.-19 1p.3b -2.3o 5a.-3g b.3f 1t.3d -3t.69 -2y.-2 -1.3r -23.1w -4.a1 2n.5s -r.2w -33.2o 1m.4l 2l.-6c 5g.-f -43.2m h.1k 7t.-3t 2a.-g 1d.1d o.2o -34.-o -16.1a 3g.1x -11.d9 14.4g 3u.5i ho.4l qn.i1 82.-s di.6m gl.-12 6z.54 6r.-a 2u.27 8j.ax 4h.95 84.8r 39.91 h7.d6 4z.5n 58.bc 50.fw 1q.b1","25wvu.7pax1 -11.-a2 b3.-i2 aq.-9l 60.-kg 8z.-92 94.-6a 9d.-c0 1l.-51 ax.-ew 2w.-53 11.-5j 46.-5a -1t.-4c 13.-3s 7p.-22 1a.-2b 3j.-t r.-34 1f.13 1a.-1b 2h.-70 -g.-35 1y.-18 1x.-56 -am.-e6 7u.-87 -54.-6a -3q.-t 6s.-52 53.-6t -6o.-a2 3h.-4u"]},{"k":"s918","n":"지방도/2차","r":"918","p":["26ikp.7ox2e 3b.g7 -3k.8m 11.6s -4e.1t 16.58 -2n.3c o.4u 7v.40 1q.25 -8.2g -32.v -10.4v -4p.2s -3l.-f -2i.3c -3s.-1g -2z.2z -1d.-10 -9.-3q -4o.h -5k.99 -3a.1a -38.3r 0.28 39.6a -6i.6g -1t.7n -qy.mp -21.42 -2x.w -4f.-14 -16.3n -3c.-7k -3b.19 -2a.-1w -2f.b -v.-1t -5y.d -8l.4c -7k.b2 -8q.b -26.1k -5.cr -g6.iv -2b.6a -2b.h8 -75.6r -7g.ln -1.ex -24.4h 7.80 -3c.9u 1f.1o 4l.j -c.3j -3m.6w -d.4c 1u.3t 4o.11 1j.1t -x.8r -5c.3y -15.93 -34.66 -4a.3d -3p.6x -3u.1k -bp.-1h -60.37 -7s.c8 -4r.55 -2x.g -5g.-4h -8i.6w -57.b0 -3a.36 17.5s -6i.b4 b.gb -30.86 f.98","26bmf.7pb3u 13.gb -1h.hi -1g.2q 1j.2v 3.5e -4r.ih","26bh9.7pcu0 -a.12"]},{"k":"s930","n":"지방도/2차","r":"930","p":["25rvo.7pal4 24.-da 6g.-4d 6v.-9m kx.-8i 27.-6b ai.-d1 9d.-1t 5o.-6r 6o.3 bh.-6y -3.-60 3n.-1m 7p.-8n 2p.-9w 86.-b8 1k.-dp -6n.-8p -9.-3n 50.-5a 26.-75 b9.-9b 1y.-9u 1w.-3j 4p.-29 5e.o 4q.-3z b9.-49 bg.4d -11.-44 -5p.-3x 1j.-38 -26.-cv 88.7f 3v.1 b.-1e -2d.-1z 3.-1k 6r.e 97.-83 1i.-63 3h.-4c 2f.-7v 26.-2a 2s.-6l 6v.12 8r.-2v","25v67.7p0vz 3e.4z 0.70 -10.2o 34.95 -2y.4v 11.30 -z.61 5w.3n 42.6x -1z.2n -5m.-v 2k.7h"]},{"k":"s911","n":"지방도/2차","r":"911","p":["267qd.7ovv0 5e.1o 55.-1o 1r.1e 3e.-1j 23.28 1d.-2g 4a.d 2e.-1k x.1m 45.-w 23.30 2c.-19 15.-32 -u.-2m 1p.-2b 4s.77 4v.4 1m.-1i -m.-53 1m.-44 j.4n 1w.3z 7j.-12 2k.-33"]},{"k":"setc","n":"지방도/2차","r":"etc","p":["25w47.7pb4k 6k.3a 24.9p 82.2j 3v.2w 4g.c 7w.-25 7s.v bz.dm 1l.9","268q6.7pdfx 98.-71 4m.-6p cc.-8w 2h.7 a1.7a 4q.-1v 3q.-45","25xlz.7pc06 p.-4"]},{"k":"ter","n":"군도·면도","r":"","p":["260eq.7pa9y l3.bi -17.-g","263t5.7pf1k -j.-ie 1x.-1m 7r.2h 22.-2w -t.-fh 2t.-bg 3c.-6y 51.-3l 1.-6k 6n.-cg -1v.-b7 6m.-i bn.4l o0.-68 ty.ls pe.2j 9o.4w g8.38 90.-25 h5.23","262uh.7pf79 d.-69 -4u.-8 -37.-75 w.-dg -4k.-ao p.-70 -2e.-6g 8l.-8b -q.-m6 44.-8l -5y.-cd -6l.-4k 26.-ca 40.-44 -7n.-9k -64.-2t -fc.-hz -f.9h -3n.8r -6z.2n -85.7t -9q.1y -fj.fo 2.5l -4x.5r -95.5u -dk.gl","2682u.7pfnq 82.4x fs.m 2r.-4j 7e.-1f 7p.b1 41.-1f bu.2z 6o.-1q 7x.-63 b7.-7 94.-4w h5.-v 9m.-48 as.4c 5j.-1h 4g.2d cn.8 g2.-gq e.-6s 76.2t 1t.-38 99.-5g h.-9e cv.-e8 11m.-q7 fl.-5z hx.-1n b2.2w 6j.5s","26a1a.7pcus 5u.-2f 52.1s 32.2z 20.78 3o.2k bq.-7b -1b.8","26gkd.7pdf4 -1c.31 6j.3f g1.-4h mj.9 e1.5z 4u.4k","26iu5.7pdrx 8b.p 6c.a2 6m.6u 6b.2z 33.65 7z.8a","25xhv.7pbgi 3i.-9n h7.6r d5.1p xy.-6t y2.-f3 dv.o 6w.-2v 3d.-5s","26dwi.7pcm5 3.jr 7b.la -at.8p","26aw0.7pczb fb.-38 3w.db","26bf3.7pd9z 50.cc 7d.4w","26ens.7pdgz s.-t6 -14i.-21 -bd.2k -p9.fs -pr.10 -ac.-8v -82.-6 -52.-kr","26bjv.7pdlz -x.75 -90.nq -73.5y -5v.i8 -46.6d -2i.-18 1b.5i 1a.-1e -28.8f","261qy.7paiz -am.3s 1a.-h","26101.7pam8 6t.20 7b.-16","26d8p.7pcoc -41.-3p 19.-11i fg.cu","26ea9.7pbyh jq.8w -5f.gg 7o.-p","26fkh.7pctu -n.f1","26d4o.7pckn ez.11k 99.dt -b4.9s","26dk8.7pdn7 -cc.6v","25xtf.7pbz4 -1u.-1p 2b.-29 -3b.-13 -12.-3a 2k.-66 -2v.-2h -18.-52 17.-2g 3h.19 -3e.-4i","262je.7pe69 -jy.-45 -5i.-b0 -ar.3 -8v.-57 -6i.h -4f.39 -23.-5h -z.4m -3m.3h 18.-3y -1b.-49 -3x.5m -7f.-w -1z.5f","266dy.7pd8e -2o.a1 34.ap -1x.5m 4z.5f -o.6f 58.2o 2j.4q -8n.j5","264ji.7pcli -3t.-1m -4e.-8y -5f.-21 -ba.-cn 5i.-1i oy.-gp h9.70 hv.-1n 85.22 85.4s 9p.e7 bl.-1r kg.1z 5t.-ac 4w.-3p 7a.7l 5o.-5 gf.-77 ax.-m 9i.1s 1h.83 -w.g4 3f.nm","26bm2.7pb22 ea.-1f 13.-6f ei.-6s -4a.-by","26dls.7pclm 16.-ne -5y.-4f","268oi.7peuy 4l.-cq -3a.-2l -68.2o -1g.-2z 28.-7m 72.-1x 3a.-47 4p.-sq","25rjq.7pakp 7i.-4m e6.3i","2647w.7p2mf -37.8o bw.7l -m.8c -2g.3f","261vd.7paf3 33.12 -2q.-1s","25ri5.7pal3 28.-1d -17.-ca -5r.-7u","264lf.7pcwc 53.7 1g.gc -3v.3k -48.-2 2.-cd 82.-9","264nx.7pcwa 2.fe","264rz.7pdbl -bv.-7 p.-3d 30.-4","26bzu.7p7tn -4x.eh a.52 2c.30","2661t.7p22z 7c.-14 d1.-o8","261ga.7pamc 2.f","26fjj.7pcva 1a.e","26dwa.7pcm4 9.et","26ddb.7pbq0 1q.-2x cz.-35","26djn.7pdm7 -d.1i","26djp.7pdnh x.a","26bi6.7pcvs -l.1","26awm.7pczr k6.-3z","26b64.7pcav -1q.-cf","26bm4.7pc78 -fm.3j","26ch4.7pbi5 1k.-az -2r.-jq","26cbf.7pab0 -gw.-yl -29.-6w 13.-7x","267qe.7pbwy -d.-3t 3d.-6o -1b.-ek 3q.-5r 5d.-29 -5s.-4n -30.-cy 3u.-64 60.-30 2x.-5j b.-12l","26hgh.7ozvi -g3.7r -v.b8 -2j.1b -z.49 -33.-7a -3b.-1h -3p.60 2s.2e","261q3.7pajp 13.-i","261ft.7pamg -1o.m 1q.-6","2610y.7pamh -o.-o","260zy.7pam8 -k.e","25ye3.7pawp b5.-ry 9s.-4z","25xzl.7pc44 1k.-i -7q.-4i 50.k","263jd.7p7al 68.-3p 1x.-9d ew.-7k","262z2.7p6xk -n.4j -eg.-5d","25vi6.7paia 57.-w 4d.-ba 3d.-10 2s.-6v 90.-1y 1y.-b5 hx.i 33.-9d 3h.-2a -o.-4s 32.-29 3.-4j 53.-27 -i.-6a","25rd8.7p9z0 -2l.-u -a8.-e4 -2a.-8l -t.-pw 49.-ha -1u.-4l -4p.-2m 1a.-mc","25qk8.7p9t3 9.2f 8o.-ha 1y.-hk 1u.-1l","267kf.7oth2 14.ac 3r.r -2j.6h 1v.3i 2a.-g -9.3i 56.84 -l.36","2672z.7owds 3a.54","261yg.7pag5 g7.8p fm.2i 7c.3g mg.vr 6l.5r","268qo.7pft9 37.l 2r.4v 3y.-31 63.3w 1v.-18","25qim.7p9ze 1v.-3w","260zm.7palw 2.5","268qo.7pepw t.-1v","26bhm.7pcve -t.-5","26bm5.7pc8c 1.12","26auo.7pd0t 13.-p","25rd3.7p9za -c.-8","25rdq.7p9zx -4.-j"]}],"rivers":[{"n":"대서천","p":["260pa.7p5au op.-mo l4.-2j aa.2i 9i.n2 5l.8s"]},{"n":"송천","p":["26g5u.7p6n3 33.6p -23.3w -h3.v -6j.37 -3r.44 7s.mp -54.5n -d5.23 -fi.-43 -hu.2n -db.-q -60.-43 1k.-hx -27.-3b -33.g -6z.fi -6q.ag -3h.r -8o.-6v -88.-2l -9s.4r -5k.6r -48.ca 2b.ez -5o.45 -9e.-23 -44.3z w.8l 66.bv 1f.9b 66.fj 3b.30 13.7d -3c.ik -8l.8n -2p.6x -25.c1 2o.i3 26.4a 87.6y gz.an 3r.6o 1x.9k -6f.j9 2k.72 75.2v if.r 9q.aj"]},{"n":"오십천","p":["2672g.7owaz 31.9z -4k.56 -d4.l -9g.2u -oa.cb -3g.3n -4g.cl 23.d1 -25.8x -7d.fu -f6.5h -38.3n -3m.ay -9q.g5 -5v.n6 -4c.8k 8.gg -2y.bk 2y.34 3v.-2u 3a.19 -2k.im 43.5e 38.ft -42.2y -ae.8 -19.1z 12.5a -1a.5t 4f.2j 8v.16 1e.1z -u.5u -dw.85 -4g.9a -1l.cz -2r.2v -bn.34 -14.4w as.bi -j.4u -97.1s -8o.-3l -bw.4d -7j.n1 9q.kg -14.53 -ks.eo 2q.a7 58.4m c9.3j 9k.-6 bn.fv -j.55 -4x.9k -b9.7l -4c.6t y.8j -2g.ey c8.ak m.8l -2n.52 -8r.-25 -64.-fc -aj.-4e -6k.l -8e.iq -5d.3q -gy.-a -9o.6m -4v.72 -5o.fs -3a.4e -g7.a -5z.-40 -4o.-6z -71.-28 -gl.e3 -jx.52 -3c.3h -3t.8j -5f.3c -nn.-5v -bo.-z -24.2g -1e.6l 3l.7h -4.59"]},{"n":"축산천","p":["267l3.7pbs9 2i.1v 6.5v 24.17 ih.-ad ot.-15 4u.1r h.br -1l.60 4y.qn -5u.3w -3y.6j s.ar -3s.7z 19.6e -14.38 -7s.45 -94.-2s -1k.4l 4w.8p 53.3l 69.-3g 19.35 -cm.hn -f3.a2 -3j.7t 1i.3e ac.6s eb.-3 5b.1p 3x.6y -3c.a6"]}],"lakes":["26a3s.7p9as 35.-3 95.-6v -e.-6p -2o.3t -69.-4h 26.-68 -4y.5b -4t.-5z -45.-1q 1u.-bw 4y.-4q -28.-2c -1a.-5m 2b.-8o -n.-2m 14.-2v v.14 -g.-49 -30.3y -4.4u -34.6q -y.97 -3e.k 26.14 3.1v -2c.4k -4l.-34 -3f.17 41.-d k.4s 1z.1m -1r.8s 28.i c.3r -3t.4d 59.-1e 20.28 -1l.4x 2o.-2b 3v.6j 56.i","25tkm.7p8f4 -1.3o 68.n 3r.-1b 31.-3v a9.10 7i.-78 -fj.-d -1m.k -1k.3r -2g.a -1e.-28 1s.-1x -s.-1n -2m.29 -2.5m -1g.e -f.-3y -1n.-w h.4x -3i.b","25woz.7p4n7 3d.26 -c.5p 18.s 1q.-5z 1p.-1z 15.o w.-6j 2c.-4e 2e.-1b -1.-2k -2p.-2d -15.1j -1r.-s o.28 -3d.66 -11.63 -53.k","266w8.7p84p 3s.11 i.5i 4d.-n 1q.-41 -27.-2i -s.-5j 82.-9r -71.4m -34.5x -35.1p r.2s -2x.x","26fhe.7ozpe 20.5i 2.b7 -1m.72 4h.e 1a.-5b -12.-an -36.-7p -1z.-i","263tl.7ovry 5u.-2t 1g.4q -3v.27 -1d.3s -7x.3w 4i.-8a -1j.-5j 13.-h 1t.2i","2689j.7p831 55.4b 1s.-2n -w.-s 1e.-4q 1u.-10 -1z.-2i 2k.-4n -2d.-44 q.3a -3v.3i -4c.9b","26hlm.7pcfu r.1b 3i.-13 8u.-8f l.-2j -2g.1 0.-24 -1i.5r -7r.2j -1z.4j","26jyi.7p4aw -48.-w i.-3c 5k.-aa 3g.-1u -34.6b -26.a1","25y2b.7p0l2 1a.-3u -1g.7 -3a.-5m -19.-5q -1v.4u r.3n 34.6r 2p.-9","266cw.7p1uf -38.-2a 17.-47 6p.-3w 4b.-8u -3b.95 -4k.5c -14.4q","25r4l.7p6ro -6x.0 1r.-90 56.90","26h1u.7pbom -w.1j 1c.25 1m.-g 44.-b5 -50.3k -1o.2o i.1p","25rcb.7p8dc 2t.k 28.-54 b.-8a -1a.18 -f.4n -2o.19 -z.5q","26jpw.7p19w 24.2g 31.-4t 6e.-39 -2k.-19 -2z.1f -60.5g","25x1j.7p96x 1i.1c 49.-41 -34.-3o 2r.-27 1.-31 -14.3g -3n.8 a.3b 1p.1p -2n.2x","263jg.7pd78 -21.18 0.4a y.-1z 44.5j 36.11 d.-1g -3u.-2h -2q.-66"],"woods":["268m9.7pdis 5q.g1 -5u.1q -6p.-9o 6t.-83","26enl.7pbi7 -gq.6x 8l.b5 pa.-1p -3c.8h 7l.gf dm.21 9r.-qp -2e.-ia -nq.71 -in.-5c","26cdx.7paw5 1o.-57 -ho.jk fv.5u 5.-k7","26doc.7p80e -2l.-j9 -ex.of hi.-56","26cxv.7pbgv 12r.-48 0.-ao -5w.-3y -wv.iu","26afe.7p90u -n.7r 8h.8l 3p.-zc -gn.-48 14.-al -cn.6i -3j.ep 8r.7c 4y.-5b -21.6i 8i.43","26g3m.7p6n4 -pc.k1 p.iy -1kn.40 -2b.-hy -56.-42 -fg.e0 -48.-7q -6d.77 y.-50 -dx.4w -k6.ke 6r.-lj -16.-it hr.-kf ac.36 fu.-k8 nz.-7m 3w.8n 188.-27 dw.lk cg.2p","26cxd.7p83v 51.-44 -c2.-66 -2m.86 9n.24","26etw.7p90i 79.-b -2q.-80 85.2l -35.-mn -mp.-2u -1j.7e -7j.-6d -2v.91 -x.-am -79.3e -8b.-7r -oh.58 4l.86 -7l.-82 -a4.c -dh.p9 -c8.1s -2t.7r 4g.-1i 15.ee j2.as 2h.dj 5o.-13 -1h.-7n 90.6c -br.ba -5p.gi 9u.-5o -8g.b1 -3.hq a6.-49 4c.-mf 9d.-4m -au.jw 6f.-8n vt.-5v ag.-hl -5.-d4 3d.50 46.-cg -86.-l5 ht.ix -66.17 -3h.df cv.-4t 2l.-fd -dv.-ih 55.-33 9i.ip -1u.-fc","26fw6.7p9qi -7t.4u -1w.-70 -ak.cc 3g.-bc c7.-85 1a.-b1 7y.42 -4m.ga","26p08.7p928 1v.ex -bg.-6t 57.b2 8e.1b -45.98 -6s.-2q 5j.6n -4o.ak -9g.-to -44.c0 hx.o3 -81.-1h -q.-6q -cg.5o -64.-7d 17.97 -64.2c -8.-6x -13.6r -81.1j 4y.-85 -8d.t 8v.-5w -af.-8 -12.-h7 -5k.-67 4b.by -76.5l 4m.70 -4d.-2i -2s.6l g.-bb -1c.4d -1.-4w -cr.-2y at.gk -pa.3y -2i.-95 -1v.ba -i9.7a -z.6x 6a.-e n6.-ai 6w.dz 2x.-8h 9v.kk -dm.2u 8y.68 37.-57 2b.6x 19.-51 -2c.en 5.-9b -di.3k -s9.-cs 8p.5h -6y.41 -b.bh -qg.-4z -to.5a 2b.-b1 -54.c0 -3b.-5t 1c.9q -aa.kq -gb.ev -65.-4z -kp.p0 -g0.30 -am.-93 30.-ib -7a.g6 -cg.-a7 -46.30 2j.-bq -91.bm -ew.-24 1i.-5o -3p.79 -ao.-3b a1.-cy -c1.c6 -d.-7d -f8.1 b0.-2d 6y.-b2 t5.22 jt.-ha -3k.-in cl.-11o f4.-47f hi.hj 10y.60 2b.ky 1w.-5l 13u.-9 dq.5f 1p.d6 1s.-bo td.3i 54.i7 -8j.es bj.-i2 5p.4h 91.-a1 kw.hq e3.-9k -3b.7y 5l.54 gu.9 3x.hq","261ip.7pbry -b2.h3 -2e.-5x bk.-b4 -f3.-c -je.nf nh.d4 -uv.-2z -du.d7 0.fr ky.ap 34.8l -16.-6j 2h.5s 10.-9v bb.-6h e.54 b9.-3o mq.7h 2v.8k 9f.-af -7z.-6m g6.5t 7i.-ba -17.-ew -5s.5 b1.-c5 -6h.-c4 -8u.-1u -37.82 -26.-6u 5q.-30 -17.-ar 33.ar 3c.-jc 3r.2f -57.he e7.-dg -b0.du 9l.du cn.-kz -29.-5h 7r.4w -1s.7d nb.7e -b5.6i 1.-90 -dk.4w -7r.-7c -3x.9f 89.gp 7z.-31 -5l.4a 6g.4d -m.4g -5v.-3y 4d.6q 52.-9j 79.a -38.81 dm.8c -64.7s ac.11 -1a.-88 b9.-6i -15.-8c 7u.-bs -ac.-p 5w.-8h -hh.-jq -7o.36 4b.-5t -dm.-ek -57.47 4v.-4r -cw.-bk -7c.2j -2c.-74 -5u.2n h.-5g -f7.-6x -em.39 eg.2y -40.7h h8.5w -g4.-3g 38.8i -8c.-ad -2h.7q y.-9u -60.-67 -2b.di -g0.aq hd.6k -b0.-3z","265k7.7ot0n 8g.-2p ep.-wj 6b.-1q 6g.-rw 14t.-h -ez.iu kx.3o -39.gf 6u.a -12.84 -cd.ex -j6.-1g 2w.54 2u.-58 f8.40 -qe.1li -k.-ag -2x.ki -b5.-zg -28.1da -51.-3b -3.-cv -2e.f0 2l.-oc -ic.-7a cd.i1 18.cx -cf.-7q -cv.by -qd.1g ja.-2bt ao.-s","264pj.7ovf5 -2c8.-3a8 2y.-6v 7g.3t -7.-id a1.-mj -31.-jg d3.2w 2l.-b9 7k.j a2.nd -8e.-7l -3.7c ey.i9 -1v.-z4 vl.i8 6i.-87 -7l.-54 -6v.3z -ms.-e3 -2k.-pz 8y.18 -ao.-8w -1f.-r7 2w.4m -6i.-dt eq.-70 93.c1 -z.ie 7h.i3 nh.4a -md.-hw -iz.-1fa nq.4t bh.jc 1c.-8j -an.-bl bb.-cz ex.-3d cp.ax 2g.aq 8z.-56 22.c3 -4r.rf -ec.lj jz.-kk -21.-98 7d.-kg 1g1.2e3 -2g.ba -9x.-4n -g8.dx -2v.-6n -1.7i -kb.5t -fg.1hk -oa.dq -jw.2e9","25yo3.7osoe -3n.-3n f0.58 9j.c4 -4m.-am 5v.-29 1l.5w 5t.-jw 4f.l ds.k5 i0.5b 2p.-4n -8y.-2i -ut.-172 e5.-2w -aj.-av 7j.-q 2n.-eb h2.gn -an.-h5 74.-5k bc.5o 3b.-69 6a.6j -72.43 a6.5 2d.dw -5p.-1bi gu.-4y 6u.-9x 2p.5n 46.-3m -3i.rf 80.-se cb.r 47.ew -9j.0 3p.3s -94.fs ba.-bw -2n.eq 85.-nt ab.76 26.ek -9h.1hy 2ch.3aq 1hb.-1b hl.mp b4.4w -c9.ig -7l.26 5.-6i -d8.-3o as.9b -p5.fz -cq.12w -fm.-ah bs.it -gt.fv -py.18o -1a.ek -al.-6y ej.-16a -s1.1ho k.cu -al.6f -15.-1eo -66.5h -4r.-5o 7c.i0 -23.18i -65.en 9r.bg -az.b7 -ak.-1o 6q.-9q -6l.30 -5s.-a9 1h.-1cr -bi.-co -8v.1f -7m.-gp 4u.ff ai.1d ap.ew -3k.sk -72.-1c 75.6t 21.jv aj.ka -hq.gu -63.-e6 -ia.-bp -re.-119 1j.-ey eu.-sa -lg.12h -bf.-qo 4i.r8 -nz.-m -4w.-bu -2e.6e -g7.-f 8f.-w1 -89.77 -4l.ib -3v.-9m -2c.6w -fh.-a1 -5k.-r3 av.-9j -ar.6w -3l.-e7 -7.sc 5g.df -a5.14 -p3.-1xo -pt.-cm 5f.-1i 1y.-bv -e6.8v -dn.-6k -58.-af i7.-l4 -a4.-h av.-141 k2.-dv l4.-z1 hv.cq -d.k7 9e.-1h 88.7w -bb.-13g -jd.-bm 59.-c2 ed.4p -61.-bb 8p.-o 3l.-qc e.pf sq.x2 2j.-8g -cy.-9a -bi.-s1 3i.-1k -4p.-v7 da.2c","267no.7oszz -28.rj -8s.1n gr.n3 1o.n5 -5j.o6 -f3.-5j b2.7b -6i.b7 -9a.-k -av.-n7 1i.-in 4f.-29 -3w.-4c 33.-hw no.-19o","26btq.7ootz 2c.-kc -45.-8b -ay.18o -8w.dh -f9.5q -48.mu 3k.ba bf.5b -bd.-2a 22.aj -6v.7m 5.-jl -3q.m 3m.-9y -8s.32 1.a0 -3p.-8u -9c.l9 -3o.-7z c1.-dx -dh.11 -6h.-7k -al.bb c1.qw -es.-of -146.n6 -ap.188 77.62 -8m.-4w -4d.kx -7l.5u aq.ut 9k.-14 -7e.aq 62.15 -7e.161 kb.-5n n6.7o 1x.-n3 -88.-d5 8j.87 -1h.l6 4u.2b 3s.-ya -e5.-rn 6m.2r 2r.-8u -20.by bp.h6 ap.-ij 1i.cc -bv.c4 17.jx di.-e8 2r.4a fu.-be -5.-bx 6u.-c1 5c.20 -bb.-a5 k0.83 pn.-11s 1m.-ej -l7.50 -5w.-99 -8c.4g -8q.-72 -4y.3x -1u.-69 -41.hq -6.-dl -4p.7 -4i.gm s.-f3 -62.-6i -2q.k1 -52.-6z 28.-d3 -60.ax -n7.-4d -4p.95 -6k.-25 b0.-ar j9.-58 -28.-4j 63.30 w.-8c ht.2p 59.-5u 27.9q i3.4m 6o.-i2 -3k.fu u0.9n 50.-5d -39.-7z -gv.-fc pd.kr f4.-yq -64.8r -c9.-2o 2f.-ie -83.3y -1.77 -66.-49 -9u.6f u.-d7 lb.-2z -5y.-bf -az.-2v 8x.3 13.-a9 52.90 30.-8c -1p.h6 2v.-45 2a.63 bq.-jl g8.7t 1k.-jc -4s.-9y -8u.1o 5g.-5k -80.-cq -1i.-yu -e0.-4h 3f.1hz -ae.-4z 91.-a1 -5h.-e3","266j6.7owxd ju.-2v 6e.-kf af.tr -45.-v2 7s.-63 82.7b -4r.-8p 3d.-3t r3.-8c m9.6q -8g.nl -9r.9v cx.-7q 6r.3b -87.p3 an.dh ln.u 6q.k9 9a.-6x 90.5i 1u.k0 17u.-2j ew.-h5 27.5z vd.-e5 43.m 2o.md -m.-og 9x.-38 6s.7p r2.-dq fi.jo q9.-aa 31.4i hi.-cv 68.-dc 6c.-1p j.89 p7.-fi 4i.r f.ba bg.-36 4r.-9i 8y.4b -27.4l ay.-14 2y.ja -63.6w 4.b4 80.1w -2b.9f -95.51 -dd.-34 -gs.12h -15d.kk -cb.-2f -1e.-9q -n.9h -bq.55 r.-qk -7f.-l7 14.p4 3m.-1l -29.vb -gt.9q b.9o -ey.g8 -56.-3y 42.6s -a0.-42 5q.ef -88.-44 -6r.-iy -e9.-7j 4h.ex nh.sv -6y.8y -99.-cq -e6.-3j ii.cl -2g.8a -7o.-5 70.b8 -db.1a 2i.5b bk.-5c 30.5u -6a.zv 9h.3f -47.ca 7y.6m -n.8j -9l.le -mt.8p 55.-ew -22.-is -cc.yr -4f.3n -88.-az 2a.j5 -ac.j -gn.-pv aj.vs -55.8a -5k.-4y 3c.kd -85.8l -4y.n5 -9a.2z 8s.3i -bd.-4h 88.hh -50.cv 3z.eg -2x.9y -6y.b 5o.2c -aa.hp 8u.fm -8f.3e -93.-12i -43.39 -63.-76 d5.-1rn -bs.k5 -36.-5o -9a.3c -3i.-7n -9n.2x -2x.-7k 2b.-fe -8b.-do 8f.-fl -b7.-ba 11.-hz -58.1k 7w.-me -4i.-5e 4v.-pq -3l.-7n 6v.-ij -1h.-hc cu.-ti rx.-io jy.-36 gp.6i -2v.-5x 5b.-60 -9k.6y -9y.-81 -j5.7n -2.-7f -ic.fd -1t.-6x -1z.b8 -bm.26 -4z.m4 -2l.-63 -i2.7a -51.-50 2w.4d -oj.-1y -td.c0 p.-cd -49.bn -35c.73 5q.-90 -bb.5n -e.-7r -av.-69 d2.-fd -71.-lo 1z.-gn -9z.-17 2m.-hk 6k.-co an.-1q -8v.-22 g9.-145 iy.75 -g9.-c2 j3.-l0 9n.2q -8l.-45 9z.-13c q7.-if 7h.i2 -5s.-hk","26lye.7pda1 -4g.d5 -ko.ej -a6.x7 -4r.1s -5u.-44 6e.-dp -7y.cu -k8.-42 ev.-oq -gj.mp -wu.-uf 5p.-b3 cr.-4j 7j.-ib 7m.3f -2l.-4d ag.-5t 4b.-gt cs.-6m gy.-13 6m.9j 6s.-1e -23.-74 91.2q -6k.40 87.w 99.tl -4k.5s","26fq3.7p91u 13.d9 -ea.al -14.ew -12g.zj -78.-4t 5f.-81 -bp.3u hn.-p1 f9.-6p 4d.-g4 61.1t -4a.-5w 4o.-7j ak.-28 -9k.-1z 71.-6e -9.-92 -64.92 9.-tb pn.-5p -4u.-7m jg.-8h -jt.42 -3d.-cc mu.-da -2h.-fo hd.10 cx.9u -x.cr 7f.-bn -2g.-7v nc.-1f 2w.-az gg.-cl ce.69 -di.4he -cw.va -1k.qe -fn.f3 -7l.-6r -he.4f gm.-bs -ep.6z m3.-1hr mh.-9o -12.-7o -he.40 -j9.1ft -fp.mx -34.-8l -4b.ap -jg.-a9 p2.-10s -gw.en -6z.-dn aq.-c9 -lk.ef -5x.-54 -aj.5r -ab.-3h ug.-j4 -l9.b1 -g.-5u -20.6s -18.-5h -4h.7x -20.-57 9.6a -3k.-4o t.5a -uy.gl n0.-if f.-7p b6.-2k -bh.1h 30.-64 il.e gu.-cz i.-6u 4a.2o -4w.-4a -96.fi -ip.2c d2.-fo m6.-7f -br.-t kg.-8n -43.-1m 6a.-gq -6s.p -5y.-99","268uz.7pehy -7n.f1 4y.73 -dw.35 1z.b4 -74.-6r -5y.ch 15f.-8d -6g.3l 6d.ep fs.1s b5.-b5 eq.34 zv.-ch 5y.5m tk.1i -2i.-5s 71.1 79.-ab -6r.-eh 1t.-bj -48.-4y -49.80 1u.-d8 -4q.-1y -31.9g 1p.-a6 -6j.-35 -5h.8n 2n.-ay -b9.47 -17.-8g -bk.j6 4n.-gg -v3.-6v 6c.-iy -cd.31 -1z.fq -1k.-ee -5h.-i bk.-4z -1o.-8r -em.b cw.2d -4i.6e -i9.-e0 -6o.-1 9t.7v -1o.93 -2g.-9v -b1.-40 9q.o2 -ct.-m8 49.6u -87.96 4o.6s -dd.97 2b.95 -58.-7l -da.ml cj.13","25vnw.7paa4 -9d.-3b -3g.-pd gw.-nz 7m.-mp 79.-48 -5n.-v 71.-vr -hm.1le -gf.iw -5e.-7k u.aj -4p.-6t 5e.dl -6n.5 df.8s 13.dw -4j.8 7w.2x -59.jo -8u.-6c 29.a6 -ku.1z -31.-n1 7m.-gg -la.8f cl.3s c.kl -yn.-16 2z.-qg -8n.3j 3i.au -5l.dc -r9.-5l -44.5c -71.-6z 19.-78 7b.-1h -62.-4e 6o.-bj gy.9y 1o.-7t -6o.-33 i7.-ne 110.-oc -j1.9b -b9.-a3 sl.-5i ke.-yd 9u.-25 7b.a0 5g.-4c -kh.-5j -g.-8c -ae.-9e mg.-yp u3.-ai pa.-o6 cr.-rn e4.6x -f.kw 70.lc -90.7u dr.74 ey.-e tw.-vf -3s.48 ie.ct -js.a1 d6.-34 4b.6v -90.9v 3l.cv 6z.-64 -1j.-nq 7l.-5u pf.63 lz.-l4 p0.-as c5.1k he.ew g.rd -6q.l3 3g.aw dj.7u 4e.ki 7w.-2o -7c.m0 -85.-6c -2m.4o er.11p -rl.-98 -cf.bc -6v.-cs -1z.a9 -cm.5z 29.-bs -g4.6f 5m.6n -71.ob -10g.-q rx.-117 -4n.-86 -hv.w3 -b1.24 3u.6b -3u.6f -9t.1a -5j.-6g 39.dw -al.-1s 5m.-d1 -rr.vw b1.-nf h9.-a4 -1q.-bq -4r.2g 3a.-dp g2.-gr -10.-6t -b6.-4b 2h.a9 -75.-i 2o.-105 -75.ng -b9.9w 9p.65 2o.n4 -7t.by -dl.-34 56.aq -94.36 2z.67 -7k.12 3t.3c -5i.9z -11.-50 -6k.3h -1o.-cq -6h.al -4.-6w -3l.6r -4i.-66 -3v.d0 -dp.-1j -1w.-5z cf.-6g 2b.-3o -cv.3 fo.-b4 6l.-p0 gp.-bz o5.-129 -201.2fu -8x.2 a2.fi -cy.aa 5d.-91 -6u.3c 3.-6n -62.7v -5b.-4q -eb.6i -7f.-8w aa.-my ew.23 d.-7z m7.-f3 g7.-rm bp.-5s -ce.3o i.-bw -67.z hk.-fc -ab.-12 -88.cp -3m.-2a am.-qu -da.dz -aj.-h3 -1u.bt fw.oy 4f.mv -f6.1l -r4.p1 -2o.-4p -9d.f4 21.53","25tx1.7p15a -18k.-ia -y.a6 -ax.8k -z.-it -109.-mt -dt.21 -br.-9l -bj.bp -i1.-7r a.-b0 -cs.-nf 4v.-6n -4a.-4r fr.-51 -1.-ab -5k.-o 9d.-4o -8z.-15 2x.-45 -4p.-2a -5n.7e -25.-56 rp.-16i py.-9u 4w.-bc es.-29n -t.-ai -fe.-lw dt.-em -z.-jl 7o.-bz ns.-bq 2c.aw cp.-cy ao.-k ke.-10t dd.71 -3u.cg bw.8q -q7.nd -zh.1dn -1t.zk -f4.ao h8.-7e 5f.114 -h3.va -6y.10i -l3.wj 3h.4v 31.-fc bu.-aq 2g.9z dc.-re 8q.31 -bm.-kj 9s.-dg -1l.-8j 76.-1g 4l.-ap 2t.eq he.62 -4f.q 6l.5e -1v.bs 81.16 -35.d3 6p.-4a 5s.90 2w.xx 9f.-2r 68.al -5.7t -67.2r 6u.89 -7d.70 6i.4l -3j.72 7g.en 8a.2w 1x.ld 9r.-15 -53.52 85.hb -1u.cx 7c.7a -70.bm 6b.bj ag.3q -io.4r -6u.-6n -db.x -al.-k1 4.-c8 -89.-6f","25qw0.7p6rk -8y.z9 6u.ed -2c.v9 -a6.a4 1v.-ce -77.ef -c3.-r 7.-9i -bx.5d -r.-9u -66.2e -4a.-bd fq.-hy 3n.-10f gl.-g2 -2x.-8i -hu.7w -6o.c6 c2.-4o -7d.15k -em.jk -39.-ou -4k.1ag -5u.-4p -8.6s -4b.-1j 7c.aa -c1.-ip 2u.-9z bk.ej 1q.-ij -92.-22 5v.-c1 -56.-1f -22.73 17.-4k -e9.-59 43.a5 -3g.-6f -eb.-17 -12.-f4 h6.-185 qe.-3l 1q.-9r -pb.20 -c3.i9 -gb.22 1v.89 -73.en -63.-1i 1b.dd -e5.16o -7o.-5t 5q.go -e1.-3z 57.-93 -bu.55 -4n.-69 f2.-35 -1d.-8g -dn.7k 23.-8d -3x.7t -31.-4f hw.-hf -hk.2a 6y.-4u -5o.-5l ny.-vs -tt.w3 1d.-ck 16d.-1wk h9.-4z -ih.u -bt.nz -sl.sg -c.-xt 9w.-eo pn.-d2 -w6.4j -do.13h -7w.-3 -5v.d2 2w.-f7 -40.5o -lz.-e9 -10.-i2 5o.-du xa.-2m 7b.-cp 9t.-m -sd.-s 71.-i8 -e7.cp -7y.p m.-6e -aa.eu -1b.-be 1fv.-2wj b2.5d 3n.-7t -1e.-nj fp.-pv ii.-1od 78.-2u 4i.66 -2w.5a a4.-1t 7c.-bf os.2g -4e.r1 e7.-7r 9y.d5 -7a.7w 80.-2 3q.8u hr.8f gn.-c8 x3.pc hb.4h 7p.ky f3.-ee jj.eu 88.-56 bc.48 i8.rq -y.5i -6u.-23 1x.a8 nl.57 fa.-3t ib.ug 57.-5s -6s.-96 e9.14 8q.d4 ok.4m 8t.bw 3h.gy -gc.31 -3w.eq -8x.y 77.1r -a.82 -o6.oh -v0.93 c.-9x a5.-cp -ad.8w -6h.-e9 -29.ge 5p.u -e.e8 -ka.u4 87.jp -er.s1 -kz.7l 4g.-8o -8d.bb -2a.-4r -d9.eu w.6u -6g.-9c 5e.af -86.7u -60.-ek 35.-h2 -81.82 -6s.-54 76.-k1 -4v.3c -80.gq cg.an 34.mz -98.8t -3s.-au 1c.b9 -88.-17 -6.cs -6u.9w -7p.-cy ad.-fe -a6.7v -5d.-e9 dy.-mo -63.3d -1b.-8a -88.rj -q.-j9 -8u.-6z 2m.-hr -5i.fx 8x.9f -f.h5 61.ay -61.m -3k.a1 -50.-2r 1q.ah -dt.-g0 1k.-1g5 a1.-md -bd.ap 4i.-1zv -8r.11z","25ran.7pakl -ax.9g -b0.-5e -3u.-9e 2e.-kr ao.59 -16.-7y -5x.1d 7n.-eq 8b.d3 -6x.1d cg.94 -4x.2v 5o.3f -2g.cb","261aw.7p4od -ca.6z -b4.-sz -1u.9a 81.fw -jv.f8 -jx.-3g c9.-1mm -bw.fw -24.166 -cc.-78 1r.-ew -jd.-gp 45.-dw ak.-3u -ap.2l -1v.-6i 7c.-q4 -3n.3z -7.-cd -75.1mo kn.ng -2q.51 -t7.q -7u.jt -a1.-27 -75.-jp 3w.-q3 -90.-mq gr.-t5 -5d.-1f -dc.jz -ch.-bs -wf.2f -c.-ak -kr.-4h -6w.5o -7g.-7r -14.-5p 6b.46 2y.-9s -fi.-9q 6x.x -3r.-6x 3x.-7r -9o.-6s 7x.-p s.-lq d0.-ar -e9.5x -44.bo -3u.-l4 -bn.-g -14.-ji -f3.-fs 26.-7c -4t.-4n 7i.-2z -72.-d0 5q.-1z 3m.-gx v7.4 1oq.t1 k4.1jo -3y.-d 41.er y2.ed x.cn 1t1.8j qt.17g rt.lx 5q.gs -1x.bd -or.ch -63.-b8 59.bz","26371.7p199 h2.-kw -14.-ah cr.60 50.f5 -2d.ep 9g.-h -1g.en -5b.-46 -19.5e ac.iy -7j.-56 6c.8w -gc.b4 3s.7b da.3n -8w.44 -6i.-6c 2p.9o -6h.om -20.-93 -as.2l -98.-dt -bf.k1 gu.9i 78.g1 -oo.70 -3r.6h -k8.-nb -4c.-qz dx.-116 gd.-8f -44.-fs 5c.-4u -3w.16 4z.-kr 6u.-5j -k.68","26qq1.7oxqd -d.-7h 59.-1w n.m9 3o.-6n 5v.8i 46.-8a a0.45 2o.f0 -4p.5c az.1i -ei.as -2x.lj 9x.-m3 8r.-z -j.93 5i.-7x -4c.9v gy.13n -a.fu cr.4w -29.fe 8n.18r -c3.3m by.2x -4z.eo 2r.br -86.35 49.1b -2i.he -i1.1se 24.pf -55.5o 3q.-5z -71.-3h -5b.ec ja.-20 7w.-dq -dg.ql -7g.65 -dj.-9f -61.gm -8j.53 -135.-im 18.gj -4k.-r g.-cz -71.pr -8j.2c 4q.-gf -87.hb 1g.-kt -9r.ac 4c.k1 -5w.-eg 46.o0 -8x.-hk 3e.-9o -43.4i 1k.-4y -3v.n -o.76 9n.i3 -66.-99 -9a.29 6d.-4c -3v.-6d 32.-c4 -54.i4 -6e.-7n 37.-a7 -7j.5t 7y.-jf -bc.-u 1f.-lh -bh.-nk 1fy.-5qx 7v.-ca 4v.-ox -35.-cj d9.-3z ih.-12j","26nxm.7p7mw f7.-cf 1n.gh -ao.-x 4r.al -9m.af -8n.-hg 7c.-6p","26n7t.7oy9b 8c.-9b -44.-9h 5o.-en -3d.90 4w.-3f a9.hm 5l.-40 54.5m jg.-cm h3.ek 4h.-34 1a.b6 89.10 73.rl -2s.zg -1il.5zr 7x.16f -g8.dc -4y.-2a -2e.d1 -8g.-bf 3i.9w -4g.-47 -ba.5u t.-14n -19.hw -8o.c6 -hs.-d5 -4v.-7q 65.-2a -3.-6v -6f.1g -18.-ge -3w.fe -4e.f 8c.hg -fp.4x -1e5.-8 -1g.-eu -8n.-79 -nk.p -go.-by -78.-l7 -96.-6r m9.-h -11.-5q 7v.-1k 6m.bx 2l.-bh 89.c5 -1h.-c0 vl.-4x a.-87 -mg.9v -8w.-22 27.-5y -4s.3j 7v.-fz -2v.-df 6u.-ig dv.-8q 1z.-9d -kp.kr -1b.q0 -8t.8z -1d0.ff 3z.-bt fv.-36 60.-af -ev.6g c0.-yj bz.-g5 -6y.-bn 2b.-13v s0.-w8 5u.-2a 8a.85 ai.-65 -e.-cz -76.d4 -b8.-2j 4e.-6y -5y.37 c2.-md b0.1z 1w.-7z -a1.c -at.al -5e.ip -tk.qj -91.-p0 41.u1 -70.s6 1v.e5 -38.g8 -1d.-53 -4y.45 2x.bj -9v.s5 -a6.-mt z.-11m -6s.64 7d.gz -h.us -88.53 9z.8i -3q.5z 5d.-3w 4k.59 -5x.ci 3q.a2 -1a3.e0 -85.-me -45.l0 -l1.br -28.8t -7c.-4v 74.-ik -45.-yb -71.1c5 -6o.-h6 -qw.-4p -i6.4n -4g.-cr 7h.-iw -8r.-8b 9b.-u3 g3.-c8 6w.-j9 -3g.-8j -4k.qa -on.to 2w.-14b 5q.-20 fe.-1f5 k2.-j7 -65.-9v c1.-20 fw.-ge de.u 13q.-jg 8k.qg -4q.fj 5v.11 1h.-m1 -9j.-m3 gb.-118 73.4m nv.-ar -ca.-f3 cg.-qi -5a.-ga 6t.-df 8q.-u os.qu 1c.7e -68.-3w 2u.69 7l.-b 6p.g0 20.-98 22m.h4 fx.nz -7t.2g 4s.5g -ak.13 1k.bu -d6.1n -23.dq 4a.-bn cr.-36 -1h.-a0 a7.-1p -4y.-7b 8x.n 2g.6f 9g.-2m -7r.-8u bd.-59 -3q.-e0 cx.2b -7a.-7u","2674s.7p9kp -7y.-4j rt.11c 31.d0 8j.47 -e9.oy -ci.-1t 24.-in -6p.ai 9g.f8 -7m.b1 -u7.-3v 4z.-vr -73.la -6a.-78 -ha.-1w -3.-a4 dq.-6z -ej.-19 fx.-61 -dn.1x 8p.-6i 3w.-j0 -66.2n -7m.-6q 38.-7r -6b.72 1t.-na 1gb.-wq jd.u5 -6i.ma -5t.-6z 49.-5i -8l.z","2671f.7p8f9 -98.-6a 37.6n -68.-1u -by.jx -ma.5z b8.-ow -ab.75 -9z.q8 -77.-7r 20.-12e -5y.pm -l4.h hm.3v -4r.56 78.10 7f.f2 2i.8x -4x.0 6o.ox -8z.83 at.-4p 23.-bd 5p.3l -d2.jq 1w.p0 -r4.-50 10.-6i -up.o3 -fd.-iy 8f.-51 -9c.-6 4p.-12 -13.-8h -72.8l -2y.-58 4k.-y -6u.-6b 5v.-z -y.-c3 cy.-7j -d7.4d -3f.d2 -90.-1w 76.-53 -3j.-1i -4m.7j -71.-23 d9.-fv g2.-2k -49.-4y -ej.10 -f7.o6 -8u.-4g 6o.-9c -hq.48 4q.-6x cm.-j -5l.-4y -fp.99 j1.-ir i6.5r -7e.-3c -c.-a6 bz.8z -2x.-4y n5.-c9 -1u.-k3 -8k.-81 -cs.5z 6s.-jm i0.-g7 -l.-gw 7p.o2 c1.-19 -2.-6f -8s.48 3t.-47 -54.-89 8s.64 -9o.-8w 4q.-4g -bs.-2u 4f.-a5 kf.-7y b1.3h 78.ec 2j.-5m k0.1b -5s.-7h -c1.2r -5j.-8k -l3.-1x rk.-iw 8k.-8x -4g.-3h -tj.pm -p1.c9 -46.cs -f1.-b8 7e.-s2 p8.-gx 1r.-fw dn.-dc -9x.21 -ai.ot -d6.9v -5k.-n -2l.-cx -3e.31 4e.dp -bs.qz -b.-ef 7v.-cz -8g.-f9 b5.-ki ds.-2f 7n.-a9 -79.-e8 u5.-m0 kf.-6t ac.2i 9j.-73 c9.6f e4.-6e hy.58 ld.-9x db.5t -f.-4v 23s.-gy 15.8o -8k.2w 4m.1d j.ft -9u.2f0 8r.py 75.1x -46.ac -6x.-19 86.c2 -fu.11p 6g.5r -30.he 6v.-1 -29.7c 3h.-3y cf.71 lb.md 1z.6f -5d.4m 58.-2l 4q.b9 -7k.7d 2l.6d 7k.-34 74.h6 c5.17 -ay.7j -f8.-1v -46.-9b -32.5t -85.-2n -5y.-cn 7m.jc jr.ce -hl.7k 63.6n -df.p 6i.3f -26.5n fl.-bb 8c.78 -9e.-2a -7n.9f 8l.-4v -n.6e -gh.ai -4v.-64 -9f.32 -9.-gk -c8.4r 5p.-6t -90.-4q 77.-k -6c.-5u 4t.-dd -4p.-25 -5p.jv -65.6i -7a.-30 -4r.-xz 9j.-46 -4s.-1b 5r.-df pm.-e9 -e.-gi t.cm -ss.j3 -my.xa 3n.-op 8g.-ee i7.-83 -bj.-23 -fx.k8 -26.-pr -3g.1j9 -nq.94 bd.-tx -8o.-jb e3.-db 4i.-aw -5b.-3h 8o.-8q 30.-h2 mv.-9a -43.-93 -1l.82 -gq.9b 54.-b2 6r.23 -5v.-4a 79.15 3a.-6f -b9.1v c.-ek -1y.de -2r.-is -q.th -3b.-17k -al.np -1c.-7x -3r.24 54.ao -6h.-5k 4c.ae -4q.hl 3i.wp -fk.gc -5w.-dn 4c.-iw 56.-1b -6w.-mw ai.-le -cn.l7 -4p.-1f -98.-te 7n.-d9 -f9.in 57.ak","268ey.7p98u -h.ah -84.6m 2y.-su -3v.-36 72.-iw 6k.mu -3l.-8d -j.jc","261g9.7peh6 1r.aj 4x.-62 -s.91 6e.-1n -2r.-ea 6a.7n -2j.84 5n.-4i 2p.4a 65.-dm -24.-ao 2h.a1 2g.-9a -7u.-4g -23.6z -59.-fm -gj.16 -2r.-78 -cs.1x u.4n -2f.-9m -aj.6a p.ay 60.7g an.-j 3u.eq 6d.-3v 1d.-a6 -4.7s","262jh.7pdz1 -7z.-7k -4g.af cf.-2v","263lu.7pdou 63.-6f -9k.-7o -5o.5u -gw.-pt -6b.6p -1o.16i -bw.e -31.cp 5f.52 -7a.f -5j.bi cz.-57 -6a.9k cr.54 3i.-7z -1m.6z am.-4a 4k.75 3z.-4b -67.-j7 9a.9q -v.b9 4d.-u -2p.-mg 49.-73 -cc.-48 69.-1k -7.-6g 7g.cc -42.an 8c.22 -65.82 c1.5p 4.-t8 6p.-2c -1u.8n 83.-46 -a3.-f1 -78.1r m.-9u","264k8.7pdhf 52.c -8d.ce -b3.35 85.-hh 69.1m","266gz.7pe3e -au.-g5 -30.6p -4r.-3m ee.-i9 -dn.-8s -5l.46 -a.-70 -49.7a 2h.-76 -52.-3q -ai.4h -82.-4v g9.g7 -ex.-7e -87.8u 6u.-2k 5u.9i -cn.-2j ar.6u -3j.dn c6.-bs -7s.8w ar.-1q -4i.6r 3c.7f -3l.3o -3n.-az -fp.30 -6y.ly e3.-a0 -39.8s -oa.e9 7y.4l 1u.-6t 5i.44 6s.-8a -28.8g 8g.4z t.-dw 74.66 aj.-24 3t.-8d 5f.3k 0.-88 80.40 -3s.-ct h0.-4i v.-6p","26607.7pfc7 ap.-5p -1w.-6p 5p.14 9q.-j7 -80.-6h -56.aq 58.3i -sj.98 7y.85 -2q.7u 71.-2h","267rz.7peqg 4i.ch nz.-96 1f.-7a -dc.-5t 35.-qk -61.4q -5n.-7k -9n.5p -1b.-6d -7h.h -n.-7u -11v.-69 -92.dp by.e2 -1b.8g 7k.-6x e.77 61.1r -do.-17 89.91 -7x.hu kg.38 21.-dw 5k.eq 7x.-6s -z.8v -ae.6t cp.al -i.7c ef.-2r -87.-hg 5m.-47 -1y.-gx","2642j.7pev7 3b.71 -9u.6f -20.-ey 6w.-97 cq.5g 4s.-b7 5c.4d -5q.af -6z.-2x -3c.7c -15.-8b -41.5k","2650r.7pdkn -75.-59 -7u.cr gp.-2t -1q.-4p","264g6.7pe63 i.bj -cd.5a 2p.-ds 96.-31","268b0.7pfv0 -b1.-2c -43.6g vg.2g -gc.-6k","26d7z.7peqi 0.-d0 -5y.-42 -az.2a -37.8l 84.gy c0.-ar","25z6t.7pcnb -2a.9e lx.6c ds.-dc -r.-87 cr.n j0.-oy -2c.-5u b9.2o fv.-9s 39.-ib -m1.2u -bj.-57 -2l.4q -dp.-5g -ml.el hn.9g -of.-8o -cx.cd 7o.c7 -c6.-ad q.7k -4c.-27 7s.tj","25xq8.7pbzo 8z.3a 3y.-58 bm.hg 6t.3u 2y.-5p -b.6d az.84 3t.-7e 3p.3l -5m.-x0 -oc.-57 -f.9h -43.-c3 -6x.-2c -x.63 -2b.-8z -bb.-5l -36.jb 6m.80","267lc.7pdc0 -gh.-4h j.-a8 -1p.a2 -ma.-3j -5z.-3x 3z.-ev -56.dz -mx.-ig 60.9z -1a1.-5t -ls.-mc a5.12 41.-4x -6u.-z jv.-f9 fo.5q -1e.7z dt.-7t ka.6f a5.lh d0.2x 93.-94 8a.bs eg.-nq am.6v sh.-7y -43.81 8w.5g -78.j8 9k.e2 -7i.ah -9q.-9 8m.3d -e3.8 3q.-5d -6x.-4g -5m.6w -df.-2j","25wmu.7pb9f d8.-a -6v.cb -70.-6v -6f.2m dh.5x 9a.-9o 44.5i 52.-bp -l1.-7x -9m.6c 5s.3r"],"beaches":["25s4a.7panb -3a.-1a -8s.11 -b6.4g -35.28 -q.2n -2g.-10 -3y.v 34.-3a 1x.1m 37.-3f 70.-3z bf.-1z 7g.k -m.1k","25usp.7pb41 9e.-3s 77.-10 1y.-17 27.h 15.-v -h.1k -94.y -96.2n -1g.1t -1o.-l","26fxx.7pdmt 1z.-1 1d.-59 -m.-y -3e.-2k e.-z -8a.-2h -9.25 5h.1r 3d.3l x.2y -y.1t","263fn.7pf4w 2n.-1j d.q -30.t","263tj.7pf56 18.c -3.-19 -2c.-1r 17.2o","266zo.7pf5p -k.1d -1o.-2w -20.-3 23.-1c 1e.10 r.1y","26dc0.7peqf -v.12 -h.-1t 3h.-54 -1p.-1y 35.-x z.-1p 27.25 -4d.4h -2e.3t","26dhk.7pedy j.2b 1y.z 34.-3q ax.-9s 78.-54 -m.-2j -2j.3t -3a.1k -cm.bs -31.23 -1j.-25 -5.s","26f4c.7pder -1x.d -r.25 e1.-3u 61.-r g.-1d -8d.u -9h.2m","25x7f.7pbn7 24.x 34.55 u.-21 -4z.-4p -z.-d -4.11"],"peaks":[[36.50681,129.25261,"830봉",830.0],[36.5184,129.43242,"대소산",285.8],[36.30615,129.292,"동대산",792.4],[36.54114,129.25454,"봉화산",452.0],[36.55274,129.28082,"형제봉",702.6],[36.60596,129.29173,"운서산",519.9],[36.64483,129.2975,"성주봉",390.7],[36.63004,129.27222,"조피산",405.2],[36.65276,129.26573,"독경산",564.0],[36.51655,129.24529,"명동산",813.0],[36.40791,129.24646,"돌시산",398.4],[36.40169,129.2824,"시루봉",393.4],[36.37247,129.26771,"덕갈산",445.8],[36.34522,129.25823,"팔각산",632.7],[36.30629,129.33647,"문봉산",293.8],[36.65092,129.35427,"칠보산",811.0],[36.27309,129.37094,"남산",203.0],[36.29513,129.36851,"자부랑산",113.0],[36.51002,129.27819,"포대산",441.0],[36.48719,129.43045,"무등산",97.4],[36.48902,129.22432,"여정봉",631.0],[36.50747,129.45109,"죽도산",78.1],[36.4957,129.39705,"고래산",291.3],[36.51141,129.4459,"와우산",65.4],[36.50338,129.41597,"건지미산",132.0],[36.49824,129.44434,"말미산",116.0],[36.3158,129.36096,"봉황산",271.7],[36.34496,129.26577,"팔각산 3봉",516.0],[36.33069,129.36408,"외봉",44.0],[36.34595,129.26329,"팔각산 5봉",560.0],[36.35513,129.37611,"나부산",98.5],[36.34899,129.37569,"천제봉",77.0],[36.34548,129.26383,"팔각산 4봉",541.0],[36.33532,129.33641,"정족산",306.0],[36.34366,129.26636,"팔각산 2봉",454.0],[36.35454,129.30304,"매티곡봉",307.0],[36.33998,129.26729,"팔각산1봉",353.0],[36.3525,129.31745,"홍기봉",395.0],[36.33596,129.33352,"솥발산",311.3],[36.36796,129.34775,"두리봉",115.9],[36.36563,129.28165,"주방산",327.0],[36.35607,129.29666,"매현봉",283.0],[36.36919,129.29599,"달막봉",302.0],[36.35729,129.37669,"나비산",85.0],[36.37426,129.39362,"봉화산",141.0],[36.39417,129.31859,"진등재봉",319.0],[36.39011,129.23583,"신선봉",561.4],[36.38912,129.39134,"민봉",182.4],[36.38917,129.31744,"윗산",271.0],[36.38625,129.28234,"못산",313.0],[36.38609,129.26625,"삼각점",460.0],[36.38572,129.23754,"연꽃봉",514.0],[36.38461,129.3731,"들온산",49.2],[36.3806,129.29767,"매일봉",218.0],[36.37967,129.30879,"봉오산",223.0],[36.40413,129.34752,"상직봉",185.0],[36.40208,129.38341,"숭덕봉",207.0],[36.41398,129.31947,"삿갓봉",321.4],[36.39684,129.27935,"바구미산",392.0],[36.40839,129.38458,"고불봉",233.0],[36.40111,129.41162,"하저봉",138.0],[36.39725,129.39254,"해맞이봉",195.7],[36.408,129.31719,"배신봉",353.0],[36.42466,129.37384,"무지산",86.9],[36.42818,129.41226,"달봉산",175.0],[36.4186,129.35029,"무릉산",225.0],[36.4241,129.40233,"천지산",173.9],[36.41874,129.39379,"덕곡봉",186.0],[36.41462,129.41411,"삿갓봉",206.2],[36.42586,129.34843,"매봉산",212.4],[36.41979,129.27278,"복곡산",242.0],[36.44571,129.2984,"눌곡봉",175.0],[36.43915,129.26594,"막고산",397.0],[36.43858,129.2803,"마고산",399.5],[36.44905,129.36522,"화림산",348.2],[36.48088,129.32397,"국사봉",516.4],[36.47736,129.42542,"문등산",134.8],[36.4689,129.2473,"삼각점",659.0],[36.53984,129.42623,"망일봉",152.1],[36.53818,129.37452,"중구봉",86.8],[36.54221,129.43386,"등급봉",166.0],[36.54581,129.43604,"등급봉",160.2],[36.54404,129.43079,"재구남봉",175.0],[36.5265,129.43097,"망월봉",225.5],[36.52816,129.36673,"용당산",182.1],[36.53897,129.43318,"황성개비산",159.0],[36.56495,129.36968,"인량대산",157.5],[36.55578,129.35554,"자시봉",235.6],[36.55448,129.33349,"댕댕이산",182.0],[36.56097,129.42532,"상대산",183.7],[36.55178,129.38184,"동산",95.8],[36.55809,129.3408,"비봉산",103.8],[36.56689,129.33837,"대봉산",184.3],[36.5596,129.24741,"맹동산",808.0],[36.56388,129.32164,"가나무지봉",257.0],[36.57553,129.3183,"벼락덤",312.0],[36.57552,129.32443,"송천봉",333.0],[36.58684,129.31824,"갈미봉",333.4],[36.57085,129.36052,"옥녀봉",277.3],[36.57486,129.39027,"딴산",37.0],[36.58201,129.37968,"된봉",92.0],[36.57167,129.24239,"맹동산",768.2],[36.62017,129.4027,"철암산",184.0],[36.61464,129.24741,"독경산",684.1],[36.62994,129.28909,"용각산",278.5],[36.6427,129.25185,"조비산",512.2],[36.62499,129.35103,"등운산",767.8],[36.67376,129.26908,"굴바위봉",0],[36.52093,129.43179,"대소산",0],[36.34493,129.25995,"팔각산7봉",0],[36.34598,129.26276,"팔각산6봉",0]],"villages":[[36.52956,129.28198,"대리"],[36.57806,129.2915,"신리리"],[36.54928,129.31596,"신기리"],[36.57361,129.37489,"각리리"],[36.55147,129.38502,"사천리"],[36.58827,129.40405,"거무역리"],[36.56964,129.40327,"원황리"],[36.55194,129.39682,"신평리"],[36.5545,129.40432,"송천리"],[36.56445,129.41197,"덕천리"],[36.54218,129.36833,"원구리"],[36.58966,129.3677,"이천리"],[36.55789,129.3683,"인량리"],[36.55799,129.33613,"가산리"],[36.58752,129.33659,"미곡리"],[36.52353,129.34367,"묘곡리"],[36.51137,129.37077,"부곡리"],[36.53177,129.38783,"벌영리"],[36.5171,129.40458,"도곡리"],[36.53287,129.41304,"성내리"],[36.54089,129.41789,"괴시리"],[36.54911,129.40887,"연평리"],[36.59855,129.37193,"아곡리"],[36.60224,129.40896,"병곡리"],[36.62232,129.40394,"백석리"],[36.61447,129.38087,"영리"],[36.64432,129.38702,"금곡리"],[36.65797,129.39216,"삼읍리"],[36.63022,129.28346,"인천리"],[36.64191,129.32945,"삼계리"],[36.6158,129.31794,"오촌리"],[36.59872,129.28378,"갈천리"],[36.63807,129.25404,"보림리"],[36.6556,129.29017,"수리"],[36.65786,129.2487,"백청리"],[36.52995,129.438,"사진리"],[36.50456,129.43695,"축산리"],[36.55475,129.43019,"대진리"],[36.59404,129.24258,"창수리"],[36.33324,129.26101,"옥계리"],[36.30567,129.31202,"쟁암리"],[36.33151,129.31764,"사암리"],[36.28456,129.32211,"회리"],[36.28586,129.33949,"양성리"],[36.28492,129.36317,"장사리"],[36.29625,129.36665,"부경리"],[36.2999,129.34527,"봉전리"],[36.2725,129.36871,"부흥리"],[36.30522,129.36901,"원척리"],[36.33342,129.37373,"남호리"],[36.31773,129.36459,"구계리"],[36.31486,129.33946,"도천리"],[36.33595,129.34034,"우곡리"],[36.37878,129.36676,"원직리"],[36.36844,129.36128,"오포리"],[36.36657,129.3515,"화전리"],[36.34589,129.35763,"남정리"],[36.37728,129.37347,"소월리"],[36.34623,129.38061,"삼사리"],[36.35946,129.38156,"강구리"],[36.3756,129.39802,"금진리"],[36.38515,129.38325,"금호리"],[36.41901,129.38102,"덕곡리"],[36.40453,129.37712,"우곡리"],[36.40522,129.42083,"대부리"],[36.40129,129.40077,"하저리"],[36.41136,129.37113,"남석리"],[36.39352,129.33648,"상직리"],[36.4003,129.35783,"남산리"],[36.40991,129.3497,"천전리"],[36.4274,129.34204,"신애리"],[36.42777,129.30015,"신양리"],[36.40333,129.30111,"대지리"],[36.35878,129.33534,"중화리"],[36.36908,129.31262,"흥기리"],[36.3759,129.28556,"매일리"],[36.35655,129.2693,"주응리"],[36.34453,129.28721,"옥산리"],[36.39648,129.24992,"용전리"],[36.38974,129.28694,"용평리"],[36.40837,129.27374,"인곡리"],[36.41852,129.24844,"용덕리"],[36.46727,129.28198,"율전리"],[36.44993,129.27691,"신안리"],[36.49147,129.27563,"도계리"],[36.43676,129.32008,"오천리"],[36.48555,129.24855,"속곡리"],[36.45579,129.3251,"삼화리"],[36.47974,129.30363,"옥류리"],[36.43588,129.28712,"눌곡리"],[36.48165,129.38467,"기암리"],[36.45255,129.41424,"매정리"],[36.45137,129.42793,"노물리"],[36.43637,129.42442,"오보리"],[36.49963,129.35081,"칠성리"],[36.50167,129.31077,"조항리"],[36.48682,129.34082,"대곡리"],[36.46474,129.35852,"화천리"],[36.46656,129.42712,"석리"],[36.48521,129.43316,"경정리"],[36.41605,129.42422,"창포리"],[36.50044,129.40292,"상원리"],[36.47849,129.40696,"고곡리"],[36.42976,129.42759,"대탄리"],[36.43843,129.35356,"구미리"],[36.43006,129.36242,"화개리"],[36.44019,129.38302,"화수리"],[36.43066,129.40422,"삼계리"],[36.47684,129.16377,"지품리"],[36.49489,129.16911,"황장리"],[36.45455,129.17825,"기사리"],[36.46813,129.21342,"수암리"],[36.45444,129.24009,"낙평리"],[36.486,129.18904,"원전리"],[36.47506,129.19302,"복곡리"],[36.42712,129.2328,"송천리"],[36.37597,129.24363,"덕산리"],[36.36138,129.23451,"봉산리"],[36.54392,129.41682,"괴시리전통마을"]],"busstops":[[36.50912,129.44668,"축산리"],[36.42537,129.43414,"창포(등대)"],[36.4006,129.42138,"대부리(방파제)"],[36.4027,129.42286,"대부리"],[36.37673,129.40153,"금진1리(방파제)"],[36.37837,129.4032,"금진1리"],[36.36697,129.3943,"금진2리"],[36.38951,129.40768,"하저"],[36.50806,129.40903,"도곡정류장"],[36.53321,129.40521,"예주문화예술회관"],[36.49859,129.43442,"축산2리(염장)"],[36.50597,129.44204,"축산"],[36.50724,129.44411,"축산1리"],[36.50945,129.40686,"영해농협(축산지점)"],[36.52316,129.40291,"영덕아산병원"],[36.49637,129.44025,"축산2리"],[36.49389,129.4429,"경정2리(입구)"],[36.41438,129.37262,"영덕시외버스터미널"],[36.43178,129.37824,"화수1리"],[36.42557,129.37621,"화수2리"],[36.44479,129.42103,"매정"],[36.44096,129.43208,"오보"],[36.45101,129.40249,"상곡재"],[36.44522,129.41764,"금미사(삼거리)"],[36.41148,129.36508,"남석1리(천전)"],[36.36201,129.35676,"화전2리"],[36.35806,129.36584,"화전1리"],[36.35087,129.37492,"강구소방서"],[36.38524,129.35104,"상직2리"],[36.37845,129.36592,"원직2리"],[36.39901,129.37093,"남산1리"],[36.36394,129.37745,"오포1리"],[36.37617,129.36827,"원직1리"],[36.38709,129.38143,"금호2리"],[36.39103,129.37987,"금호3리"],[36.36667,129.38463,"강구2리"],[36.37433,129.38471,"금호1리"],[36.38271,129.30141,"매일2리(무지개숲)"],[36.64245,129.42066,"금곡2리(폐쇄)"],[36.64246,129.42032,"금곡2리(폐쇄)"],[36.64296,129.42161,"금곡2리"],[36.64086,129.41949,"금곡2리(입구)"],[36.63849,129.41575,"금곡정류소"],[36.63841,129.41489,"금곡정류소"],[36.63856,129.41564,"금곡1리"],[36.63222,129.41635,"칠보산휴게소"],[36.63045,129.4166,"백석2리"],[36.64076,129.4126,"금곡1리(마을회관)"],[36.62658,129.41366,"백석2리"],[36.62365,129.41261,"백석2리(마을회관)"],[36.62369,129.41246,"백석2리(마을회관)"],[36.62043,129.41169,"백석1리(마을회관)"],[36.6592,129.3936,"삼읍"],[36.60614,129.41228,"병곡휴게소"],[36.60327,129.40919,"병곡교차로"],[36.601,129.41072,"고래불해수욕장"],[36.60233,129.40995,"병곡보건소"],[36.60446,129.40192,"영1리"],[36.59749,129.40393,"영2리"],[36.59532,129.40383,"영리4리(작은 굴다리)"],[36.59342,129.40326,"영4리(큰 굴다리)"],[36.59344,129.40415,"영4리(큰 굴다리)"],[36.58995,129.40217,"영4리"],[36.58188,129.40108,"거무역리(교차로)"],[36.57882,129.40721,"아래거무역"],[36.58258,129.39453,"거무역리"],[36.5826,129.39442,"거무역리"],[36.58392,129.39541,"거무역리(경로당)"],[36.58274,129.38492,"아곡(하)"],[36.59808,129.38221,"아곡(종점)"],[36.56835,129.39194,"원황1리(마을회관)"],[36.56336,129.40143,"각1리(입구)"],[36.56195,129.39754,"각리1리(대장수)"],[36.56346,129.38761,"각리1리(마을회관)"],[36.56351,129.38754,"각리1리(마을회관)"],[36.56237,129.38653,"각리1리"],[36.56443,129.41893,"덕천리"],[36.57483,129.38402,"이천리(아랫실)"],[36.58532,129.37289,"이천리(윗실)"],[36.56476,129.38048,"각리3리(마을회관)"],[36.56487,129.38055,"각리3리(마을회관)"],[36.57763,129.36843,"각리2리"],[36.57844,129.35904,"각리2리(종점)"],[36.62992,129.31269,"삼계2리(삼계2교)"],[36.54937,129.38651,"사천리"],[36.54923,129.38634,"사천리"],[36.55349,129.39829,"신평리"],[36.5562,129.40555,"송천장로교회"],[36.55631,129.40547,"송천장로교회"],[36.55654,129.40564,"송천리"],[36.62401,129.31685,"삼계"],[36.61809,129.31762,"삼계1리"],[36.61568,129.31987,"오촌2리"],[36.61563,129.31977,"삼계"],[36.55139,129.4068,"연평1리"],[36.54956,129.4068,"연평리"],[36.56401,129.42797,"대진해수욕장"],[36.56331,129.4296,"대진1리"],[36.56324,129.42948,"대진1리"],[36.5572,129.43159,"대진2리"],[36.55715,129.43148,"대진2리"],[36.5557,129.42178,"괴시2리(사거리)"],[36.55273,129.421,"괴시2리(삼거리)"],[36.55137,129.43999,"대진2리"],[36.54956,129.43997,"대진3리(마을회관)"],[36.53904,129.43832,"사진1리(마을회관)"],[36.53208,129.43961,"사진2리(방파제)"],[36.53978,129.40899,"영해로터리"],[36.54117,129.40638,"영해보건소"],[36.53228,129.40585,"예주문화예술회관"],[36.61248,129.32181,"오촌보건진료소"],[36.61254,129.32194,"오촌보건진료소"],[36.61096,129.32232,"오촌1리"],[36.60802,129.32113,"오촌1리(입구)"],[36.60144,129.32191,"갈천(입구)"],[36.60101,129.32731,"오촌1리(봉정)"],[36.59427,129.33906,"미곡2리"],[36.5376,129.40035,"벌영"],[36.53751,129.40054,"벌영"],[36.53569,129.39284,"벌영2리(체력증진실)"],[36.53568,129.39169,"벌영2리"],[36.5413,129.41345,"괴시1리(영해중고)"],[36.52123,129.44282,"사진3리"],[36.58783,129.34166,"미곡1리(양지마을)"],[36.58421,129.34213,"미곡1리(돌밭)"],[36.57927,129.34166,"미곡1리 마을회관"],[36.57594,129.34157,"미곡1리"],[36.56231,129.34249,"미곡1리"],[36.56229,129.34264,"미곡1리"],[36.55556,129.34274,"가산1리"],[36.55263,129.34526,"가산1리(마을회관)"],[36.56084,129.33747,"가산2리(마을회관)"],[36.54203,129.3808,"원구1리(삼거리)"],[36.54198,129.37752,"원구1리"],[36.54109,129.36582,"원구2리(입구)"],[36.54225,129.36302,"원구2리"],[36.50901,129.44682,"축산항"],[36.55248,129.37367,"인량1리"],[36.55177,129.37174,"인량전통테마마을"],[36.55111,129.37016,"인량2리"],[36.55006,129.3679,"인량2리(정담정려비)"],[36.51969,129.40165,"도곡2리(망골)"],[36.51062,129.40575,"축산중학교"],[36.50773,129.40954,"도곡정류장"],[36.64394,129.30691,"수동"],[36.63338,129.29673,"인천1리"],[36.63364,129.29503,"창수초등학교인천분교"],[36.63663,129.28638,"인천2리(음지마을)"],[36.63665,129.28656,"인천2리(음지마을)"],[36.63798,129.2837,"인천2리(마을회관)"],[36.59751,129.31422,"갈천1리(마을회관)"],[36.59741,129.31426,"갈천1리(마을회관)"],[36.5975,129.30337,"장육사(입구)"],[36.5903,129.31379,"신리1리(상)"],[36.58009,129.31285,"신리1리 마을회관"],[36.63788,129.27777,"중보림"],[36.63757,129.27416,"중마을"],[36.48423,129.43505,"경정1리"],[36.48272,129.43345,"경정해수욕장"],[36.65063,129.24991,"백청(종점)"],[36.54328,129.35043,"신기1리 배나리"],[36.54335,129.35053,"신기1리 배나리"],[36.54663,129.34903,"신기1리(보건소)"],[36.54542,129.34371,"신기1리(창수초등학교)"],[36.54703,129.33988,"신기1리 새술막"],[36.55205,129.32348,"신기2리(하)"],[36.47496,129.43204,"경정3리"],[36.50256,129.42168,"고곡1리(새마을)"],[36.50257,129.42136,"고곡1리(새마을)"],[36.55454,129.32151,"신기2리(상)"],[36.55449,129.32137,"신기2리(상)"],[36.56325,129.31567,"신기2리(가목정)"],[36.57461,129.30793,"신리1리(하)"],[36.57576,129.29336,"갈천2리(진시골)"],[36.53064,129.36069,"묘곡2리(입구)"],[36.53201,129.34843,"묘곡2리"],[36.52143,129.34276,"묘곡1리"],[36.51748,129.34415,"묘곡1리 초식골"],[36.51634,129.31477,"대1리 방진마을(반지)"],[36.51822,129.30775,"직동마을"],[36.51864,129.28838,"대1리(점마을)"],[36.51975,129.27719,"대1리(마을회관)"],[36.52748,129.26484,"대2리"],[36.52759,129.26489,"대2리"],[36.53075,129.26299,"대2리(종점)"],[36.54132,129.2602,"선바위골"],[36.5037,129.27545,"도계2리(회차지 종점)"],[36.50085,129.27636,"도계2리(배목)"],[36.50076,129.27651,"도계2리(배목)"],[36.49276,129.27945,"도계2리(절골)"],[36.48871,129.27828,"도계2리"],[36.48884,129.27843,"절골"],[36.47952,129.28087,"도계1리(집골)"],[36.4794,129.28066,"도계1리(집골)"],[36.47723,129.27889,"도계1리"],[36.4758,129.27925,"도계1리(마을회관)"],[36.46839,129.27957,"율전리(잡골)"],[36.46842,129.27946,"율전리(잡골)"],[36.46188,129.27928,"율전리"],[36.45995,129.27946,"율전리(밤실입구)"],[36.45108,129.28202,"지품초중학교"],[36.44863,129.28118,"신안리(지품면사무소)"],[36.4483,129.28135,"지품면사무소"],[36.5121,129.39713,"도곡2리(삼거리)"],[36.51405,129.39524,"신돌석장군생가"],[36.50882,129.40613,"상원"],[36.50996,129.40152,"도곡2리(입구)"],[36.50844,129.40086,"상원리"],[36.50803,129.39044,"부곡리 1 2 3 리"],[36.50791,129.39055,"부곡리 1 2 3 리"],[36.50649,129.3896,"상원리(황토목이)"],[36.50648,129.38948,"상원리(황토목이)"],[36.5042,129.38908,"부곡리"],[36.49183,129.39155,"기암삼거리"],[36.49191,129.39145,"기암삼거리"],[36.5744,129.29055,"신리2리(마루배기)"],[36.57664,129.27617,"신리보건소"],[36.5765,129.27619,"신리2리(마루배기)"],[36.57808,129.27173,"신리2리(신리교회)"],[36.58083,129.26792,"창수1리(방가골)"],[36.58195,129.26137,"창수1리"],[36.5842,129.25806,"창수2리(약수리)"],[36.58762,129.25444,"창수2리(마당두들)"],[36.58754,129.25468,"창수2리(마당두들)"],[36.58832,129.25122,"창수2리(창수교)"],[36.46609,129.43499,"석리"],[36.45772,129.43518,"석리(물양장)"],[36.44629,129.43254,"노물리"],[36.44125,129.4325,"오보"],[36.49716,129.411,"고곡1리(마을회관)"],[36.48794,129.4092,"고곡1리"],[36.49245,129.38482,"기암2리(마을입구)"],[36.49494,129.38019,"기암2리"],[36.49259,129.37355,"대곡(삼거리)"],[36.49269,129.3735,"대곡(삼거리)"],[36.49744,129.36707,"칠성1리"],[36.49745,129.36459,"칠성1리(삼거리)"],[36.50088,129.34634,"꽃밭 버스승강장"],[36.49734,129.35325,"칠성2리(진밭)"],[36.49701,129.35209,"칠성2리(종점)"],[36.48733,129.36723,"대곡리(대곡2교)"],[36.45052,129.40031,"매정교차로"],[36.45047,129.4005,"매정교차로"],[36.43618,129.43305,"대탄"],[36.45155,129.42278,"매정3리(맷재)"],[36.42855,129.43435,"해맞이공원"],[36.4284,129.43432,"해맞이공원"],[36.42465,129.421,"해맞이축구장"],[36.45799,129.41725,"매정3리(샛골입구)"],[36.45784,129.414,"매정3리(양정)"],[36.45477,129.40725,"매정2리"],[36.4757,129.39413,"기암1리"],[36.46272,129.37935,"화천1리"],[36.46686,129.37252,"화천1리(너말)"],[36.48933,129.35395,"대곡(입구)"],[36.48765,129.35197,"대곡리"],[36.48626,129.35006,"대곡(종점)"],[36.4374,129.38603,"삼계(입구)"],[36.46278,129.36095,"화천2리"],[36.45987,129.35232,"화천3리"],[36.42959,129.40145,"삼계리"],[36.41684,129.43022,"창포해양센터"],[36.41199,129.42959,"창포리"],[36.40995,129.42923,"창포리(마을회관)"],[36.40835,129.42793,"창포(구)초등학교"],[36.40682,129.42642,"창포(수협)"],[36.40313,129.423,"대부리(상)"],[36.39791,129.41677,"대부리(중)"],[36.39414,129.41507,"대부리(하)"],[36.39173,129.4133,"하저리(펜션단지)"],[36.39029,129.41005,"하저리(방파제)"],[36.3896,129.40758,"하저리(영덕방향)"],[36.38946,129.40729,"하저리"],[36.40553,129.3729,"우곡리(농협경제사업소)"],[36.40833,129.37233,"제일병원"],[36.41003,129.37227,"안동한의원"],[36.41044,129.37087,"푸줏간식육점"],[36.40645,129.37094,"영덕시장(구소방서)"],[36.407,129.37071,"영덕시장(구소방서)"],[36.40117,129.37746,"우곡리(명작하이츠)"],[36.39591,129.37736,"금호골프연습장"],[36.4062,129.36948,"남석2리(영덕시장)"],[36.40606,129.36951,"남석2리(영덕시장)"],[36.41155,129.36525,"남석1리(천전)"],[36.41214,129.36858,"영덕야성초등학교"],[36.41661,129.36492,"도화맨션"],[36.41784,129.36707,"맑은물사업소"],[36.41979,129.36542,"법원"],[36.41989,129.36566,"법원"],[36.40096,129.37205,"남산1리(영덕효병원)"],[36.38711,129.3813,"금호3리"],[36.42291,129.36309,"화개2리(마을회관)"],[36.39107,129.36993,"남산1리(오십천휴게소)"],[36.37807,129.37603,"소월리"],[36.36843,129.39552,"금진2리(방파제)"],[36.36849,129.39539,"금진2리(방파제)"],[36.43402,129.35818,"농업기술센터"],[36.43233,129.35541,"구미"],[36.43229,129.35552,"구미"],[36.43046,129.35119,"신애리"],[36.4306,129.35125,"신애리"],[36.43816,129.33272,"삼화리"],[36.43052,129.32715,"오천1리"],[36.36371,129.39395,"강구4리"],[36.42683,129.32382,"오천1리(복숭아조합)"],[36.36162,129.39283,"해파랑공원"],[36.35963,129.39034,"동광어시장"],[36.35991,129.3876,"강구(어판장)"],[36.3596,129.38405,"강구(매일시장)"],[36.37858,129.36611,"원직2리"],[36.35662,129.38532,"오포3리"],[36.34979,129.38803,"삼사 남씨할매수산앞"],[36.34979,129.38811,"삼사(남씨할매수산)"],[36.34422,129.38521,"삼사(칠칠횟집)"],[36.35273,129.37202,"강구역"],[36.35248,129.37283,"강구역"],[36.34353,129.38227,"삼사회관"],[36.34768,129.3845,"삼사해상공원"],[36.34515,129.38179,"삼사해상공원입구"],[36.3454,129.38134,"삼사해상공원입구"],[36.33879,129.38117,"삼사(피전)"],[36.33878,129.38154,"삼사(피전)"],[36.33344,129.37346,"남호(영대수련원마을)"],[36.34235,129.36295,"남정(입구)"],[36.43056,129.30748,"신양"],[36.43044,129.30715,"신양"],[36.34622,129.36132,"남정마을회관"],[36.34997,129.36076,"남정"],[36.35411,129.34858,"중화리"],[36.32068,129.3796,"구계리"],[36.32093,129.37944,"구계리"],[36.43962,129.29386,"눌곡리"],[36.42371,129.2997,"식율"],[36.38299,129.35403,"상직1리"],[36.36608,129.35329,"화전"],[36.36943,129.34964,"화전리회차지"],[36.42217,129.29767,"식율"],[36.41906,129.2931,"소모기"],[36.40331,129.30057,"대지2리"],[36.40096,129.30216,"대지보건소"],[36.39898,129.30373,"대지1리(달산면사무소)"],[36.39401,129.30664,"대지(음지마을)"],[36.38812,129.30463,"용평리"],[36.38479,129.30286,"흥기1리"],[36.44296,129.2893,"눌곡"],[36.44706,129.28234,"신안리"],[36.3007,129.37723,"원척리"],[36.29976,129.37766,"원척리"],[36.29081,129.37493,"부흥1리"],[36.33225,129.35617,"우곡1리"],[36.33349,129.35439,"우곡1리"],[36.33356,129.35447,"우곡1리"],[36.38273,129.30157,"매일2리(무지개숲)"],[36.417,129.28413,"용덕입구"],[36.4198,129.28167,"용덕1리"],[36.4114,129.27588,"인곡리(음지마을)"],[36.40875,129.27382,"인곡리(잔디마을)"],[36.40486,129.26817,"인곡리(새마을)"],[36.39872,129.25976,"용전리"],[36.39418,129.25774,"용전리(보건소)"],[36.3773,129.27971,"매일2리"],[36.42054,129.27785,"용덕1리"],[36.43423,129.28642,"눌곡(누리실)"],[36.37184,129.30867,"흥기2리(마을회관)"],[36.33995,129.34085,"우곡2리"],[36.35263,129.34048,"중화(절골)"],[36.38258,129.2549,"덕산1리(음지마을)"],[36.38105,129.25433,"덕산1리(양지마을)"],[36.37622,129.2532,"덕산2리"],[36.4479,129.26199,"용추"],[36.44592,129.24441,"낙평(잔버들)"],[36.44601,129.24453,"낙평(잔버들)"],[36.43039,129.25309,"송천2"],[36.4465,129.24299,"낙평(잔버들)"],[36.43782,129.24305,"송천1리"],[36.41951,129.26115,"용덕2리"],[36.42967,129.2378,"송천3리(상먹)"],[36.28662,129.37251,"부흥2리"],[36.28652,129.37249,"부흥2리"],[36.28418,129.36971,"장사역"],[36.28466,129.3726,"장사시장"],[36.28368,129.37454,"장사리"],[36.28137,129.36866,"양성"],[36.30005,129.35986,"봉전1리"],[36.45132,129.23451,"낙평"],[36.46165,129.21756,"수암"],[36.46158,129.21749,"수암"],[36.46555,129.20674,"영호농원"],[36.46542,129.20687,"영호농원"],[36.46721,129.20277,"복곡입구"],[36.47418,129.19705,"복곡리"],[36.27362,129.378,"부경1리"],[36.26926,129.3749,"부경(대게공원)"],[36.26902,129.37419,"부경2리"],[36.30925,129.35157,"도천리"],[36.32441,129.33011,"사암1리"],[36.37146,129.24994,"봉산"],[36.36718,129.24776,"봉산(종점)"],[36.33004,129.31345,"사암2리"],[36.26881,129.36669,"부경온천/지경리"],[36.27424,129.35323,"회1리"],[36.27493,129.34059,"회2리"],[36.36568,129.30861,"흥기3리(궁터)"],[36.36568,129.30849,"흥기3리(궁터)"],[36.27366,129.33172,"회3리"],[36.48488,129.1909,"원전리"],[36.4843,129.19179,"지품면원전출장소"],[36.48382,129.18822,"원전리(마을회관)"],[36.48698,129.18829,"원전 제2버스승강장"],[36.48244,129.18213,"지품1리"],[36.48043,129.18103,"지품2리"],[36.35917,129.28542,"옥산1리(하마산)"],[36.35687,129.28214,"매방"],[36.41063,129.37722,"영덕역"],[36.41457,129.37262,"영덕시외버스터미널"],[36.35236,129.27866,"옥산2리(상마산)"],[36.34214,129.27308,"옥산3리(수구만)"],[36.33625,129.27269,"옥산3리(성풍가든)"],[36.47252,129.17626,"기사1리"],[36.47241,129.17636,"기사1리"],[36.46253,129.17741,"기사2리"],[36.49334,129.17921,"황장2리"],[36.49389,129.16638,"황장3리"],[36.49417,129.16722,"황장3리"],[36.49206,129.18347,"황장1리"],[36.29628,129.34721,"봉전2리(구릿골)"],[36.29509,129.34556,"봉전리(하)"],[36.29749,129.33288,"봉전(속곡지)"],[36.3038,129.32588,"쟁암리"],[36.33225,129.26984,"옥계유원지"],[36.33088,129.26693,"덕성식당"],[36.33302,129.26463,"팔각산장"],[36.33023,129.26079,"원담마을"],[36.33007,129.25946,"옥계종점/원담종점(솟대공원)"],[36.4942,129.16737,"황장(종점)"],[36.41437,129.37145,"영덕시외버스터미널"],[36.37541,129.30586,"매일1리(매하리)"],[36.36045,129.29076,"주응1리(주방)"],[36.4899,129.44304,"경정2리(차유마을)"],[36.47268,129.40513,"고곡2리"],[36.40157,129.32996,"상직3리"],[36.3989,129.37115,"남산(영덕세무서)"],[36.3318,129.37789,"남호"],[36.33297,129.37824,"남호"],[36.33212,129.36924,"우곡1리(입구)"],[36.59304,129.24743,"창수2리"],[36.50771,129.41314,"축산면사무소"],[36.53832,129.39626,"영해역"],[36.63039,129.3099,"삼계2리(마을회관)"],[36.63814,129.28193,"인천2리"],[36.639,129.26434,"보림"],[36.56787,129.40054,"원황1리(입구)"],[36.56788,129.40032,"원황1리(입구)"],[36.57156,129.40069,"원황2리"],[36.57156,129.40045,"원황2리"],[36.57473,129.40096,"서실막"],[36.57645,129.40114,"아곡입구"],[36.61861,129.41162,"백석1리(하)"],[36.6468,129.36873,"유금사"],[36.60265,129.40675,"고래불역"],[36.57748,129.38107,"이천리(마을회관)"],[36.60105,129.38914,"영3리"],[36.52849,129.404,"실버타운"],[36.53072,129.43981,"사진2리(삼거리)"]],"busstations":[[36.35866,129.37929,"강구버스터미널"],[36.53857,129.40465,"영해버스터미널"],[36.35224,129.37223,"강구"],[36.28414,129.36914,"장사"],[36.41025,129.37833,"영덕"],[36.60294,129.40814,"병곡시외버스정류소"],[36.60257,129.40617,"고래불"],[36.54609,129.34783,"신기정류소"],[36.50801,129.40873,"도곡정류장"],[36.28354,129.3739,"장사정류소"],[36.53828,129.3969,"영해"]],"coast":"25iy3.7pccv 1t.-g 1p.-4z bw.1 -l.-s 4i.-41 67.-28 1s.1x 2r.-8 6l.-4e 2o.-7w -2e.-35 -i.-3n u.-35 2o.-1d 1g.-35 u.-6l 5q.-47 4b.-5l d.-2f 50.-49 gn.-8g 96.-23 b9.0 6q.3b 25.3a 6.6k 12.j i.3q 5n.8l 8.3n 4c.5a 3c.-8 2k.35 82.2c 7x.-12 8t.22 2q.-21 r.-2a -14.-11 1g.m -s.-1k 1k.-26 5d.-3t 9q.-3d 3e.1w 2c.-q 4a.5v -h.y 3s.1w 24.-w 5h.31 1n.-1o 1e.d -f.1o 1y.-c 45.-2w v.-5l 3o.d o.-37 7a.-7t pl.-fr 5k.4f cy.1m 1m.q -h.1a 5s.-1l 82.32 83.-v 1w.2h 1b.-g 4k.3o 3b.6l b.-17 16.10 1c.-11 w.45 s.-12 -v.-18 2k.19 20.-o -r.-1d 34.29 -i.-5p 1n.-1s 5h.8 q.-2n 3z.-2o ac.-40 7v.-10 5c.2l 2.5f 1h.3t 1s.-f 17.-2r 23.3b 27.-2v 2b.2k 7.2i 32.-15 -z.-2c 1x.-y 2h.x 1m.45 10.-4i 2x.11 0.25 4q.m z.-19 -13.-x 1k.-1n 6x.1l 2u.-34 7g.-19 28.z 3a.4p am.-s s.13 2c.-1c 16.27 4c.-2v 94.r 2b.3m -1y.1o i.1a 2q.-20 5b.3b 4v.-i 12.-1l 1o.l 1g.-1t 54.-1q fp.-1v 3f.3a m.-11 b3.5p a5.3 4z.55 13.6e 97.28 2d.25 -3.1y gs.-3c u.13 -1j.7b 46.27 -1m.-1i 1e.-7n 24.x 3g.5j 2l.-5v 2o.4h -2i.4s 20.6f 34.-1 3l.38 4c.-2z 6b.n 3o.33 6.-1e 22.-2 5t.4z s.41 6r.1l 32.4q 6f.27 fg.dv l5.4a 21.3x 1i.-5 -m.7d 54.74 hq.8p 2q.8a 1y.7 h.3s 1p.-h 88.65 3r.3 47.56 -8.4k 48.1x 3b.43 g8.2b 3l.2d 3a.-2 6r.4n 4i.s 65.5b w.-q 17.1r 4w.1t 9x.-s 76.-40 69.0 6j.-3i 5y.i 4b.-1o 2b.2r 1.1z 2i.24 3x.9 4z.-20 2j.5z ak.-2k 2k.s 62.-2e 6o.1s 64.-f 2g.2c 5x.22 3t.-x 68.24 44.-5 w.-22 3z.17 4b.-2v 4x.-t 5u.-5g 25.2k 3g.3 -36.-1y n.-x 1o.10 -e.-1f 1i.-11 2y.4d -1j.-3l 23.-28 2m.a b.2s 16.-9 -d.2p 19.-3f 1e.10 s.-2u 60.4 23.34 13.-1a 2s.21 23.3e 3.3w 4m.52 -1q.5 1.1d 4o.1f 2q.8v 3r.5a -6.-2f 15.-k c.40 15.-t -j.-1x 5w.-z 45.15 r.1o 7s.4b 6i.3 11.-1b 1f.1e 48.-17 77.15 4s.4n 6.2m -1r.3z 30.3y 54.3g 3d.b v.-ax -1s.-15 -3d.1e -k.-4b 3i.-3e f.33 9l.49 -17.-3a 1u.-51 -1l.-5f 10.-1d 7h.g 3h.22 6j.-23 2j.18 14.-2w 2n.-f -f.-1d 1g.y 24.-3u bw.8 8k.-2m t.-2k 4w.1a 2f.-2a 2h.13 71.-l 1r.-1r 5b.1k 4.-1c 1s.-j 1u.2p 12.-2o 8.38 1q.-1j 2i.1p 7.-21 3n.2j 3u.-3i 35.6 l.22 2z.m 5d.-20 1z.3l r.-w -t.-l 21.-w 2m.3 1f.26 -8.-3h t.2q 13.-1 d.-2k 38.-17 1d.-3l 19.1s z.-2n 12.3 58.-9f 3e.13 -2k.-42 -9.-3v 1o.-p 19.3c 44.1p -1.-1j 1z.-a -3.-3p 4q.-2h 1c.1a 14.-12 6b.-ap jo.-iw gu.-bm ne.-b8 df.-3h c0.-8 5u.4a 1c.3j -11.29 3i.-4 4.3f at.2p 8s.-1r 2m.-28 l3.-62 je.-1f 3j.3e 2w.-15 23.49 4a.11 a3.6k gu.-f 7v.1o 2z.2r 2x.6f -16.1i m.-p 20.3q 32.22 76.1j 11.3a -1g.17 1q.-t ag.9x 4o.d 3o.35 93.1p 29.1x 5v.-x 86.6i es.63 7h.55 cc.cd 7s.g8 e.2n -2p.1v 4m.a7 26.-1j 13.27 z.-q 5c.as v.6e -b5.7w -w.2z 5f.52 s.1w -1a.1v 1z.m -6.-2d 5o.-26 8p.28 a.-1g 2f.-b 5s.37 v.4i 19.14 fb.1r 2u.2q 3b.8n 3r.39 5.32 3j.3a nd.-58 9m.4l 2q.-36 9d.-4k gq.-3q 4o.1f 2n.3g 1x.-z 1m.2j -14.48 5p.5m 49.-3h 6s.-1v 6s.1n 3x.-1t 1x.x 4e.-5i lu.-bc cz.-4k 4p.1m 45.-1l 43.f 2y.18 21.3f 15.-v -o.-49 3i.-z 6s.53 25.6f -2z.h 0.11 3j.n 5j.4z 3c.5j 8p.3c 1x.2k 4m.-5x 6f.-2j 5w.-77 j5.-9y","routes":{"coast":"25xk8.7pbyy 1k.17 1k.-e 5n.3p 5t.e 2s.1i 1w.-e 2a.z 5d.4f 23.4j 5u.1k 39.3p 33.15 36.29 60.5y 23.x 7n.5u ki.38 3n.5l -n.5m s.2u 4a.5c 7t.56 9t.3z 1o.2e 1e.4g 1q.1o 14.2q 8z.6d 4d.w 4d.4f b.5e 3u.1v 2k.3i 51.1d 27.-7 3c.y cj.1b 7d.5v 4n.n 27.11 1j.1r 2d.-6 2q.1l 1z.-z 1p.a 1k.1l 1k.j 2a.-g 17.-1x 1e.-y 5o.1q 3q.-2r 5f.17 92.-3m 3z.19 2y.-1m 44.1q 5.44 1s.1l 5f.-1z 4p.-4h 2l.v 5y.4y 4c.-4 24.-v 85.l 1s.-1d 10.k 1c.2l 6u.-1 2h.1y 5j.i 2z.-t 5c.8 3h.-27 8g.a 2x.-2j 2o.-d 2d.-18 q.-2o 34.-1z 49.n 2h.-v 43.7 26.12 73.t 3a.-13 1o.m 64.59 19.2k 2.4d 7j.89 2q.7f 1w.1c 5y.p 4m.-16 3f.-1 3r.-30 3e.-4m 3r.2z 4m.20 i8.v 37.55 1x.-2b 21.-q 63.3w 5n.-2n 3n.1b 3a.-c 2c.1h 2u.j 1s.-17 4w.-j 3g.-2w 1u.-9 16.-1z 1h.-z b7.-7 4z.-1x 45.-2z 3h.-c 1c.w 2o.-1c 1z.q 2d.-10 5c.7 21.-1h 5o.-w 1x.-1v 4q.33 4f.f 1n.u 3s.-1h 1r.0 4f.2d 4t.-16 2x.1d 55.-1 2l.-10 1n.-3y 23.-17 72.-8f 2i.-24 -8.-4v m.-1x 1u.-l 1l.2u 3r.k 11.-p s.-2j 99.-5g 12.-1q -n.-2u 2.-4u cv.-e8 nh.-hn e5.-8k 95.-4g h3.-38 7v.4 9a.2d 6o.4p","coast_spur":"262tw.7pf8e 1g.-46 -i.-38 -1h.-15 -27.17 -16.-a -1m.-2n -h.-2z -14.-1j 2.-4b m.-1y -l.-40 u.-2z -1d.-4g -1y.-2f -j.-2m -i.-p -36.-b -1z.-1k -4h.-n -2a.-17 -82.-g -2o.-4k -f.-1y","inland":"261zv.7pa2k 1b.-1u d7.-ap 82.-3d 5h.3 8p.72 1i.h 1w.-i 2j.-2v 2j.-10 1k.-1u 10.-3j -r.-5i -al.-ij -h.-2o 35.-7j 3v.-d6 2l.-2p 1o.-3m 5b.-4f 1o.-2c 1c.-3s 28.-da -m.-2a -25.-2q -i5.-bw -58.-1z -46.-40 -1p.-4p a.-3s 19.-1y 3h.-2f 4q.-6x 15.-9e -1h.-ak x.-9m -2r.-1c -1z.-34 -kn.-od -3y.-6p -t.-3f -1h.-v -8x.7i -a0.11 -4d.1b -6y.46 -4o.1v -3s.45 -8b.27 -5r.5s -3m.28 -4t.1n -1s.1s -9h.63 -36.-q -7x.-3s -9f.-8y -2m.12 -2p.-2h -3e.-12 -5z.22 -85.4o -3a.3k -bj.7u -2h.3r -1h.15 -7j.e -8h.-53 -3k.-3i -61.-aq -v.-4g -1l.-ll -23.-j9 -2x.-4r -1i.-4w -1t.-1r -33.-1k -2c.-3b -4i.-3s -ad.-47 -3j.-3m -6r.-5 -56.-35 -1o.-1n -18.-39 -1e.-12 -2w.-j -9s.t -28.-19 -3t.-d -4w.-2l -77.-67","inland_spur":"25ver.7p2ij 77.67 4w.2l 3t.d 28.19 3r.-m 86.3"}}
+function decPts(str){ const out=[]; if(!str) return out; let la=0, lo=0; const tk=str.split(' '); for(let i=0;i<tk.length;i++){ const t=tk[i]; if(!t) continue; const k=t.indexOf('.'); la+=parseInt(t.slice(0,k),36); lo+=parseInt(t.slice(k+1),36); out.push([la/1e5, lo/1e5]); } return out; }
+const toWorld = pts => pts.map(p=>px(p[0],p[1]));
 
 /* ---------- 사진 출처 (공공누리) ---------- */
 const VK = '한국관광공사 「대한민국 구석구석」';
@@ -310,6 +376,7 @@ function vkHref(cotid){ return 'https://korean.visitkorea.or.kr/detail/ms_detail
 /* ---------- 1. 명소 (SPOTS) ---------- */
 const SPOTS = [
  {id:'jangsa', ic:'🏛', n:'장사상륙작전 전승기념관', ln:'장사 전승기념관', short:'바다 위 문산호 호국전시관', lat:36.280145, lng:129.378884,
+  bus:'170~178번 장사역·장사 정류장 하차 (영덕 08:40 → 강구 09:00 → 장사역 09:18) · 택시부 장사 054-732-5755',
   addr:'경상북도 영덕군 남정면 동해대로 3560', tel:'054-730-7315',
   badges:['역사·전시','무료','실내'],
   photos:[{src:'img/jangsa_memorial.jpg', credit:'한국관광공사 「대한민국 구석구석」 장사상륙작전 전승기념관 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('15ba66b8-446d-4721-be3d-b331c8c45fa0')}],
@@ -319,6 +386,7 @@ const SPOTS = [
   shop:'GS25 영덕구계항점(동해대로 4054) · 백화점약국(동해대로 4068) 인근',
   lp:'r'},
  {id:'okgye', ic:'⛰', n:'옥계계곡', ln:'옥계계곡', short:'달산면 숨은 계곡 · 겨울엔 결빙 주의', lat:36.332310, lng:129.270202,
+  bus:'110~117번 옥계·원담 정류장 하차 (영덕 06:40 → 옥계 07:15 · 08:40 → 09:35)',
   addr:'경상북도 영덕군 달산면 옥계리', tel:null,
   badges:['내륙 계곡','겨울 결빙 주의'],
   photos:[],
@@ -328,6 +396,7 @@ const SPOTS = [
   shop:'없음(달산면사무소 인근 강구농협주유소 달산지점 · 강구/영덕읍에서 미리)',
   lp:'r'},
  {id:'palgak', ic:'🥾', n:'팔각산', ln:'팔각산', short:'옥계계곡 위 8봉 암릉 전망', lat:36.345242, lng:129.258244,
+  bus:'110~117번 옥계·원담 정류장 하차 후 등산로 도보 (영덕 06:40 → 옥계 07:15)',
   addr:'경상북도 영덕군 달산면 주응리 산 129', tel:null,
   badges:['내륙 산행','전망'],
   photos:[],
@@ -336,6 +405,7 @@ const SPOTS = [
   wc:'팔각산 화장실(달산면 옥계리 232)',
   shop:'없음', lp:'t', sox:26, soy:-34},
  {id:'samsa', ic:'🌅', n:'삼사해상공원', ln:'삼사해상공원', short:'경북대종 · 타종식 행사장', lat:36.348689, lng:129.385579,
+  bus:'171·175번 해상공원 정류장 하차 (171번: 영덕 08:40 → 강구 09:00 → 해상공원 09:05) · 302~309번 강구 하차 후 도보',
   addr:'경상북도 영덕군 강구면 해상공원길 120-7', tel:'054-730-6790',
   badges:['인기 대표','타종식 행사장','일출 명소'], hot:true,
   photos:[{src:'img/samsa_saesang_park.jpg', credit:'한국관광공사 「대한민국 구석구석」 삼사해상공원 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('0212ad30-3705-4e8e-b2c8-5bc7f2f740cc')}],
@@ -345,6 +415,7 @@ const SPOTS = [
   shop:'세븐일레븐 영덕삼사해상공원점(해상공원길 79-1) · CU 영덕삼사파나크점(해상공원길 200) · GS25 해상공원점(동해대로 4332)',
   lp:'r', sox:-16, soy:12},
  {id:'bridge', ic:'🌉', n:'강구해상대교', ln:'강구해상대교', short:'2026-09-22 개통 · 해상 보도교 1.5km', lat:36.358540, lng:129.390464,
+  bus:'해파랑공원↔삼사해상공원 해상 보도교(도보 1.5km) · 171·175번 해상공원 / 302~309번 강구 정류장',
   addr:'경상북도 영덕군 강구면 강구리 253-29 (해파랑공원~삼사해상공원)', tel:null,
   badges:['2026.9.22 개통','일출 전 통제 가능성'],
   photos:[],
@@ -352,8 +423,9 @@ const SPOTS = [
   park:'해파랑공원 주차장(영덕대게로 132) · 강구항영덕대게거리 공영주차장',
   wc:'해파랑공원 공중화장실(강구면 강구리 581)',
   shop:'이마트24 강구해파랑점(영덕대게로 114) · CU 강구항점(영덕대게로 81)',
-  lp:'l', sox:-58, soy:12, lblzoom:true},
+  lp:'l', sox:-58, soy:12},
  {id:'ganggu', ic:'🦀', n:'강구항 · 영덕대게거리', ln:'강구항·대게거리', short:'겨울 대게 · 해파랑공원', lat:36.358949, lng:129.390912,
+  bus:'302~309번 강구·강구역 정류장 하차 (영덕 08:10 → 강구 08:30 · 09:20 → 09:40) · 170~178번 강구 정류장',
   addr:'경상북도 영덕군 강구면 강구리 (강구항 일대)', tel:null,
   badges:['인기 대표','겨울 대게','드라이브 기점'], hot:true,
   photos:[{src:'img/ganggu_daege_street.jpg', credit:'한국관광공사 「대한민국 구석구석」 강구항 대게거리 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('e08625ae-1044-40cf-a01e-77eee3d35305')}],
@@ -363,6 +435,7 @@ const SPOTS = [
   shop:'CU·이마트24·세븐일레븐·GS25 다수 · 강구농협하나로마트(강구시장길 40-6) · 강구식자재마트(동해대로 4446)',
   lp:'r'},
  {id:'hajeo', ic:'🏖', n:'하저해수욕장', ln:'하저해수욕장', short:'조용한 일출 · 캠핑카·차박 친화', lat:36.389722, lng:129.408215,
+  bus:'302~309번 하저 정류장 하차 (영덕 08:10 → 하저 08:50 · 09:20 → 10:00)',
   addr:'경상북도 영덕군 강구면 영덕대게로 470-5', tel:'054-730-7122',
   badges:['조용한 일출','캠핑카·차박 친화'],
   photos:[{src:'img/hajeo_beach.jpg', credit:'한국관광공사 「대한민국 구석구석」 하저해수욕장 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('cb900e43-6dfa-489a-9716-6e05e624c942')}],
@@ -372,6 +445,7 @@ const SPOTS = [
   shop:'CU 영덕하저비치점(영덕대게로 482) · 이마트24 강구하저점(영덕대게로 558)',
   lp:'l'},
  {id:'wind', ic:'🌬', n:'영덕 풍력발전단지', ln:'풍력발전단지', short:'바다+풍차 파노라마 능선', lat:36.418462, lng:129.416366,
+  bus:'대중교통 없음 — 택시부 이용 (영덕 054-733-2447 · 강구 054-733-5165) 또는 해맞이공원에서 도보',
   addr:'경상북도 영덕군 영덕읍 창포리 산 70', tel:'054-734-5871',
   badges:['전망·드라이브','일출 명소'],
   photos:[{src:'img/wind_farm.jpg', credit:'한국관광공사 「대한민국 구석구석」 영덕풍력발전단지 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('b709bcc7-f235-4842-aab6-62e08be4adeb')}],
@@ -381,6 +455,7 @@ const SPOTS = [
   shop:'바람개비매점(영덕읍 창포리 산24)',
   lp:'l', sox:0, soy:0},
  {id:'haemaji', ic:'🌅', n:'영덕 해맞이공원 · 창포말등대', ln:'해맞이공원·창포말등대', short:'새해 첫 해 일출 명소', lat:36.428443, lng:129.434638,
+  bus:'302~309번 창포 정류장 하차 후 해맞이공원 (영덕 08:10 → 창포 08:55 · 09:20 → 10:07)',
   addr:'경상북도 영덕군 영덕읍 영덕대게로 968', tel:'054-730-7052',
   badges:['인기 대표','일출 명소','전망·드라이브'], hot:true,
   photos:[
@@ -393,6 +468,7 @@ const SPOTS = [
   shop:'해맞이공원편의점(영덕대게로 939) · 창포편의점(영덕대게로 779)',
   lp:'l'},
  {id:'chuksan', ic:'⚓', n:'축산항', ln:'축산항', short:'한적한 포구 · 죽도산 전망대', lat:36.509237, lng:129.448430,
+  bus:'250·251·253·254·256·257·259번 축산항 정류장 (영해 07:40 → 아산병원 07:42 → 축산항 08:05) · 302~309번 축산 종점',
   addr:'경상북도 영덕군 축산면 축산항길 일대', tel:null,
   badges:['한적한 포구','전망·드라이브'],
   photos:[{src:'img/chuksan_port.jpg', credit:'한국관광공사 「대한민국 구석구석」 축산항 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('29e610f0-91e5-41c6-acbf-33e9e27114e9')}],
@@ -402,6 +478,7 @@ const SPOTS = [
   shop:'CU 축산항점(영덕대게로 2080) · 세븐일레븐 영덕축산점(축산항길 32) · 이마트24 시포트리조트점(축산항2길 11) · 북영덕농협하나로마트 축산항점(축산항5길 3)',
   lp:'l'},
  {id:'goraebul', ic:'🐋', n:'고래불해수욕장', ln:'고래불해수욕장', short:'8km 백사장 · 탁 트인 북부 바다', lat:36.599836, lng:129.411597,
+  bus:'223·231~238번 병곡(고래불) 정류장 (영해 06:30 → 병곡 06:40 · 08:20 → 08:30 · 10:30 → 10:40)',
   addr:'경상북도 영덕군 병곡면 병곡리 58-26', tel:'054-730-7802',
   badges:['전망·드라이브','백사장'],
   photos:[{src:'img/goraebul_beach.jpg', credit:'한국관광공사 「대한민국 구석구석」 고래불해수욕장 대표사진 — 공공누리 제1·3유형(TourAPI 개방 이미지, 원본 그대로)', href:vkHref('9d8c47a4-a3c1-4273-80a8-33f07a65c1f5')}],
@@ -514,11 +591,13 @@ const FAC = [
 ];
 FAC.forEach((f,i)=>{ f.id='f'+i; });
 
-/* 지도 경로(근사) — 실측 지점을 잇는 안내선 */
-const COAST_PATH = [[129.3909,36.3589],[129.4040,36.3800],[129.4079,36.3894],[129.4160,36.3975],[129.4240,36.4040],[129.4300,36.4120],[129.4346,36.4210],[129.4346,36.4284],[129.4370,36.4400],[129.4410,36.4530],[129.4450,36.4700],[129.4470,36.4860],[129.4482,36.5092],[129.4450,36.5220],[129.4380,36.5370],[129.4250,36.5530],[129.4140,36.5680],[129.4100,36.5850],[129.4110,36.5998]];
-const COAST_SPUR = [[129.4346,36.4284],[129.4164,36.4185]];
-const INLAND_PATH = [[129.3654,36.4151],[129.3300,36.4010],[129.3033,36.3991],[129.2880,36.3720],[129.2702,36.3323],[129.2671,36.3306]];
-const INLAND_SPUR = [[129.2702,36.3323],[129.2582,36.3452]];
+/* 지도 코스 경로선 — OSM 도로망 실측 최단경로(Overpass 도로 데이터 2026-12-28)
+   바닷길: 강구항 → 하저 → 해맞이공원 → 축산항 → 고래불해수욕장 (곁길: 해맞이 ↔ 풍력발전단지)
+   내륙길: 영덕군청 → 달산면사무소 → 옥계계곡 (곁길: 옥계계곡 ↔ 팔각산) */
+const COAST_PATH  = decPts(YD_GEO.routes.coast).map(p=>[p[1],p[0]]);
+const COAST_SPUR  = decPts(YD_GEO.routes.coast_spur).map(p=>[p[1],p[0]]);
+const INLAND_PATH = decPts(YD_GEO.routes.inland).map(p=>[p[1],p[0]]);
+const INLAND_SPUR = decPts(YD_GEO.routes.inland_spur).map(p=>[p[1],p[0]]);
 
 /* ---------- 카테고리(칩) ---------- */
 const CATS = [
@@ -566,6 +645,8 @@ function hav(a,b){
 }
 const kakaoTo = o => 'https://map.kakao.com/link/to/'+encodeURIComponent(o.n)+','+o.lat.toFixed(6)+','+o.lng.toFixed(6);
 const googleTo = o => 'https://www.google.com/maps/dir/?api=1&destination='+o.lat.toFixed(6)+','+o.lng.toFixed(6);
+const transitTo = o => 'https://www.google.com/maps/dir/?api=1&destination='+o.lat.toFixed(6)+','+o.lng.toFixed(6)+'&travelmode=transit';
+const gooDir = o => travelMode==='walk' ? transitTo(o) : googleTo(o);
 const telHref = t => 'tel:'+String(t).replace(/[^0-9+]/g,'');
 function fmtTel(t){
   t = String(t).replace(/[^0-9]/g,'');
@@ -580,7 +661,10 @@ function fmtTel(t){
 let origin = null;                 // {lat,lng,label}
 let activeCat = 'all';
 let selected = [];                 // spot ids, 선택 순서
-let sheetMode = null;              // 'spot'|'fac'|'list'|'route'|'course-coast'|'course-okgye'|'info'|'sos'|'origin'
+let sheetMode = null;              // 'spot'|'fac'|'list'|'route'|'course-coast'|'course-okgye'|'info'|'sos'|'origin'|'traffic'
+let selShown = false;              // 선택 경로선 표시 여부 (전체 탭 기본 숨김 — 코스/선택 시에만)
+let travelMode = 'car';            // 'car'(🚗 자차·기본) | 'walk'(🚌 뚜벅이)
+try{ const sm = sessionStorage.getItem('yd_mode'); if(sm==='walk') travelMode='walk'; }catch(e){}
 let currentSheetData = null;
 
 try{ const ss = sessionStorage.getItem('yd_sel'); if(ss) selected = JSON.parse(ss).filter(id=>SPOTS.some(s=>s.id===id)); }catch(e){}
@@ -609,7 +693,8 @@ function itemsOf(cat){
 function isSpot(x){ return !!x.tips; }
 
 /* =========================================================
-   SVG MAP
+   SVG MAP — 실제 영덕군 경계·도로·하천 (OpenStreetMap 실측)
+   + OSM 실제 상세 지도 타일 배경(기본), 차단/오프라인 시 벡터 지도
    ========================================================= */
 const svg = $('#map'), wrap = $('#mapwrap');
 let W=0,H=0,fit=1;
@@ -618,47 +703,208 @@ let gRoot=null, gLeader=null;
 
 function ptPath(lls){ return lls.map(p=>{const q=px(p[1],p[0]); return q.x.toFixed(1)+','+q.y.toFixed(1);}).join(' '); }
 
+/* ---------- 실제 상세 지도 타일 (OpenStreetMap 표준 타일) ---------- */
+const TILE = { el:null, ok:0, fail:0, dead:false, active:false, nodes:new Map(), timer:null, queued:false };
+function tileX(lng,z){ return Math.floor((lng+180)/360*Math.pow(2,z)); }
+function tileY(lat,z){ const r=lat*Math.PI/180; return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)); }
+function tileLng(x,z){ return x/Math.pow(2,z)*360-180; }
+function tileLat(y,z){ return Math.atan(Math.sinh(Math.PI*(1-2*y/Math.pow(2,z))))*180/Math.PI; }
+function geoZoom(){ const degPerPx=(GEO.lngMax-GEO.lngMin)/(WORLD_W*cam.s); return Math.log2((1/degPerPx)*360/256); }
+function w2ll(sx,sy){ const wx=cam.cx+(sx-W/2)/cam.s, wy=cam.cy+(sy-H/2)/cam.s; return [GEO.latMax-wy/SX, GEO.lngMin+wx/(KX*SX)]; }
+function tileUrl(z,x,y){ return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'; }
+function tileDie(){ if(TILE.dead) return; TILE.dead=true; clearTimeout(TILE.timer); if(TILE.el) TILE.el.innerHTML=''; TILE.nodes.clear(); wrap.classList.remove('tileson'); }
+function tileActivate(){ if(TILE.active||TILE.dead) return; TILE.active=true; wrap.classList.add('tileson'); const gv=svg.querySelector('#gVec'); if(gv) gv.style.display='none'; layoutPins(); }
+function initTiles(){
+  TILE.el = $('#tiles'); if(!TILE.el) return;
+  if(location.protocol==='file:'){ tileDie(); return; }
+  const im = new Image(); let settled=false;
+  TILE.timer = setTimeout(()=>{ if(!settled){ settled=true; tileDie(); } }, 4000);
+  im.onload = ()=>{ if(settled) return; settled=true; clearTimeout(TILE.timer); TILE.ok++; scheduleTiles(); };
+  im.onerror = ()=>{ if(settled) return; settled=true; clearTimeout(TILE.timer); tileDie(); };
+  im.src = tileUrl(9, tileX(129.36,9), tileY(36.44,9));
+}
+function scheduleTiles(){ if(TILE.dead||TILE.queued||!TILE.el||!W||!H) return; TILE.queued=true; requestAnimationFrame(()=>{ TILE.queued=false; updateTiles(); }); }
+function updateTiles(){
+  if(TILE.dead||!TILE.el||!W||!H) return;
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  let z = Math.round(geoZoom() + Math.log2(dpr));
+  z = Math.max(6, Math.min(17, z));
+  const tl = w2ll(-80,-80), br = w2ll(W+80,H+80);
+  let x0=tileX(tl[1],z), x1=tileX(br[1],z), y0=tileY(tl[0],z), y1=tileY(br[0],z);
+  while((x1-x0+1)*(y1-y0+1) > 60 && z > 6){ z--; x0=tileX(tl[1],z); x1=tileX(br[1],z); y0=tileY(tl[0],z); y1=tileY(br[0],z); }
+  const keep = new Set();
+  for(let tx=x0; tx<=x1; tx++){
+    for(let ty=y0; ty<=y1; ty++){
+      const key = z+'_'+tx+'_'+ty; keep.add(key);
+      let im = TILE.nodes.get(key);
+      if(!im){
+        im = document.createElement('img');
+        im.alt=''; im.draggable=false; im.decoding='async';
+        im.onload = ()=>{ TILE.ok++; if(!TILE.active) tileActivate(); };
+        im.onerror = ()=>{ TILE.fail++; if(!TILE.active && TILE.ok<1 && TILE.fail>2) tileDie(); };
+        im.src = tileUrl(z,tx,ty);
+        TILE.nodes.set(key, im); TILE.el.appendChild(im);
+      }
+      const a = px(tileLat(ty,z), tileLng(tx,z)), b = px(tileLat(ty+1,z), tileLng(tx+1,z));
+      const sx0 = W/2+(a.x-cam.cx)*cam.s, sy0 = H/2+(a.y-cam.cy)*cam.s;
+      const sx1 = W/2+(b.x-cam.cx)*cam.s, sy1 = H/2+(b.y-cam.cy)*cam.s;
+      im.style.left = sx0.toFixed(1)+'px'; im.style.top = sy0.toFixed(1)+'px';
+      im.style.width = (sx1-sx0+0.6).toFixed(1)+'px'; im.style.height = (sy1-sy0+0.6).toFixed(1)+'px';
+    }
+  }
+  TILE.nodes.forEach((im,key)=>{ if(!keep.has(key)){ im.onload=null; im.onerror=null; im.remove(); TILE.nodes.delete(key); } });
+}
+
+/* ---------- 벡터 지도 (타일 차단 시 기본 배경): 실제 경계·도로·하천·숲·해변 ---------- */
 function buildMap(){
-  const coast = [[129.363,36.262],[129.372,36.278],[129.378,36.292],[129.381,36.315],[129.383,36.330],[129.386,36.342],[129.390,36.352],[129.393,36.360],[129.398,36.370],[129.404,36.382],[129.408,36.391],[129.418,36.398],[129.424,36.404],[129.431,36.412],[129.434,36.420],[129.436,36.427],[129.438,36.438],[129.443,36.452],[129.446,36.470],[129.448,36.486],[129.450,36.509],[129.447,36.522],[129.440,36.537],[129.427,36.553],[129.415,36.568],[129.411,36.585],[129.412,36.600],[129.420,36.610],[129.423,36.615]];
-  const coastPts = ptPath(coast);
-  const landPts = '-2000,0 ' + coast.slice().reverse().map(p=>{const q=px(p[1],p[0]);return q.x.toFixed(1)+','+q.y.toFixed(1);}).join(' ') + ' -2000,'+WORLD_H.toFixed(0);
+  const G = YD_GEO;
+  const dOf = pts => 'M' + pts.map(q=>q.x.toFixed(1)+' '+q.y.toFixed(1)).join('L');
+  const zOf = pts => dOf(pts) + 'Z';
+  const joinD = arr => arr.map(str=>dOf(toWorld(decPts(str)))).join('');
+  const joinZ = arr => arr.map(str=>zOf(toWorld(decPts(str)))).join('');
+  const coastW = toWorld(decPts(G.coast));
+  const countyD = zOf(toWorld(decPts(G.county)));
+  const FARX = WORLD_W + 3000;
+  const seaD = dOf(coastW) + `L${FARX} ${coastW[coastW.length-1].y.toFixed(1)}L${FARX} ${coastW[0].y.toFixed(1)}Z`;
+  const woodsD = joinZ(G.woods||[]);
+  const beachesD = joinZ(G.beaches||[]);
+  const lakesD = joinZ(G.lakes||[]);
+  let riverBig='', riverThin='';
+  (G.rivers||[]).forEach(r=>{ const d = r.p.map(x=>dOf(toWorld(decPts(x)))).join(''); if(r.n==='오십천') riverBig += d; else riverThin += d; });
+  const roadD = {m:'', n:'', s:'', ter:''};
+  (G.roads||[]).forEach(r=>{ const cl = r.k.charAt(0)==='m'?'m':r.k.charAt(0)==='n'?'n':r.k==='ter'?'ter':'s'; roadD[cl] += r.p.map(x=>dOf(toWorld(decPts(x)))).join(''); });
+  const myeonD = joinZ(G.myeon.map(m=>m.p));
+  const seaLbl = px(36.46, 129.4630);
+  const roadLine = (d, casing, cw, fill, fw) =>
+    `<path d="${d}" fill="none" stroke="${casing}" stroke-width="${cw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`+
+    `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${fw}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
   svg.innerHTML = `
   <defs>
-    <linearGradient id="seaG" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a2547"/><stop offset="1" stop-color="#05152c"/>
-    </linearGradient>
-    <linearGradient id="landG" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#13355c"/><stop offset="1" stop-color="#0d2745"/>
-    </linearGradient>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".45"/>
-    </filter>
+    <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9ddf0"/><stop offset="1" stop-color="#9dcbe4"/></linearGradient>
   </defs>
   <g id="gRoot">
-    <rect x="-2000" y="-2000" width="5000" height="6000" fill="url(#seaG)"/>
-    <rect x="0" y="0" width="${WORLD_W}" height="${WORLD_H.toFixed(0)}" fill="#071a35" opacity=".35"/>
-    <polygon points="${landPts}" fill="url(#landG)"/>
-    <polyline points="${coastPts}" fill="none" stroke="#58b6e8" stroke-width="2.5" stroke-opacity=".85" vector-effect="non-scaling-stroke"/>
-    <polyline points="${coastPts}" fill="none" stroke="#58b6e8" stroke-width="9" stroke-opacity=".12" vector-effect="non-scaling-stroke"/>
-    <polyline points="${ptPath(COAST_PATH)}" fill="none" stroke="#3f6fa6" stroke-width="4" stroke-opacity=".9" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    <polyline points="${ptPath(INLAND_PATH)}" fill="none" stroke="#3f6fa6" stroke-width="4" stroke-opacity=".9" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    <polyline points="${ptPath(COAST_SPUR)}" fill="none" stroke="#3f6fa6" stroke-width="3" stroke-dasharray="6 6" stroke-opacity=".9" vector-effect="non-scaling-stroke"/>
-    <polyline points="${ptPath(INLAND_SPUR)}" fill="none" stroke="#3f6fa6" stroke-width="3" stroke-dasharray="6 6" stroke-opacity=".9" vector-effect="non-scaling-stroke"/>
-    <line x1="${px(36.3608,129.3926).x}" y1="${px(36.3608,129.3926).y}" x2="${px(36.3487,129.3856).x}" y2="${px(36.3487,129.3856).y}" stroke="#58b6e8" stroke-width="3" stroke-dasharray="3 5" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>
+    <g id="gVec">
+      <rect x="-4000" y="-4000" width="9000" height="10000" fill="#eef0e6"/>
+      <path d="${seaD}" fill="url(#seaG)"/>
+      <path d="${woodsD}" fill="#cfe3c2" fill-opacity=".9"/>
+      <path d="${beachesD}" fill="#f6e9b8"/>
+      <path d="${lakesD}" fill="#a9d3e6" stroke="#7fb3cf" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+      <path d="${riverBig}" fill="none" stroke="#7fb6dd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="${riverThin}" fill="none" stroke="#8cc0e2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      ${roadLine(roadD.ter, '#cfc8b8', 2.4, '#ffffff', 1.5)}
+      ${roadLine(roadD.s, '#d3b55c', 3.4, '#fbe9a2', 2.1)}
+      ${roadLine(roadD.n, '#c89130', 4.8, '#f8c559', 3.0)}
+      ${roadLine(roadD.m, '#c96c22', 5.6, '#f39a4f', 3.4)}
+      <path d="${myeonD}" fill="none" stroke="#a89f8d" stroke-width="1" stroke-dasharray="4 3" stroke-opacity=".7" vector-effect="non-scaling-stroke"/>
+      <text x="${seaLbl.x.toFixed(0)}" y="${seaLbl.y.toFixed(0)}" fill="#3d81b0" opacity=".55" font-size="34" font-weight="700" letter-spacing="8" text-anchor="middle" transform="rotate(90 ${seaLbl.x.toFixed(0)} ${seaLbl.y.toFixed(0)})">동 해</text>
+    </g>
+    <g id="gOverlay">
+      <path d="M-4000 -4000H${WORLD_W+4000}V${(WORLD_H+4000).toFixed(0)}H-4000Z ${countyD}" fill="#f6f7f4" fill-opacity=".5" fill-rule="evenodd"/>
+      <path d="${countyD}" fill="#4f86e8" fill-opacity=".13"/>
+      <path d="${countyD}" fill="none" stroke="#2f6fe0" stroke-opacity=".2" stroke-width="9" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="${countyD}" fill="none" stroke="#2b6de0" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </g>
     <g id="gDrive"></g>
     <g id="gRoute"></g>
   </g>
   <g id="gLeader"></g>`;
   gRoot = svg.querySelector('#gRoot'); gLeader = svg.querySelector('#gLeader');
-  // sea label
-  const sl = document.createElementNS('http://www.w3.org/2000/svg','text');
-  const sp = px(36.44, 129.455);
-  sl.setAttribute('x', sp.x); sl.setAttribute('y', sp.y); sl.setAttribute('fill','#7fb8e6'); sl.setAttribute('opacity','.55');
-  sl.setAttribute('font-size','44'); sl.setAttribute('font-weight','700'); sl.setAttribute('letter-spacing','8');
-  sl.setAttribute('text-anchor','middle'); sl.setAttribute('transform',`rotate(90 ${sp.x} ${sp.y})`);
-  sl.textContent = '동  해';
-  gRoot.insertBefore(sl, gRoot.querySelector('#gDrive'));
+  buildGeoLabels();
   renderPins(); drawSelection(); drawDrive();
+}
+
+/* ---------- 읍면(기본) · 리/봉우리(확대) · 버스정류장(뚜벅이+확대) 라벨 ---------- */
+function buildGeoLabels(){
+  const el = $('#mylbls'); if(!el) return;
+  const G = YD_GEO; let h='';
+  (G.towns||[]).forEach(t=>{ const w=px(t.lat,t.lon); const eup=/읍$/.test(t.name);
+    h += `<div class="mylbl my${eup?' eup':''}" data-x="${w.x.toFixed(1)}" data-y="${w.y.toFixed(1)}" data-min="0" data-len="${t.name.length}">${esc(t.name)}</div>`; });
+  const pk = (G.peaks||[]).slice().sort((a,b)=>(b[3]||0)-(a[3]||0));
+  pk.forEach(p=>{ const w=px(p[0],p[1]); const big=(p[3]||0)>=400;
+    h += `<div class="mylbl pk${big?' big':''}" data-x="${w.x.toFixed(1)}" data-y="${w.y.toFixed(1)}" data-min="${big?10.8:11.6}" data-vec="1" data-len="${p[2].length + (p[3]? String(Math.round(p[3])).length+3 : 2)}">▲ ${esc(p[2])}${p[3]?` <i>${Math.round(p[3])}</i>`:''}</div>`; });
+  (G.villages||[]).forEach(v=>{ const w=px(v[0],v[1]);
+    h += `<div class="mylbl ri" data-x="${w.x.toFixed(1)}" data-y="${w.y.toFixed(1)}" data-min="11.8" data-len="${v[2].length}">${esc(v[2])}</div>`; });
+  if(travelMode==='walk'){
+    (G.busstations||[]).forEach(v=>{ const w=px(v[0],v[1]);
+      h += `<div class="mylbl bt" data-x="${w.x.toFixed(1)}" data-y="${w.y.toFixed(1)}" data-min="10.4" data-walk="1" data-len="${v[2].length+2}">🚌 ${esc(v[2])}</div>`; });
+    (G.busstops||[]).forEach(v=>{ const w=px(v[0],v[1]);
+      h += `<div class="mylbl bs" data-x="${w.x.toFixed(1)}" data-y="${w.y.toFixed(1)}" data-min="12.0" data-walk="1" data-len="${v[2].length+2}">🚌 ${esc(v[2])}</div>`; });
+  }
+  el.innerHTML = h;
+}
+function geoLabelFont(el){
+  if(el.classList.contains('my')) return el.classList.contains('eup') ? 14 : 13;
+  if(el.classList.contains('ri')) return 11;
+  if(el.classList.contains('bt')) return 11;
+  if(el.classList.contains('bs')) return 10;
+  return 10.5;
+}
+function geoLabelVisible(el, zl){
+  const min = +el.dataset.min||0;
+  if(zl < min) return false;
+  if(el.dataset.vec==='1' && TILE.active) return false;
+  if(el.dataset.walk==='1' && travelMode!=='walk') return false;
+  return true;
+}
+/* 화면 UI(확대 버튼·ⓘ·안내문·출처) 충돌 상자 */
+function uiObstacles(){
+  const b = [[W-60, H-162, W, H], [4, 4, 62, 62], [4, H-32, 224, H]];
+  const n = $('#mapNote');
+  if(n){ const r = n.getBoundingClientRect(), m = wrap.getBoundingClientRect(); if(r.width>0) b.push([r.left-m.left-2, r.top-m.top-2, r.right-m.left+2, r.bottom-m.top+2]); }
+  return b;
+}
+function rectOverlap(r, boxes){
+  let a = 0;
+  for(let j=0;j<boxes.length;j++){ const q=boxes[j];
+    const ox = Math.min(r[2],q[2])-Math.max(r[0],q[0]), oy = Math.min(r[3],q[3])-Math.max(r[1],q[1]);
+    if(ox>0 && oy>0) a += ox*oy;
+  }
+  return a;
+}
+function outPenalty(r){
+  let o = 0;
+  if(r[0] < 2) o += 2-r[0]; if(r[2] > W-2) o += r[2]-(W-2);
+  if(r[1] < 2) o += 2-r[1]; if(r[3] > H-2) o += r[3]-(H-2);
+  return o;
+}
+/* 1단계: 읍면 라벨(항상 표시) — 핀 점·UI와 겹치면 주변 자리로 이동 */
+function layoutMyLabels(obstacles){
+  const box = $('#mylbls'); if(!box) return (obstacles||[]).slice();
+  const placed = (obstacles||[]).slice();
+  const OFF = [[0,0],[-34,0],[34,0],[0,24],[0,-24],[-30,16],[30,16],[-30,-16],[30,-16],[-52,20],[52,20],[-52,-20],[52,-20],[-52,0],[52,0],[0,42],[0,-42],[-70,0],[70,0]];
+  box.querySelectorAll('.mylbl.my, .mylbl.bt').forEach(el=>{
+    if(el.classList.contains('bt') && !geoLabelVisible(el, geoZoom())){ if(el.style.display!=='none') el.style.display='none'; return; }
+    const sx = W/2+(+el.dataset.x-cam.cx)*cam.s, sy = H/2+(+el.dataset.y-cam.cy)*cam.s;
+    const fs = geoLabelFont(el), w = (+el.dataset.len)*fs*0.98+6, hh = fs+4;
+    let best = null, bestScore = 1e18, bestR = null;
+    for(let i=0;i<OFF.length;i++){
+      const cx = sx+OFF[i][0], cy = sy+OFF[i][1];
+      const r = [cx-w/2, cy-hh/2, cx+w/2, cy+hh/2];
+      const sc = rectOverlap(r, placed) + outPenalty(r)*400;
+      if(sc < bestScore){ bestScore = sc; best = OFF[i]; bestR = r; if(sc === 0) break; }
+    }
+    const cx = sx+best[0], cy = sy+best[1];
+    el.style.display='';
+    el.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) translate(-50%,-50%)`;
+    placed.push(bestR);
+  });
+  return placed;
+}
+/* 2단계: 리·봉우리·버스정류장 라벨 — 확대 시에만, 겹치면 숨김 */
+function layoutSubLabels(obstacles){
+  const box = $('#mylbls'); if(!box) return;
+  const zl = geoZoom();
+  const placed = (obstacles||[]).slice();
+  box.querySelectorAll('.mylbl:not(.my):not(.bt)').forEach(el=>{
+    if(!geoLabelVisible(el, zl)){ if(el.style.display!=='none') el.style.display='none'; return; }
+    const sx = W/2+(+el.dataset.x-cam.cx)*cam.s, sy = H/2+(+el.dataset.y-cam.cy)*cam.s;
+    const fs = geoLabelFont(el), w = (+el.dataset.len)*fs*0.98+4, hh = fs+3;
+    const r = [sx-w/2, sy-hh/2, sx+w/2, sy+hh/2];
+    if(outPenalty(r) > 0 || rectOverlap(r, placed) > 0){ if(el.style.display!=='none') el.style.display='none'; return; }
+    placed.push(r);
+    el.style.display='';
+    el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-50%)`;
+  });
 }
 
 /* ---------- HTML pins: constant screen size, 44px hit ---------- */
@@ -679,7 +925,7 @@ function renderPins(){
     const order = sel.indexOf(sp.id);
     const isSel = order>=0;
     const sox = sp.sox||0, soy = sp.soy||0;
-    h += `<button class="pin sp${isSel?' sel':''}${sp.hot?' hot':''}" data-spot="${sp.id}" data-lat="${sp.lat}" data-lng="${sp.lng}"${sox?` data-ox="${sox}"`:''}${soy?` data-oy="${soy}"`:''} aria-label="${i+1}번 ${esc(sp.n)} 상세 보기"><span class="dot">${i+1}</span>${isSel?`<span class="ord">${order+1}</span>`:''}<span class="lbl lbl-${sp.lp||'r'}${sp.lblzoom?' lblzoom':''}">${esc(sp.ln||sp.n.split(' ')[0])}</span></button>`;
+    h += `<button class="pin sp${isSel?' sel':''}${sp.hot?' hot':''}" data-spot="${sp.id}" data-lat="${sp.lat}" data-lng="${sp.lng}" data-lp="${sp.lp||'r'}"${sox?` data-ox="${sox}"`:''}${soy?` data-oy="${soy}"`:''} aria-label="${i+1}번 ${esc(sp.n)} 상세 보기"><span class="dot">${i+1}</span>${isSel?`<span class="ord">${order+1}</span>`:''}<span class="lbl lbl-${sp.lp||'r'}${sp.lblzoom?' lblzoom':''}">${esc(sp.ln||sp.n.split(' ')[0])}</span></button>`;
   });
   pinsEl.innerHTML = h;
   pinsEl.querySelectorAll('button.pin.sp').forEach(b=> b.addEventListener('click', ev=>{ ev.stopPropagation(); if(suppressClick) return; openSpot(b.dataset.spot); }));
@@ -689,6 +935,8 @@ function renderPins(){
 function layoutPins(){
   if(!pinsEl) return;
   let lead = '';
+  const dots = [];   // 핀 점 충돌 상자
+  const spots = [];
   pinsEl.querySelectorAll('.pin').forEach(el=>{
     const w = px(+el.dataset.lat, +el.dataset.lng);
     const bx = W/2 + (w.x - cam.cx)*cam.s, by = H/2 + (w.y - cam.cy)*cam.s;
@@ -697,30 +945,74 @@ function layoutPins(){
     if(ox||oy){
       lead += `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx+ox).toFixed(1)}" y2="${(by+oy).toFixed(1)}" stroke="#ffb54a" stroke-width="2.5"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="4.5" fill="#ffb54a" stroke="#06152b" stroke-width="2"/>`;
     }
+    const cx = bx+ox, cy = by+oy;
+    const rad = el.classList.contains('sp') ? 15 : el.classList.contains('fp') ? 13 : 10;
+    dots.push([cx-rad, cy-rad, cx+rad, cy+rad]);
+    if(el.classList.contains('sp')) spots.push({el, cx, cy});
   });
   if(gLeader) gLeader.innerHTML = lead;
   pinsEl.classList.toggle('lab2', cam.z >= 2.1);
   pinsEl.classList.toggle('zlow', cam.z < 1.5);
+  // 라벨 배치: 1) 읍면 라벨 → 2) 명소 핀 라벨(겹침 회피) → 3) 리·봉우리 라벨
+  const obstacles = dots.concat(uiObstacles());
+  const myBoxes = layoutMyLabels(obstacles);
+  const boxes = myBoxes.slice();
+  spots.forEach(({el, cx, cy})=>{
+    const lab = el.querySelector('.lbl'); if(!lab) return;
+    const txt = lab.textContent || '';
+    const w = txt.length*12.2 + 4, hh = 16;
+    const pref = el.dataset.lp || 'r';
+    const R = [34+w/2, 0], L = [-(34+w/2), 0];
+    const cand = [];
+    const push = (o)=>{ if(o) cand.push(o); };
+    const prefMap = { r:[R[0],0], l:[L[0],0], t:[0,-43], b:[0,43] };
+    // 선호 위치부터, 그 다음 주변 8방향 + 미세 이동
+    const all = [
+      prefMap[pref] || [R[0],0],
+      [R[0],0], [L[0],0], [0,-43], [0,43],
+      [R[0],-17], [R[0],17], [L[0],-17], [L[0],17],
+      [R[0],-32], [R[0],32], [L[0],-32], [L[0],32],
+      [0,-43-w*0.55], [0,-43+w*0.55], [0,43-w*0.55], [0,43+w*0.55],
+      [R[0],-48], [L[0],-48], [R[0],48], [L[0],48], [0,-62], [0,62]
+    ];
+    const seen = new Set();
+    all.forEach(o=>{ const k=o[0].toFixed(0)+','+o[1].toFixed(0); if(!seen.has(k)){ seen.add(k); cand.push(o); } });
+    let best = null, bestScore = 1e18, bestR = null;
+    for(let i=0;i<cand.length;i++){
+      const o = cand[i];
+      const r = [cx+o[0]-w/2, cy+o[1]-hh/2, cx+o[0]+w/2, cy+o[1]+hh/2];
+      const sc = rectOverlap(r, boxes)*4 + outPenalty(r)*600;
+      if(sc < bestScore){ bestScore = sc; best = o; bestR = r; if(sc === 0) break; }
+    }
+    lab.style.left = (22+best[0]).toFixed(1)+'px';
+    lab.style.top = (22+best[1]).toFixed(1)+'px';
+    lab.style.right = 'auto'; lab.style.bottom = 'auto';
+    lab.style.transform = 'translate(-50%,-50%)';
+    boxes.push(bestR);
+  });
+  layoutSubLabels(boxes);
 }
 function drawSelection(){
   const g = svg.querySelector('#gRoute'); if(!g) return;
   const pts = [];
   if(origin) pts.push({lat:origin.lat,lng:origin.lng});
   selected.forEach(id=>{ const sp=SPOTS.find(s=>s.id===id); if(sp) pts.push({lat:sp.lat,lng:sp.lng}); });
-  if(pts.length<2){ g.innerHTML=''; return; }
+  // 전체 탭 기본 화면에서는 코스 선을 그리지 않음 — 코스 버튼/선택 경로를 눌렀을 때만 표시
+  if(pts.length<2 || !selShown || activeCat==='coast' || activeCat==='okgye'){ g.innerHTML=''; return; }
   const p = pts.map(o=>{const q=px(o.lat,o.lng); return q.x.toFixed(1)+','+q.y.toFixed(1);}).join(' ');
-  g.innerHTML = `<polyline points="${p}" fill="none" stroke="#06152b" stroke-width="9" stroke-opacity=".7" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-    <polyline points="${p}" fill="none" stroke="#5fd4ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="14 8" vector-effect="non-scaling-stroke"/>`;
+  g.innerHTML = `<polyline points="${p}" fill="none" stroke="#ffffff" stroke-opacity=".92" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <polyline points="${p}" fill="none" stroke="#0f86e0" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8" vector-effect="non-scaling-stroke"/>`;
 }
 function drawDrive(){
   const g = svg.querySelector('#gDrive'); if(!g) return;
   let out='';
+  const casing = (pts, w) => `<polyline points="${ptPath(pts)}" fill="none" stroke="#0a2440" stroke-opacity=".38" stroke-width="${w+4.5}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   if(activeCat==='coast'){
-    out += `<polyline points="${ptPath(COAST_PATH)}" fill="none" stroke="#ffb54a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="18 10" vector-effect="non-scaling-stroke"/>
-            <polyline points="${ptPath(COAST_SPUR)}" fill="none" stroke="#ffd796" stroke-width="4" stroke-dasharray="4 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    out += casing(COAST_PATH, 6.5) + `<polyline points="${ptPath(COAST_PATH)}" fill="none" stroke="#ff9d2b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="16 9" vector-effect="non-scaling-stroke"/>`;
+    out += casing(COAST_SPUR, 4) + `<polyline points="${ptPath(COAST_SPUR)}" fill="none" stroke="#ffc163" stroke-width="4" stroke-dasharray="4 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   } else if(activeCat==='okgye'){
-    out += `<polyline points="${ptPath(INLAND_PATH)}" fill="none" stroke="#ffb54a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="18 10" vector-effect="non-scaling-stroke"/>
-            <polyline points="${ptPath(INLAND_SPUR)}" fill="none" stroke="#ffd796" stroke-width="4" stroke-dasharray="4 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    out += casing(INLAND_PATH, 6.5) + `<polyline points="${ptPath(INLAND_PATH)}" fill="none" stroke="#ff9d2b" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="16 9" vector-effect="non-scaling-stroke"/>`;
+    out += casing(INLAND_SPUR, 4) + `<polyline points="${ptPath(INLAND_SPUR)}" fill="none" stroke="#ffc163" stroke-width="4" stroke-dasharray="4 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   }
   g.innerHTML = out;
 }
@@ -732,6 +1024,7 @@ function applyCam(){
   const tx = W/2 - cam.cx*cam.s, ty = H/2 - cam.cy*cam.s;
   gRoot.setAttribute('transform', `translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${cam.s.toFixed(5)})`);
   layoutPins();
+  scheduleTiles();
 }
 function clampCam(){
   cam.z = Math.max(1, Math.min(6, cam.z));
@@ -817,14 +1110,43 @@ window.addEventListener('resize', resize);
 /* =========================================================
    UI: chips, preview, panel, route bar
    ========================================================= */
+/* ---------- 이용 모드: 🚗 자차(기본) / 🚌 뚜벅이(대중교통) ---------- */
+const CHIP_CAR = [
+ {id:'all', label:'전체', icon:'🗺'}, {id:'coast', label:'바닷길', icon:'🌊'}, {id:'okgye', label:'옥계', icon:'⛰'},
+ {id:'park', label:'주차', icon:'🅿️'}, {id:'fuel', label:'주유·EV', icon:'⛽'}, {id:'wc', label:'화장실', icon:'🚻'},
+ {id:'shop', label:'편의·마트', icon:'🛒'}, {id:'med', label:'약국·병원', icon:'💊'}
+];
+const CHIP_WALK = [
+ {id:'all', label:'전체', icon:'🗺'}, {act:'traffic', label:'택시·버스', icon:'🚕'}, {act:'coastbus', label:'해안버스(302~309)', icon:'🚌'},
+ {id:'wc', label:'화장실', icon:'🚻'}, {id:'shop', label:'편의·마트', icon:'🛒'}, {id:'med', label:'약국·병원', icon:'💊'}
+];
 function buildChips(){
-  $('#chips').innerHTML = CATS.map(c=>`<button class="chip" data-cat="${c.id}" aria-pressed="${c.id===activeCat}"><span aria-hidden="true">${c.icon}</span>${c.label}</button>`).join('');
-  $('#chips').querySelectorAll('.chip').forEach(b=> b.addEventListener('click', ()=> setCat(b.dataset.cat)));
+  const list = travelMode==='walk' ? CHIP_WALK : CHIP_CAR;
+  $('#chips').innerHTML = list.map(c=>{
+    if(c.act) return `<button class="chip act" data-act="${c.act}"><span aria-hidden="true">${c.icon}</span>${c.label}</button>`;
+    return `<button class="chip" data-cat="${c.id}" aria-pressed="${c.id===activeCat}"><span aria-hidden="true">${c.icon}</span>${c.label}</button>`;
+  }).join('');
+  $('#chips').querySelectorAll('.chip[data-cat]').forEach(b=> b.addEventListener('click', ()=> setCat(b.dataset.cat)));
+  $('#chips').querySelectorAll('.chip[data-act]').forEach(b=> b.addEventListener('click', ()=>{
+    if(b.dataset.act==='coastbus') openTraffic('coast'); else openTraffic();
+  }));
+}
+function setMode(m){
+  travelMode = m;
+  try{ sessionStorage.setItem('yd_mode', m); }catch(e){}
+  document.querySelectorAll('#modebar button').forEach(b=> b.setAttribute('aria-pressed', b.dataset.mode===m));
+  const note = $('#modeNote'); if(note) note.textContent = m==='walk' ? '뚜벅이 기준 · 택시부 전화·시내버스 시간표' : '자차 기준 · 주차·주유·길찾기';
+  const allowed = (m==='walk' ? CHIP_WALK : CHIP_CAR).filter(c=>c.id).map(c=>c.id);
+  if(!allowed.includes(activeCat)) activeCat = 'all';
+  selShown = false;
+  buildChips(); buildGeoLabels(); renderPins(); drawDrive(); drawSelection(); renderLists();
+  if(activeCat==='all') resetView();
 }
 function setCat(cat){
   activeCat = cat;
-  document.querySelectorAll('#chips .chip').forEach(b=> b.setAttribute('aria-pressed', b.dataset.cat===cat));
-  renderPins(); drawDrive();
+  selShown = false;
+  document.querySelectorAll('#chips .chip[data-cat]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.cat===cat));
+  renderPins(); drawDrive(); drawSelection();
   // auto frame
   if(cat==='all') resetView();
   else if(cat==='coast') fitTo(itemsOf('coast'), 1);
@@ -877,7 +1199,7 @@ function renderPanel(){
   if(cat==='coast') html += `<button class="row" data-act="course" data-course="coast"><span class="ic">🌊</span><span class="tx"><span class="nm">강구항 → 고래불해수욕장 바닷길</span><span class="sb">영덕대게로 해안선 · 곁길: 해맞이 ↔ 풍력단지</span></span><span class="av">›</span></button>`;
   if(cat==='okgye') html += `<button class="row" data-act="course" data-course="okgye"><span class="ic">⛰</span><span class="tx"><span class="nm">옥계계곡 · 안동 가는 길</span><span class="sb">영덕읍 → 달산 → 옥계계곡 · 결빙 주의</span></span><span class="av">›</span></button>`;
   html += list.map(o=>rowHTML(o)).join('');
-  if(cat==='all'){
+  if(cat==='all' && travelMode!=='walk'){
     html += `<div class="secttl">빠른 코스 불러오기</div><div class="coursebtn">` +
       Object.keys(COURSES).map(k=>`<button data-act="course-load" data-k="${k}"><b>${esc(COURSES[k].name.split(' · ')[0])}</b>${esc(COURSES[k].name.split(' · ')[1])}</button>`).join('') + `</div>`;
   }
@@ -903,7 +1225,7 @@ function renderRouteBar(){
   let tot=0; for(let i=1;i<pts.length;i++) tot += hav(pts[i-1],pts[i]);
   $('#routebarTx').textContent = `선택 ${selected.length}곳 · 총 ${fmtKm(tot)}${origin?'':' (출발점 미설정)'}`;
 }
-$('#routebar').addEventListener('click', e=>{ if(e.target.id==='routeClear'){ e.stopPropagation(); selected=[]; saveSel(); renderPins(); drawSelection(); renderRouteBar(); if(sheetMode==='route') closeSheet(); return;} openRoute(); });
+$('#routebar').addEventListener('click', e=>{ if(e.target.id==='routeClear'){ e.stopPropagation(); selected=[]; selShown=false; saveSel(); renderPins(); drawSelection(); renderRouteBar(); if(sheetMode==='route') closeSheet(); return;} openRoute(); });
 $('#preview').addEventListener('click', ()=>{
   if(activeCat==='coast') openCourse('coast');
   else if(activeCat==='okgye') openCourse('okgye');
@@ -967,9 +1289,10 @@ function openSpot(id){
     ${photoHTML(sp)}
     ${d!=null?`<div class="distline">📍 ${esc(origin.label)}에서 ${fmtKm(d)}</div>`:''}
     <p style="margin:0 0 4px;font-size:14px;color:#dbe9fa">${esc(sp.short)}</p>
+    ${travelMode==='walk' && sp.bus ? `<div class="bustip"><b>🚌 대중교통 팁</b><br>${esc(sp.bus)}</div>` : ''}
     <div class="actions">
       <a class="k" href="${kakaoTo(sp)}" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
-      <a class="g" href="${googleTo(sp)}" target="_blank" rel="noopener">🗺 구글지도 길찾기</a>
+      <a class="g" href="${gooDir(sp)}" target="_blank" rel="noopener">${travelMode==='walk' ? '🚌 대중교통 길찾기' : '🗺 구글지도 길찾기'}</a>
       ${sp.tel?`<a class="t wide" href="${telHref(sp.tel)}">📞 ${esc(sp.tel)} 전화</a>`:''}
       <button class="sel wide${sel?' on':''}" data-sel="${sp.id}">${sel?'✓ 경로에서 빼기 ('+selected.indexOf(sp.id)+'번째)':'➕ 경로에 담기'}</button>
     </div>
@@ -1014,7 +1337,7 @@ function openFac(id){
     ${d!=null?`<div class="distline">📍 ${esc(origin.label)}에서 ${fmtKm(d)}</div>`:''}
     <div class="actions">
       <a class="k" href="${kakaoTo(f)}" target="_blank" rel="noopener">🧭 카카오맵 길찾기</a>
-      <a class="g" href="${googleTo(f)}" target="_blank" rel="noopener">🗺 구글지도 길찾기</a>
+      <a class="g" href="${gooDir(f)}" target="_blank" rel="noopener">${travelMode==='walk' ? '🚌 대중교통 길찾기' : '🗺 구글지도 길찾기'}</a>
       ${f.tel?`<a class="t wide" href="${telHref(f.tel)}">📞 ${esc(f.tel)} 전화</a>`:''}
       ${f.tel2?`<a class="t wide" href="${telHref(f.tel2)}">📞 ${esc(f.tel2)} 대표 전화</a>`:''}
     </div>
@@ -1037,7 +1360,7 @@ function openList(){
   if(activeCat==='okgye'){ openCourse('okgye'); return; }
   const list = sortByDist(itemsOf(activeCat));
   const html = list.map(o=>rowHTML(o)).join('') +
-    (activeCat==='all' ? `<div class="secttl">빠른 코스 불러오기</div><div class="coursebtn">`+Object.keys(COURSES).map(k=>`<button data-act="course-load" data-k="${k}"><b>${esc(COURSES[k].name.split(' · ')[0])}</b>${esc(COURSES[k].name.split(' · ')[1])}</button>`).join('')+`</div>` : '') +
+    (activeCat==='all' && travelMode!=='walk' ? `<div class="secttl">빠른 코스 불러오기</div><div class="coursebtn">`+Object.keys(COURSES).map(k=>`<button data-act="course-load" data-k="${k}"><b>${esc(COURSES[k].name.split(' · ')[0])}</b>${esc(COURSES[k].name.split(' · ')[1])}</button>`).join('')+`</div>` : '') +
     (activeCat==='med' ? `<p class="note"><b>1월 1일(신년)에는 휴무·단축운영 가능성이 있으니 방문 전 전화 확인을 권장합니다.</b> 대표 야간·휴일 약국은 백화점약국(054-734-6616), 24시간 응급실은 영덕아산병원(054-730-0119)입니다.</p>` : '');
   showSheet(CATNAME[activeCat]+(origin?' · 가까운 순':''), html, 'list');
   bindListActions($('#sheetBody'));
@@ -1088,6 +1411,7 @@ const momDal = {n:'달산면사무소', lat:36.399067, lng:129.303277};
 function toggleSelect(id){
   const i = selected.indexOf(id);
   if(i>=0) selected.splice(i,1); else selected.push(id);
+  selShown = selected.length>0;
   saveSel(); renderPins(); drawSelection(); renderRouteBar();
 }
 function segmentTip(a,b,d){
@@ -1100,6 +1424,7 @@ function segmentTip(a,b,d){
 }
 function openRoute(){
   if(!selected.length) return;
+  selShown = true; drawSelection();
   const seq = [];
   if(origin) seq.push({n:origin.label, lat:origin.lat, lng:origin.lng, start:true});
   selected.forEach(id=>{ const sp=SPOTS.find(s=>s.id===id); if(sp) seq.push({n:sp.n, id:sp.id, lat:sp.lat, lng:sp.lng}); });
@@ -1121,11 +1446,11 @@ function openRoute(){
     <p class="note">거리는 두 지점 사이 <b>직선거리</b>이며 실제 도로 거리와 다릅니다.구간별 안내 팁은 참고용이며 정확한 길안내는 지도 버튼을 이용하세요. 카카오맵은 경유지 일괄 지원이 제한적이어서 최종 목적지로 연결됩니다.</p>
     <div class="actions" style="margin-top:10px"><button class="wide" id="routeClear2">🧹 선택 비우기</button></div>`;
   showSheet(`🧭 선택 경로 (${selected.length}곳 · ${fmtKm(total)})`, html, 'route');
-  const c2 = $('#routeClear2'); if(c2) c2.addEventListener('click', ()=>{ selected=[]; saveSel(); renderPins(); drawSelection(); renderRouteBar(); closeSheet(); });
+  const c2 = $('#routeClear2'); if(c2) c2.addEventListener('click', ()=>{ selected=[]; selShown=false; saveSel(); renderPins(); drawSelection(); renderRouteBar(); closeSheet(); });
 }
 function loadCourse(k){
   const c = COURSES[k]; if(!c) return;
-  selected = c.stops.slice(); saveSel(); renderPins(); drawSelection(); renderRouteBar();
+  selected = c.stops.slice(); selShown = true; saveSel(); renderPins(); drawSelection(); renderRouteBar();
   openRoute();
   fitTo(selected.map(id=>SPOTS.find(s=>s.id===id)).concat(origin?[origin]:[]), 1.3);
 }
@@ -1193,6 +1518,7 @@ function openInfo(){
       <li>💊 <b>약국·응급실</b> — 대표: 백화점약국(7번 국도변, 매일 08~21시) · 영덕아산병원 24시간 응급실. <b>1월 1일 신년 휴무 가능성 → 전화 확인</b></li>
       <li>⛽ <b>연료·충전</b> — 옥계계곡·안동 넘어가는 길 및 해안 북부 구간 진입 전 강구·영덕읍에서 미리 확인</li>
       <li>🚗 <b>주차</b> — 각 핀을 탭하면 카카오맵·구글지도 원탭 길찾기</li>
+      <li>🚌 <b>대중교통</b> — 상단 <b>🚌 뚜벅이</b> 모드로 전환하면 지역 택시부 원탭 전화·시내버스 시간표·버스 정류장이 표시됩니다</li>
     </ul>
     <div class="secttl">❄ 겨울 꿀팁</div>
     <ul class="ilist">
@@ -1201,8 +1527,10 @@ function openInfo(){
       <li>방한 철저 · 산불 복구 구간 출입 제한 주의 · 계곡 그늘길 결빙·블랙아이스 주의</li>
     </ul>
     <details class="more"><summary>지도·사진 출처 및 라이선스 보기</summary>
-      <p>지도 좌표: Kakao Map·Google Maps 실측(2026-12-28, maps 도구) · 지도 그림은 실측 위·경도를 비율에 맞춰 그린 자체 약도이며 실제 도로·경계와 다를 수 있습니다.</p>
+      <p><b>지도 데이터 © OpenStreetMap contributors, ODbL 1.0</b> — 영덕군 행정경계(relation 7029833, admin_level=6)와 읍·면 경계(admin_level=8, 영덕읍·강구면·남정면·달산면·지품면·축산면·영해면·병곡면·창수면 9개), 도로(서산영덕고속도로 30·포항영덕고속도로 65·국도7·국도34·지방도·군도), 하천(오십천·송천·축산천·대서천), 해안선, 숲·해변, 봉우리·마을·버스정류장 좌표를 Nominatim·Overpass API로 2026-12-28 수집해 내장했습니다. 리(里)는 OSM의 마을(place=village) 점 좌표만 있고 리 단위 경계 폴리곤은 OSM에 없어, 확대 시 리 이름만 표시합니다. 동쪽 해상경계는 OSM 해안선(coastline)으로 육지 기준으로 맞췄습니다.</p>
+      <p>일반 웹에서는 OpenStreetMap 표준 지도 타일(tile.openstreetmap.org)을 기본 배경으로 띄우고, 미니앱 등 외부 타일이 차단되는 환경에서는 같은 실측 데이터로 그린 벡터 지도가 자동으로 표시됩니다.</p>
       <p>사진: 한국관광공사 「대한민국 구석구석」 TourAPI 개방 이미지(공공누리 제1·3유형) 및 공공누리 누리집 게시 「경북영덕군_해맞이공원」(한국관광공사, 2020, 공공누리 제1유형). 사진마다 상세 출처는 각 장소 카드에 표시.</p>
+      <p>택시·버스 정보: 영덕군청 택시운행정보(yd.go.kr/?p=58196) · 시내버스운행안내(yd.go.kr/?p=32933, 2026-11-02 기준) · 영덕 블루로드.</p>
       <p>본 가이드는 특정 업소의 광고가 아닌 순수 영덕 여행 정보입니다.</p>
     </details>`;
   showSheet('ⓘ 신년 정보 · 출발 전 준비', html, 'info');
@@ -1219,9 +1547,112 @@ function openSOS(){
   const html = `<div class="sosgrid">${SOS.map(s=>`
     <a class="sosrow" href="${telHref(s.tel)}"><span class="ic" aria-hidden="true">${s.ic}</span><span class="tx"><span class="nm">${esc(s.nm)}</span><span class="sb">${esc(fmtTel(s.tel))} · ${esc(s.sb)}</span></span><span class="go">전화</span></a>`).join('')}</div>
     <p class="note"><b>1월 1일(신년)은 약국·의원 휴무·단축운영 가능성이 있으니 방문 전 전화 확인을 권장합니다.</b> 전화번호·운영시간은 2026-12-28 확인 자료 기준.</p>
-    <div class="actions"><button class="wide" id="sosMed">💊 약국·병원 지도에서 보기</button></div>`;
+    <div class="actions"><button class="wide" id="sosMed">💊 약국·병원 지도에서 보기</button><button class="wide t" id="sosTraffic">🚌 택시부 전화 · 시내버스 시간표 보기</button></div>`;
   showSheet('☎ 비상 연락처', html, 'sos');
   $('#sosMed').addEventListener('click', ()=>{ closeSheet(); setCat('med'); });
+  const st = $('#sosTraffic'); if(st) st.addEventListener('click', ()=> openTraffic());
+}
+
+/* =========================================================
+   🚌 교통 시트 — 지역 택시부 원탭 전화 + 시내버스 시간표
+   출처: 영덕군청 택시운행정보 https://www.yd.go.kr/?p=58196 (2026-12-28 확인)
+         영덕군청 시내버스운행안내 https://www.yd.go.kr/?p=32933 (2026-11-02 기준)
+   ========================================================= */
+const TAXI_GROUPS = [
+  {g:'영덕읍', sub:'영덕 택시부', tels:['054-733-2447','054-732-2447','054-734-2447']},
+  {g:'강구면', sub:'강구 택시부', tels:['054-733-5165','054-733-5164']},
+  {g:'장사(남정면)', sub:'장사 택시부', tels:['054-732-5755']},
+  {g:'축산면', sub:'축산 택시부 · 영덕 블루로드 안내', tels:['054-732-5151']},
+  {g:'영해면', sub:'영해 택시부', tels:['054-732-0012','054-732-0358','054-732-1300']},
+  {g:'교통약자 이동지원센터', sub:'부름콜 · 06:00~22:00 사전예약', tels:['054-734-3006']},
+  {g:'버스터미널', sub:'영덕 · 강구 · 영해', tels:[{n:'영덕', t:'054-732-7374'},{n:'강구', t:'054-733-4400'},{n:'영해', t:'054-733-1565'}]}
+];
+const BUS_TIP = '영덕 시골 버스 꿀팁: 어지간한 버스는 정류장이 아니어도 안전한 도로변에서 손을 들면 세워 주는 경우가 많아요! (교차로·커브길·어두운 구간은 안전상 제외)';
+const BUS_NOTE = '농어촌 도로 여건상 ±10분 오차가 있을 수 있습니다. 2026-11-02 영덕군청 기준.';
+const BUS_URL = 'https://www.yd.go.kr/?p=32933';
+const BUS_E_302_309 = [
+  ['302','08:10','08:30','08:50','08:55','09:20'],
+  ['303','09:20','09:40','10:00','10:07','10:50'],
+  ['304','11:00','11:20','11:40','11:45','12:20'],
+  ['305','12:40','13:00','13:15','13:22','14:00'],
+  ['306','14:20','14:40','14:50','14:55','15:40'],
+  ['307','—','15:50','16:00','16:07','16:50'],
+  ['308','17:20','17:40','18:00','18:05','18:30'],
+  ['309','18:10','18:30','18:40','18:47','19:07']
+];
+const BUS_W_302_308 = [
+  ['302','09:20','09:40','09:46','09:55','10:20'],
+  ['303','10:50','11:13','11:20','11:30','12:00'],
+  ['304','12:20','12:40','12:46','12:56','13:15'],
+  ['305','14:00','14:22','14:29','14:40','14:55'],
+  ['306','15:40','16:00','16:06','16:16','16:35'],
+  ['307','16:50','17:10','17:15','17:25','17:50'],
+  ['308','18:30','18:48','18:54','19:05','19:20']
+];
+const BUS_N_232 = [ /* 영해 → 병곡(고래불) → 금곡 → 이후(후포·삼읍·유금) */
+  ['232','06:30','06:40','06:45','후포 07:00'],
+  ['232','06:50','07:00','07:05','유금 07:20'],
+  ['231','08:00','08:08','08:13','삼읍 08:20'],
+  ['232','08:20','08:30','08:35','후포 09:00'],
+  ['233','09:30','09:42','09:50','—'],
+  ['234','10:30','10:40','10:45','삼읍 11:00'],
+  ['233','11:30','11:52','12:00','—'],
+  ['223','12:00','12:10','12:15','유금 12:30'],
+  ['232','12:40','12:50','12:55','후포 13:30'],
+  ['232','13:40','13:50','14:00','삼읍 14:20'],
+  ['235','15:00','15:12','15:20','—'],
+  ['223','16:00','16:10','16:15','유금 16:30'],
+  ['236','16:10','16:22','16:25','후포 16:50'],
+  ['237','17:30','17:42','17:47','삼읍 17:55'],
+  ['238','18:40','18:47','18:50','—']
+];
+const BUS_N_250 = [ /* 영해 → 아산병원 → 축산 → 축산항 */
+  ['261','06:50','06:52','06:59','07:00'],
+  ['250','07:40','07:42','08:00','08:05'],
+  ['251','08:50','08:52','09:03','09:05'],
+  ['253','10:00','10:05','10:14','10:20'],
+  ['254','11:00','11:05','11:24','11:25'],
+  ['253','12:00','12:05','12:14','12:20'],
+  ['256','13:30','13:35','13:54','13:55'],
+  ['259','15:00','15:05','15:14','15:15'],
+  ['257','16:30','16:35','16:54','16:55'],
+  ['259','17:40','17:45','17:54','17:55'],
+  ['257','18:40','18:45','19:04','19:05']
+];
+function busTable(head, rows){
+  return `<div class="tblwrap"><table class="bus"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function openTraffic(focus){
+  const taxiHTML = TAXI_GROUPS.map(gr=>`<div class="taxi-grp">${esc(gr.g)}<span>${esc(gr.sub)}</span></div><div class="telrow">${
+    gr.tels.map(t=>{ const num = typeof t==='string' ? t : t.t; const nm = typeof t==='string' ? null : t.n;
+      return `<a class="telbtn" href="${telHref(num)}">📞 ${nm ? esc(nm)+' ' : ''}${esc(fmtTel(num))}</a>`; }).join('')
+  }</div>`).join('');
+  const html = `
+    <div class="warn"><b>카카오T 배차가 어렵기 때문에 지역 택시부에 직접 전화하는 것이 빠릅니다.</b></div>
+    <div class="secttl">🚕 지역별 택시부 원탭 호출 <span style="font-weight:600;color:var(--dim)">· 영덕군청 공식(2026-12-28 확인) + 영덕 블루로드</span></div>
+    ${taxiHTML}
+    <p class="note">택시요금(2026-02-25 시행): 기본요금 4,500원(1.7km까지) · 주행요금 128m당 163원 · 심야(23:00~04:00) 20% 할증. 출처: 영덕군청 택시운행정보 <a href="https://www.yd.go.kr/?p=58196" target="_blank" rel="noopener" style="text-decoration:underline">yd.go.kr/?p=58196</a></p>
+    <div class="secttl">🚌 영덕 시내버스 핵심 시간표 <span style="font-weight:600;color:var(--dim)">· 2026-11-02 영덕군청 기준</span></div>
+    <div class="bustip"><b>🚌 ${esc(BUS_TIP)}</b></div>
+    <div class="busline" id="busCoast"><b>영덕 → 강구 → 하저 → 창포(해맞이) → 축산 (302~309번)</b></div>
+    ${busTable(['노선','영덕','강구','하저','창포','축산'], BUS_E_302_309)}
+    <div class="busline"><b>축산 → 창포 → 하저 → 강구 → 영덕 (302~308번)</b></div>
+    ${busTable(['노선','축산','창포','하저','강구','영덕'], BUS_W_302_308)}
+    <div class="busline"><b>영해 → 병곡(고래불) → 금곡 → 후포·삼읍·유금 (223·231~238번)</b></div>
+    ${busTable(['노선','영해 출발','병곡(고래불)','금곡','이후 도착'], BUS_N_232)}
+    <div class="tblnote">역방향(후포→병곡→영해): 232번 후포 07:00·09:00·13:30·14:20 / 236번 후포 16:50 → 병곡 07:21·09:20·13:50·14:40·17:11 → 영해 07:38·09:37·14:07·14:57·17:22. 금곡 출발 09:50·11:05·12:00·15:20·18:00·18:55(233·234·235·237·238)도 병곡·영해 경유.</div>
+    <div class="busline"><b>영해 → 아산병원 → 축산 → 축산항 (250·251·253·254·256·257·259·261번)</b></div>
+    ${busTable(['노선','영해','아산병원','축산','축산항'], BUS_N_250)}
+    <div class="busline"><b>영덕 ↔ 옥계계곡·원담 (110~117번)</b></div>
+    <div class="tblnote">영덕 출발 06:40·08:40·10:20·11:45·13:00·14:50·16:20·18:10 → 옥계·원담 07:15·09:35·11:10·12:35·13:50·15:50·17:10·18:55.<br>역방향 옥계·원담 출발 07:15·09:35·11:10·12:35·13:50·15:50·17:10·18:55 → 영덕 08:00·10:30·11:50·13:22·14:35·16:40·17:50·19:30.</div>
+    <div class="busline"><b>영덕 ↔ 영해 (141~143번 · 화수·아산병원 경유)</b></div>
+    <div class="tblnote">영덕 출발 07:00·08:50·10:20·13:55·15:40·16:40·18:00 / 영해 출발 08:00·09:30·10:55·14:30·16:15·17:15·17:35.</div>
+    <div class="warn">${esc(BUS_NOTE)}</div>
+    <div class="actions"><a class="g wide" href="${BUS_URL}" target="_blank" rel="noopener">🗺 영덕군청 전체 시간표 보기 (전 노선·옥계계곡 방면)</a></div>
+    <p class="note">버스 문의: 영덕버스 054-732-7374 · 공식 원문 <a href="${BUS_URL}" target="_blank" rel="noopener" style="text-decoration:underline">https://www.yd.go.kr/?p=32933</a></p>`;
+  showSheet('🚌 교통 — 택시부 · 시내버스', html, 'traffic');
+  if(focus==='coast'){ const el = $('#busCoast'); if(el && el.scrollIntoView){ setTimeout(()=>{ try{ el.scrollIntoView({block:'start'}); }catch(e){} }, 80); } }
 }
 $('#btnSOS').addEventListener('click', openSOS);
 $('#btnInfo').addEventListener('click', openInfo);
@@ -1246,6 +1677,12 @@ buildChips();
 resize();
 renderLists();
 applyCam();
+initTiles();
+document.querySelectorAll('#modebar button').forEach(b=>{
+  b.setAttribute('aria-pressed', b.dataset.mode===travelMode);
+  b.addEventListener('click', ()=> setMode(b.dataset.mode));
+});
+if(travelMode==='walk'){ const nt=$('#modeNote'); if(nt) nt.textContent='뚜벅이 기준 · 택시부 전화·시내버스 시간표'; }
 </script>
 </body>
 </html>
