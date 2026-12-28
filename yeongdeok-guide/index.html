@@ -588,7 +588,14 @@ const saveSel = ()=>{ try{ sessionStorage.setItem('yd_sel', JSON.stringify(selec
 
 /* ---------- geo distance ---------- */
 function distOf(o){ return origin ? hav(origin,o) : null; }
-function sortByDist(list){ if(origin) return list.slice().sort((a,b)=>hav(origin,a)-hav(origin,b)); return list.slice().sort((a,b)=>(roleRank(b))-(roleRank(a))); }
+function sortByDist(list){
+  if(list.length && list[0].c==='med'){
+    const top = list.filter(o=>o.top), rest = list.filter(o=>!o.top);
+    return origin ? top.concat(rest.sort((a,b)=>hav(origin,a)-hav(origin,b))) : list.slice();
+  }
+  if(origin) return list.slice().sort((a,b)=>hav(origin,a)-hav(origin,b));
+  return list.slice().sort((a,b)=>(roleRank(b))-(roleRank(a)));
+}
 function roleRank(o){ return isSpot(o) ? (o.hot?2:(o.badges&&o.badges.includes('일출 명소')?1:0)) : 0; }
 function distSpan(o){ const d=distOf(o); return d==null ? '' : '<span class="ds">'+fmtKm(d)+'</span>'; }
 
