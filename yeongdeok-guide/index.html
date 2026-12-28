@@ -210,6 +210,35 @@ img{display:block;max-width:100%}
 .quicklaunch a.gpt{border-color:#1f9d6b;background:#0f332d;color:#c7f5df}
 .quicklaunch a.gem{border-color:#4b7bd6;background:#132a52;color:#d5e4ff}
 .quicklaunch a.cl{border-color:#c2703d;background:#3a2418;color:#ffd2b8}
+/* R10: Pickle 버튼(질문 복사) · 보조 링크 · 복사 폴백 · 토스트 */
+.quicklaunch button.ql-pk{flex:1 1 0;min-width:0;height:34px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;white-space:nowrap;border:1px solid #a7781f;background:#3a2d0c;color:#ffd88f;letter-spacing:-.01em}
+.quicklaunch button.ql-pk:active{background:#5a4310}
+.ql-sub{font-size:10.5px;color:#8fb0d4;margin:-6px 0 8px;line-height:1.45}
+.ql-sub a{color:#ffd88f;font-weight:800;text-decoration:underline}
+.pk-fallback{margin:-2px 0 8px;padding:6px 8px;border:1px solid #a7781f;border-radius:10px;background:#1a2640}
+.pk-fallback .pkf-lb{font-size:10.5px;font-weight:800;color:#ffd88f;margin-bottom:4px}
+.pk-fallback textarea{width:100%;border:1px solid #2a4a72;border-radius:8px;background:#0b2140;color:#fff;font:inherit;font-size:12.5px;padding:6px 8px;resize:none}
+.copytoast{position:fixed;left:50%;bottom:calc(18px + var(--pad));transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100% - 28px);
+  background:#0f2f52;border:1.5px solid var(--amber);color:#fff;font-size:12.5px;font-weight:800;padding:9px 15px;border-radius:16px;
+  box-shadow:0 6px 22px rgba(0,0,0,.6);text-align:center;line-height:1.4;animation:toastIn .18s ease-out}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+/* R10: 번호 목록 — 관광지 행 아이콘을 지도 배지와 같은 번호 원으로 */
+.row .ic.numic{background:var(--amber);border-color:var(--amber);color:#07172e;font-weight:900;font-size:14px;letter-spacing:-.04em}
+/* R10: ⚡ EV 충전 속도 — 초급속(마젠타)·급속(코랄)·완속(민트)·미확인(회색) 색 체계 (지도 핀·칩·카드 배지 공통) */
+.evspd{display:flex;align-items:center;gap:4px;padding:0 8px 5px 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.evspd::-webkit-scrollbar{display:none}
+.evspd .evsp-lb{flex:none;font-size:10px;font-weight:800;color:#9fc3e6;white-space:nowrap}
+.evspd button{flex:none;height:24px;min-height:24px;padding:0 7px;border-radius:999px;background:#0d2542;border:1px solid #2a6a94;color:#c9dbf0;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.evspd button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sc,#94a3b8)}
+.evspd button[aria-pressed="true"]{background:var(--sc,#94a3b8);border-color:#fff;color:#07172e}
+.evspd button[aria-pressed="true"] i{background:#07172e}
+.evlegend{display:flex;align-items:center;gap:9px;padding:0 10px 5px;font-size:10px;font-weight:800;color:#b9d3ef;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.evlegend::-webkit-scrollbar{display:none}
+.evlegend span{display:inline-flex;align-items:center;gap:3px;flex:none}
+.evlegend i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff}
+.evb{flex:none;font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px;border:1px solid var(--sc,#94a3b8);color:var(--sc,#94a3b8);background:rgba(7,23,46,.55);white-space:nowrap;letter-spacing:-.02em}
+.cfc-row .evb{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.evbadge{display:inline-block;font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;border:1px solid var(--sc,#94a3b8);color:var(--sc,#94a3b8);margin-left:4px;vertical-align:1px}
 
 /* ---------- sheet ---------- */
 .backdrop{position:fixed;inset:0;background:rgba(2,8,18,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s}
@@ -897,7 +926,7 @@ body.m-car .carfuel:not([hidden]){display:block}
       <div class="attrib" id="attrib">지도 © OpenStreetMap contributors · ODbL</div>
       <div class="roadleg" id="roadLeg" aria-label="도로 범례: 고속도로 빨강, 국도 주황, 지방도 보라, 군도(연결도로·하저길) 청록"><span class="lgg lg-car"><span><i class="s1"></i>고속도로</span><span><i class="s2"></i>국도</span><span><i class="s3"></i>지방도</span><span><i class="s5"></i>군도(연결도로)</span></span><span class="lgg lg-walk"><button type="button" class="legtoggle busfull" id="busFullBtn" aria-pressed="false">🚌 전체 노선 보기</button><button type="button" class="legtoggle" id="legToggle" aria-expanded="false" aria-controls="legPanel">🚌 버스 노선 범례 ▾</button><div class="legpanel" id="legPanel" hidden></div></span></div>
       <button id="btnInfo" class="fab info" aria-label="신년 정보와 출발 전 준비">ⓘ</button>
-      <div class="mapnote" id="mapNote">📍 내 위치를 누르면 가까운 순으로 정렬돼요</div>
+      <div class="mapnote" id="mapNote">📍 내 위치 설정 시 가까운 순 ①~⑪로 자동 정렬</div>
       <button type="button" class="nybanner" id="nyBanner" aria-label="2027 신년 새벽 타임라인 보기">🎊 <b>1/1 03:00~08:30</b> 강구해상대교 차량 통제 · 타임라인 <span class="go" aria-hidden="true">›</span></button>
       <button type="button" class="recenter" id="btnRecenter" hidden aria-label="내 위치로 화면 이동 (최근접)"><img id="recenterImg" src="img/crew/bacoi.webp" alt=""></button>
       <button type="button" class="pickcancel" id="pickCancel" hidden>✕ 출발점 찍기 취소</button>
@@ -964,6 +993,8 @@ body.m-car .carfuel:not([hidden]){display:block}
   <div class="grab"><div class="ttl" id="sheetTitle"></div><button class="close" id="sheetClose" aria-label="닫기">✕</button></div>
   <div class="body" id="sheetBody"></div>
 </section>
+
+<div class="copytoast" id="copyToast" role="status" aria-live="polite" hidden></div>
 
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
   <div class="top"><div class="tt" id="lbTitle"></div><button class="close" id="lbClose" aria-label="사진 닫기">✕</button></div>
@@ -1359,13 +1390,13 @@ function showMapNote(html, ms){
   const n = $('#mapNote'); if(!n) return;
   n.innerHTML = html; n.classList.add('live');
   clearTimeout(showMapNote._t);
-  if(ms) showMapNote._t = setTimeout(()=>{ n.classList.remove('live'); n.innerHTML = '📍 내 위치를 누르면 가까운 순으로 정렬돼요'; }, ms);
+  if(ms) showMapNote._t = setTimeout(()=>{ n.classList.remove('live'); n.innerHTML = '📍 내 위치 설정 시 가까운 순 ①~⑪로 자동 정렬'; }, ms);
 }
 function resetMapNote(){
   const n = $('#mapNote'); if(!n) return;
   clearTimeout(showMapNote._t);
   n.classList.remove('live');
-  n.innerHTML = origin ? ('📍 출발점: <b>'+esc(origin.label)+'</b> · 가까운 순 정렬') : '📍 내 위치를 누르면 가까운 순으로 정렬돼요';
+  n.innerHTML = origin ? ('📍 출발점: <b>'+esc(origin.label)+'</b> · 가까운 순 ①~⑪ 자동 정렬') : '📍 내 위치 설정 시 가까운 순 ①~⑪로 자동 정렬';
 }
 function hav(a,b){
   const R=6371, r=Math.PI/180;
@@ -1405,6 +1436,22 @@ let currentSheetData = null;
 
 try{ const ss = sessionStorage.getItem('yd_sel'); if(ss) selected = JSON.parse(ss).filter(id=>SPOTS.some(s=>s.id===id)); }catch(e){}
 const saveSel = ()=>{ try{ sessionStorage.setItem('yd_sel', JSON.stringify(selected)); }catch(e){} };
+
+/* ---------- R10: 표시 번호(dispNo) — 출발점(origin)이 있으면 그 위치에서 직선거리 가까운 순 ①→⑪, 없으면 기존 남→북 순번 ----------
+   내부 id·좌표·데이터 키는 그대로 두고 "화면에 보이는 번호"만 동적으로 매긴다. */
+const COAST_SPOT_IDS = {jangsa:1, samsa:1, bridge:1, ganggu:1, hajeo:1, haemaji:1, chuksan:1, goraebul:1};   // R10: 해안 8곳(오른쪽 바다 쪽 배지 열) · 나머지 3곳(옥계계곡·팔각산·풍력발전단지)은 내륙(왼쪽)
+let _spotOrder = SPOTS.map(s=>s.id);
+let _spotNo = {};
+function refreshSpotNo(){
+  if(origin){
+    _spotOrder = SPOTS.map((s,i)=>({id:s.id, d:hav(origin,s), i})).sort((a,b)=> (a.d-b.d) || (a.i-b.i)).map(x=>x.id);
+  } else {
+    _spotOrder = SPOTS.map(s=>s.id);
+  }
+  _spotNo = {}; _spotOrder.forEach((id,i)=>{ _spotNo[id]=i+1; });
+}
+function dispNo(id){ return _spotNo[id] || (SPOTS.findIndex(s=>s.id===id)+1); }
+refreshSpotNo();
 
 /* ---------- geo distance ---------- */
 function distOf(o){ return origin ? hav(origin,o) : null; }
@@ -1737,7 +1784,8 @@ function renderPins(){
     const order = sel.indexOf(sp.id);
     const isSel = order>=0;
     const bp = SPOT_BP[sp.id] || 'R';
-    h += `<button type="button" class="pin sp${isSel?' sel':''}${sp.hot?' hot':''}" data-spot="${sp.id}" data-lat="${sp.lat}" data-lng="${sp.lng}" data-bp="${bp}" aria-label="${i+1}번 ${esc(sp.n)} 상세 보기"><span class="anchor" aria-hidden="true"></span><span class="pbadge"><span class="num">${i+1}</span><span class="nm">${esc(sp.ln||sp.n)}</span>${isSel?`<span class="ord">${order+1}</span>`:''}</span></button>`;
+    const dn = dispNo(sp.id);   // R10: 표시 번호 — 출발점(origin)이 있으면 가까운 순 ①→⑪
+    h += `<button type="button" class="pin sp${isSel?' sel':''}${sp.hot?' hot':''}" data-spot="${sp.id}" data-lat="${sp.lat}" data-lng="${sp.lng}" data-bp="${bp}" data-dispno="${dn}" aria-label="${dn}번 ${esc(sp.n)} 상세 보기"><span class="anchor" aria-hidden="true"></span><span class="pbadge"><span class="num">${dn}</span><span class="nm">${esc(sp.ln||sp.n)}</span>${isSel?`<span class="ord">${order+1}</span>`:''}</span></button>`;
   });
   /* R7: 대형 숙소(🏨)·공원(🌳) 전용 핀 — 기본 뷰=대표(tier1) 숙소, 확대 시 전체+공원 */
   HP_PLACES.forEach(p=>{
@@ -1762,9 +1810,13 @@ function renderPins(){
     });
   } else if(travelMode==='car'){
     // 🚗 차타고 기본 화면 — 내 차 연료(fuelType)에 맞는 주유소·LPG·EV만 소형 컬러 도트로 표시 (전체 126곳 유지)
-    FAC.filter(f=>f.c==='fuel' && (fuelType==='all' || f.fk===fuelType)).forEach(f=>{
+    // R10: EV는 속도 필터(evSpeed) 적용 + 속도별 색(초급속 마젠타·급속 코랄·완속 민트·미확인 회색)
+    FAC.filter(f=>f.c==='fuel' && (fuelType==='all' || f.fk===fuelType) && (f.fk!=='ev' || evSpeedMatch(f))).forEach(f=>{
       const kd = FUEL_KIND[f.fk] || FUEL_KIND.gas;
-      h += `<button class="pin fp fdef fdot fk-${f.fk||'gas'}" data-fid="${f.id}" data-fk="${f.fk||'gas'}" data-lat="${f.lat}" data-lng="${f.lng}" style="--c:${kd.color}" aria-label="${kd.ic} ${esc(f.n)} ${kd.label} 상세 보기"><span class="dot"></span><span class="lbl lbl-r">${esc(f.n)}</span></button>`;
+      const ev = f.fk==='ev';
+      const col = ev ? evColor(f) : kd.color;
+      const spd = ev ? (' · ' + evSpeedShort(f)) : '';
+      h += `<button class="pin fp fdef fdot fk-${f.fk||'gas'}${ev ? ' evc-'+evSpeedInfo(f).cls : ''}" data-fid="${f.id}" data-fk="${f.fk||'gas'}" data-lat="${f.lat}" data-lng="${f.lng}" style="--c:${col};--sc:${col}" aria-label="${kd.ic} ${esc(f.n)} ${kd.label}${esc(spd)} 상세 보기"><span class="dot"></span><span class="lbl lbl-r">${esc(f.n)}</span></button>`;
     });
   }
   pinsEl.innerHTML = h; _pinsGen++;
@@ -1860,6 +1912,174 @@ function solvePills(items, obstacles, anchors){
   return out;
 }
 function hpPriority(p){ return p.map==='park' ? 2 : (p.tier===1 ? 1 : 3); }
+/* ---------- R10: 기본(전체) 뷰 전용 배치 — 해안 8곳은 오른쪽(동해 바다) 고른 간격의 해안 열, 내륙 3곳(옥계계곡·팔각산·풍력발전단지)은 왼쪽(내륙) ---------- */
+function segRectHit(x1,y1,x2,y2,r,m){
+  const mm=(m==null?1:m), dx=x2-x1, dy=y2-y1; let t0=0, t1=1;
+  const p=[-dx, dx, -dy, dy], q=[x1-(r[0]-mm), (r[2]+mm)-x1, y1-(r[1]-mm), (r[3]+mm)-y1];
+  for(let i=0;i<4;i++){
+    if(Math.abs(p[i])<1e-9){ if(q[i]<0) return false; }
+    else { const t=q[i]/p[i]; if(p[i]<0){ if(t>t1) return false; if(t>t0) t0=t; } else { if(t<t0) return false; if(t<t1) t1=t; } }
+  }
+  return t0 <= t1;
+}
+function overviewEligible(spotList){
+  if(cam.z > 1.05) return false;
+  if(spotList.length !== SPOTS.length) return false;
+  return spotList.every(s=> s.bx>-2 && s.bx<W+2 && s.by>-2 && s.by<H+2);
+}
+function solveOverview(spotList, hpList, hpVis, stnList, stnVis, uiObs, originXY){
+  const res = {}, stnRes = {};
+  const nearOrigin = (o) => !!(originXY && Math.hypot(o.bx-originXY[0], o.by-originXY[1]) < 30);   // 내 위치 마커가 앵커 위에 있으면 배지를 마커 오른쪽으로
+  const zr = document.querySelector('.zoombar');
+  let zoomTop = H-162, zoomLeft = W-60;
+  if(zr){ const zrb = zr.getBoundingClientRect(), wb = wrap.getBoundingClientRect(); if(zrb.width){ zoomTop = zrb.top - wb.top; zoomLeft = zrb.left - wb.left; } }
+  const S = spotList.map(s=>{
+    const pill = s.el.querySelector('.pbadge');
+    const w = s.el._pw || (s.el._pw = Math.max(40, Math.ceil(pill.getBoundingClientRect().width) || 90));
+    return {s, k:s.k, id:s.el.dataset.spot, bx:s.bx, by:s.by, w, h:22, coast:!!COAST_SPOT_IDS[s.el.dataset.spot]};
+  });
+  const vis = S.filter(o=> o.bx>-8 && o.bx<W+8 && o.by>-8 && o.by<H+8);
+  const coast = vis.filter(o=>o.coast).sort((a,b)=> (a.by-b.by) || (a.bx-b.bx));
+  const inland = vis.filter(o=>!o.coast);
+  const dotList = vis.map(o=>({x:o.bx, y:o.by, k:o.k}));
+  stnList.forEach(st=>{ if(stnVis[st.k]) dotList.push({x:st.bx, y:st.by, k:st.k}); });
+  const dotHit = (r, ownK) => { let n=0; for(let i=0;i<dotList.length;i++){ const d=dotList[i]; if(d.k===ownK) continue; if(d.x>r[0]-4 && d.x<r[2]+4 && d.y>r[1]-4 && d.y<r[3]+4) n++; } return n; };
+  const inside = (x,y,r) => x>r[0] && x<r[2] && y>r[1] && y<r[3];
+  const overlapAny = (r, list) => { let a=0; for(let i=0;i<list.length;i++) a += rectOverlap(r, [list[i]]); return a; };
+  const taken = [];
+  const blocked = uiObs.slice();
+  /* 1) 해안 8곳: 앵커 점 오른쪽에 시작하는 고른 간격(g) 세로 열 — y_i = a + i*g (i: 앵커 y 위→아래 순)
+     · UI(확대 버튼·범례·배너·ⓘ·쪽지)와 겹침 0, 배지끼리 겹침 0, 리더선이 다른 배지를 가로지름 0
+     · 오른쪽 확대 버튼(y≥zoomTop) 영역은 zoomLeft 왼쪽으로 끝나야 함 · 점·앵커를 덮지 않음 */
+  const n = coast.length;
+  const topA = 16 + 11, botA = H - 4 - 11;   // 배지 중심 y 허용 범위(여백 16/4px · 맨 아래 범례·출처 위/아래로 피함)
+  /* 내 위치 마커가 관광지 앵커 바로 위에 있을 때: 기본은 마커 오른쪽(bx+26), 오른쪽이 버튼 자리와 부딪히면 마커 왼쪽(bx-24-w) */
+  const leftChoice = new Map();
+  coast.forEach(o=>{ if(!nearOrigin(o)) return;
+    const hh = o.h/2, rR = [o.bx+26, o.by-hh, o.bx+26+o.w, o.by+hh], rL = [o.bx-24-o.w, o.by-hh, o.bx-24, o.by+hh];
+    const okR = (rR[2] <= W-3) && overlapAny(rR, blocked) === 0, okL = (rL[0] >= 2) && overlapAny(rL, blocked) === 0;
+    leftChoice.set(o.k, okR ? o.bx+26 : (okL ? o.bx-24-o.w : (rR[2] <= W-3 ? o.bx+26 : o.bx-24-o.w)));
+  });
+  const baseLeft = (o) => leftChoice.has(o.k) ? leftChoice.get(o.k) : o.bx + 6;
+  const evalYs = (ys) => {
+    const rs = []; let hard = 0, soft = 0;
+    for(let i=0;i<n;i++){
+      const o = coast[i], hh = o.h/2, y = ys[i];
+      const rl = (y + hh > zoomTop - 2) ? (zoomLeft - 4) : (W - 3);
+      let left = baseLeft(o);
+      if(left + o.w > rl) left = rl - o.w;
+      const r = [left, y-hh, left+o.w, y+hh];
+      if(r[0] < 2 || r[3] > H-2 || r[1] < 2) hard += 10;
+      const ov = overlapAny(r, blocked); if(ov>0) hard += 5 + ov*0.001;
+      if(!leftChoice.has(o.k) && left < o.bx + 4) hard += 5;   // 앵커 점을 덮거나 왼쪽으로 밀리면 금지(내 위치 마커 위 예외 제외)
+      rs.push(r);
+    }
+    for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const ov = rectOverlap(rs[i], [rs[j]]); if(ov>0) hard += 5 + ov*0.001; }
+    if(hard>0) return {hard, soft:0, rs};
+    let cross = 0;
+    for(let i=0;i<n;i++){
+      const o = coast[i], r = rs[i], q = nearestOnRect(o.bx, o.by, r);
+      for(let j=0;j<n;j++){ if(j!==i && segRectHit(o.bx, o.by, q[0], q[1], rs[j], 1.5)) cross++; }
+    }
+    for(let i=0;i<n;i++){
+      const o = coast[i], r = rs[i];
+      soft += distPtRect(o.bx, o.by, r) * 1.0;        // 리더선 길이
+      soft += dotHit(r, o.k) * 400;                    // 다른 앵커 점 덮음
+      soft += Math.abs((r[1]+r[3])/2 - o.by) * 0.25;
+    }
+    soft += cross * 1500;                              // 리더선이 다른 배지를 가로지름
+    return {hard:0, soft, rs};
+  };
+  let best = null;
+  const consider = (ys) => { const ev = evalYs(ys); if(!best || ev.hard < best.hard - 1e-9 || (Math.abs(ev.hard-best.hard)<1e-9 && ev.soft < best.soft - 1e-9)) best = {hard:ev.hard, soft:ev.soft, ys:ys.slice(), rs:ev.rs}; };
+  if(n){
+    /* F1: 고른 간격 해안 열 y_i = a + i*g (i: 앵커 y 위→아래 순) — 격자 탐색 후 주변 정밀 탐색 */
+    const gmin = 24, gmax = Math.max(28, Math.min(110, (H - 60) / Math.max(1, n-1)));
+    let f1 = null;
+    for(let pass=0; pass<2; pass++){
+      const gStep = pass===0 ? 2 : 0.5, aStep = pass===0 ? 4 : 1;
+      const gLo = pass===0 ? gmin : Math.max(gmin, f1.g - 4), gHi = pass===0 ? gmax : Math.min(gmax, f1.g + 4);
+      const aLo = pass===0 ? topA : Math.max(topA, f1.a - 8), aHi = pass===0 ? botA : Math.min(botA, f1.a + 8);
+      for(let g=gLo; g<=gHi+1e-9; g+=gStep){
+        for(let a=aLo; a<=aHi - (n-1)*g + 1e-9; a+=aStep){
+          const ys = []; for(let i=0;i<n;i++) ys.push(a + i*g);
+          const ev = evalYs(ys);
+          if(!f1 || ev.hard < f1.hard - 1e-9 || (Math.abs(ev.hard-f1.hard)<1e-9 && ev.soft < f1.soft - 1e-9)) f1 = {hard:ev.hard, soft:ev.soft, a, g};
+        }
+      }
+      if(!f1) break;
+    }
+    if(f1){ const ys=[]; for(let i=0;i<n;i++) ys.push(f1.a + i*f1.g); consider(ys); }
+    /* F2: 앵커 y를 따라가되 겹치는 곳만 최소 간격(gmin)으로 밀어낸다 — 리더선이 짧고 서로 가로지르지 않음 */
+    [24, 26, 28].forEach(gm => {
+      const ys = coast.map(o=>o.by);
+      for(let i=1;i<n;i++) ys[i] = Math.max(ys[i], ys[i-1] + gm);
+      for(let round=0; round<24; round++){
+        const ev = evalYs(ys); if(ev.hard === 0) break;
+        let bad = -1;
+        for(let i=0;i<n;i++){
+          const r = ev.rs[i]; const out = (r[0]<2||r[3]>H-2||r[1]<2);
+          if(out || overlapAny(r, blocked) > 0 || (i>0 && ys[i]-ys[i-1] < 22) || (i<n-1 && ys[i+1]-ys[i] < 22)){ bad = i; break; }
+        }
+        if(bad < 0) break;
+        const o = coast[bad], hh = o.h/2;
+        const lo = (bad>0 ? ys[bad-1]+gm : topA), hi = botA;
+        let bestY = -1, bestD = Infinity;
+        for(let yy = Math.ceil(lo); yy <= hi; yy += 2){
+          const rl = (yy + hh > zoomTop - 2) ? (zoomLeft - 4) : (W - 3);
+          let left = baseLeft(o); if(left + o.w > rl) left = rl - o.w;
+          const r = [left, yy-hh, left+o.w, yy+hh];
+          if(r[0] < 2 || r[3] > H-2 || r[1] < 2) continue;
+          if(overlapAny(r, blocked) > 0) continue;
+          let ov2 = 0; for(let j=0;j<n;j++){ if(j!==bad) ov2 += rectOverlap(r, [ev.rs[j]]); }
+          if(ov2 > 0) continue;
+          const dd = Math.abs(yy - o.by);
+          if(dd < bestD){ bestD = dd; bestY = yy; }
+        }
+        if(bestY < 0) break;
+        ys[bad] = bestY;
+        for(let j=bad+1;j<n;j++) ys[j] = Math.max(ys[j], ys[j-1] + gm);   // 뒤쪽 배지도 연쇄로 밀어냄
+      }
+      if(evalYs(ys).hard === 0) consider(ys);
+    });
+    if(best){ coast.forEach((o,i)=>{ const r = best.rs[i]; res[o.k] = {dx:(r[0]+r[2])/2 - o.bx, dy:(r[1]+r[3])/2 - o.by}; taken.push(r); }); }
+  }
+  /* 2) 나머지(내륙 3곳 · 선택한 숙소/공원 1곳 · 🚆 철도역) — 빈 자리에 겹침 0으로, 앵커에서 가까운 곳 우선 */
+  const placeOne = (o, pref) => {
+    const it = {cx:o.bx, cy:o.by, w:o.w, h:o.h, pref:pref||'L', k:o.k};
+    const cs = genPillCands(it);
+    const list = blocked.concat(taken);
+    let b=null, bs=Infinity, fb=null, fbs=Infinity;
+    for(let i=0;i<cs.length;i++){
+      const c=cs[i], r=[c.x-o.w/2, c.y-o.h/2, c.x+o.w/2, c.y+o.h/2];
+      if(r[0] < 1 || r[2] > W-1 || r[1] < 1 || r[3] > H-1) continue;
+      const ad = distPtRect(o.bx, o.by, r);
+      const dh = dotHit(r, o.k);
+      const base = ad*4 + (c.sd===it.pref ? 0 : 16) + dh*6000 + (inside(o.bx,o.by,r) ? 1e6 : 0);
+      const ov = overlapAny(r, list);
+      if(ov>0){ if(ov*80 + ad + dh*6000 < fbs){ fbs = ov*80 + ad + dh*6000; fb = c; } continue; }
+      const q = nearestOnRect(o.bx, o.by, r); let cross=0;
+      for(let j=0;j<taken.length;j++){ if(segRectHit(o.bx, o.by, q[0], q[1], taken[j], 1)) cross++; }
+      const sc = base + cross*2500 + Math.abs(c.y-o.by)*0.5;
+      if(sc < bs){ bs=sc; b=c; }
+    }
+    return b || fb;
+  };
+  inland.forEach(o=>{ const c = placeOne(o, 'L'); if(c){ res[o.k]={dx:c.x-o.bx, dy:c.y-o.by}; taken.push([c.x-o.w/2, c.y-o.h/2, c.x+o.w/2, c.y+o.h/2]); } else res[o.k]={hidden:true}; });
+  hpList.forEach(h=>{ if(!hpVis[h.k]) return; const pill = h.el.querySelector('.hpill'); const w = h.el._pw || (h.el._pw = Math.max(40, Math.ceil(pill.getBoundingClientRect().width) || 80));
+    const isPark = h.place.map==='park', pref = isPark ? 'R' : (h.place.id==='panaq' ? 'L' : (h.place.id==='siport' ? 'R' : 'L'));
+    const c = placeOne({k:h.k, bx:h.bx, by:h.by, w, h:20}, pref); if(c){ res[h.k]={dx:c.x-h.bx, dy:c.y-h.by}; taken.push([c.x-w/2, c.y-10, c.x+w/2, c.y+10]); } else res[h.k]={hidden:true}; });
+  const stnOrd = stnList.filter(s=>stnVis[s.k]).sort((a,b)=> ((b.core?1:0)-(a.core?1:0)) || (a.bx-b.bx));
+  stnOrd.forEach(s=>{
+    const pill = s.el.querySelector('.stpill'); if(!pill){ stnRes[s.k]=null; return; }
+    if(s.el.style.display==='none') s.el.style.display='';
+    const w = s.el._pw || (s.el._pw = Math.max(40, Math.ceil(pill.getBoundingClientRect().width) || 64));
+    const hh = s.core ? 23 : 21;
+    const c = placeOne({k:s.k, bx:s.bx, by:s.by, w, h:hh}, 'L');
+    if(c){ stnRes[s.k]={dx:c.x-s.bx, dy:c.y-s.by}; taken.push([c.x-w/2, c.y-hh/2, c.x+w/2, c.y+hh/2]); } else stnRes[s.k]=null;
+  });
+  return {res, stnRes};
+}
 function layoutPins(){
   if(!pinsEl || !W || !H) return;
   const spotList = [], hpList = [], stnList = [], allPins = [];
@@ -1908,6 +2128,18 @@ function layoutPins(){
   });
   if(_pillCache.key !== key){
     hpList.forEach(h=>{ if(hpVis[h.k]){ h.el.style.display=''; const pl=h.el.querySelector('.hpill'); if(pl) pl.style.display=''; } });
+    if(overviewEligible(spotList)){
+      /* R10: 기본(전체) 뷰 — 해안 8곳 오른쪽 바다 쪽 고른 간격 해안 열 + 내륙 3곳 왼쪽 */
+      const ovObs = uiObstacles().slice();
+      let oXY = null;
+      if(origin){
+        const op = px(origin.lat, origin.lng); const osx = W/2+(op.x-cam.cx)*cam.s, osy = H/2+(op.y-cam.cy)*cam.s; oXY = [osx, osy];
+        ovObs.push([osx-22, osy-22, osx+22, osy+22]);   // 내 위치 마커(아바타) 자리 — 라벨 글자는 배지보다 아래 z 순서라 장애물로 잡지 않음
+        ovObs.push([W-56, H-162-56, W-8, H-162-8]);   // '내 위치로' 버튼 자리(표시 전에도 자리 확보)
+      }
+      const ovr = solveOverview(spotList, hpList, hpVis, stnList, stnVis, ovObs, oXY);
+      _pillCache = {key, res: ovr.res, stnRes: ovr.stnRes};
+    } else {
     const items = [];
     spotList.forEach(s=>{
       if(!inView(s.bx, s.by)) return;
@@ -1967,6 +2199,7 @@ function layoutPins(){
       else stnRes[s.k]=null;
     });
     _pillCache = {key, res: res0, stnRes};
+    }
   }
   const res = _pillCache.res;
   const stnRes = _pillCache.stnRes || {};
@@ -2060,12 +2293,30 @@ function applyCam(){
   layoutPins();
   scheduleTiles();
 }
+/* ---------- R10: 기본(전체) 뷰 — 오른쪽 동해 바다 쪽에 해안 8곳 배지 열이 들어갈 자리를 만든다 ----------
+   · 폰 폭: 세로 기준에서 살짝 축소(390 기준 scale 0.285 ≈ 기존 0.324의 88%)하고 영덕군 서쪽 끝을 화면 왼쪽에 붙여 오른쪽 바다 영역을 넓힘
+   · 넓은 화면(≥700px): 해안 열·확대 버튼과 겹치지 않으므로 기존 비율 유지(세계 가운데 정렬) */
+const OV = {s:0.3, ox:0, oy:0};
+const COUNTY_X0 = 25.3;          // 영덕군 행정경계 world x 최소값(실측 25.32)
+function computeOverview(){
+  const base = Math.min(W/WORLD_W, H/WORLD_H);
+  if(W >= 700){
+    OV.s = base; OV.ox = (W - WORLD_W*base)/2;
+  } else {
+    // 강구항 배지(폭 108px)가 오른쪽 확대 버튼(x ≥ W-60) 앞에 들어가도록 폭 기준 scale 상한: 2 + (754.5-25.3)*s + 6 + 108 ≤ W-66
+    OV.s = Math.max(base*0.78, Math.min(base, (W - 182) / 729.2));
+    OV.ox = 2 - COUNTY_X0*OV.s;
+  }
+  OV.oy = (H - WORLD_H*OV.s)/2;
+  return OV;
+}
+function homeCam(){ cam.z = 1; cam.cx = (W/2 - OV.ox)/fit; cam.cy = (H/2 - OV.oy)/fit; }
 function clampCam(){
   cam.z = Math.max(1, Math.min(MAX_Z, cam.z));
   cam.s = fit*cam.z;
   const halfW = W/(2*cam.s), halfH = H/(2*cam.s);
-  // 한 손가락 팬이 답답하지 않게 가장자리 여유(보이는 화면의 45%, 최대 300 world)를 허용
-  const padX = Math.min(halfW*0.45, 300), padY = Math.min(halfH*0.45, 300);
+  // 한 손가락 팬이 답답하지 않게 가장자리 여유(보이는 화면의 45%, 최대 300 world)를 허용 — R10: 기본 뷰가 왼쪽으로 치우쳐 있어 가로 여유를 420으로 늘림
+  const padX = Math.min(halfW*0.6, 420), padY = Math.min(halfH*0.45, 300);
   const lowX = halfW - padX, highX = WORLD_W - halfW + padX;
   cam.cx = lowX > highX ? WORLD_W/2 : Math.max(lowX, Math.min(highX, cam.cx));
   const lowY = halfH - padY, highY = WORLD_H - halfH + padY;
@@ -2077,7 +2328,9 @@ function resize(){
   const r = wrap.getBoundingClientRect(); if(!r.width||!r.height) return;
   W = r.width; H = r.height;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  fit = Math.min(W/WORLD_W, H/WORLD_H);
+  computeOverview();
+  fit = OV.s;
+  if(cam.z <= 1.0001) homeCam();   // 기본(전체) 뷰일 때만 새 화면 크기에 맞춰 기본 위치 재계산
   clampCam(); applyCam();
 }
 function zoomAt(pxx, pyy, z2){
@@ -2088,7 +2341,7 @@ function zoomAt(pxx, pyy, z2){
   clampCam(); applyCam();
 }
 function fitTo(list, minZ){
-  if(!list.length){ cam.z=1; cam.cx=WORLD_W/2; cam.cy=WORLD_H/2; clampCam(); applyCam(); return; }
+  if(!list.length){ homeCam(); clampCam(); applyCam(); return; }
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   list.forEach(o=>{ const q=px(o.lat,o.lng); x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y); });
   const bw = Math.max(160, x1-x0), bh = Math.max(200, y1-y0);
@@ -2097,7 +2350,7 @@ function fitTo(list, minZ){
   cam.cx = (x0+x1)/2; cam.cy = (y0+y1)/2;
   clampCam(); applyCam();
 }
-function resetView(){ cam.z=1; cam.cx=WORLD_W/2; cam.cy=WORLD_H/2; clampCam(); applyCam(); }
+function resetView(){ homeCam(); clampCam(); applyCam(); }
 
 let ptrs = new Map(), drag=null, pinch=null, suppressClick=false, suppressT=0, inertiaRAF=0, pickMode=false, pickDestMode=false;
 function markDrag(ms){ suppressClick = true; clearTimeout(suppressT); suppressT = setTimeout(()=>{suppressClick=false;}, ms||150); }
@@ -2327,12 +2580,12 @@ function rowHTML(o, meta){
   if(isSpot(o)){
     const badges = (o.badges||[]).slice(0,2).map(b=>`<span class="badge${o.hot&&b==='인기 대표'?' hot':''}">${esc(b)}</span>`).join('');
     return `<button class="row${o.hot?' top':''}" data-act="spot" data-id="${o.id}">
-      <span class="ic" aria-hidden="true">${o.ic||'🌅'}</span>
+      <span class="ic numic" aria-hidden="true">${dispNo(o.id)}</span>
       <span class="tx"><span class="nm">${esc(o.n)}</span><span class="sb">${esc(o.addr.split('(')[0])}</span></span>
       ${distSpan(o)}<span class="av">›</span></button>`;
   }
   const ic = o.c==='park'?'🅿️':o.c==='wc'?'🚻':o.c==='shop'?'🛒':(o.kind==='응급실'?'🏥':(o.kind==='의원'||o.kind==='보건소'||o.kind==='보건지소'||o.kind==='보건진료소'?'🩺':(o.c==='fuel'?(o.fk==='ev'?'⚡':o.fk==='lpg'?'🔥':'⛽'):'💊')));
-  const sub = o.hours || o.a;
+  const sub = ((o.c==='fuel' && o.fk==='ev') ? evSpeedShort(o)+' · ' : '') + (o.hours || o.a);
   return `<button class="row${o.top?' top':''}" data-act="fac" data-fid="${o.id}">
     <span class="ic" aria-hidden="true">${ic}</span>
     <span class="tx"><span class="nm">${esc(o.n)}${o.badge?' <span class="badge hot">'+esc(o.badge)+'</span>':''}</span><span class="sb">${esc(sub)}</span></span>
@@ -2404,7 +2657,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(!$('#lb').hid
 
 function creditHTML(p){
   if(!p) return '';
-  return `사진: ${esc(p.credit)}${p.href?` · <a href="${esc(p.href)}" target="_blank" rel="noopener">원문 보기</a>`:''}`;
+  return `사진 출처: ${esc(p.credit)}${p.href?` · <a href="${esc(p.href)}" target="_blank" rel="noopener">원문 보기</a>`:''}`;
 }
 function photoHTML(sp){
   if(!sp.photos || !sp.photos.length){
@@ -2425,6 +2678,7 @@ function bindSheetCommon(root){
     const sp = SPOTS.find(s=>s.id===sid);
     openLb(sp, +idx);
   }));
+  root.querySelectorAll('[data-pickle-copy]').forEach(b=> b.addEventListener('click', ()=> pickleCopyQuestion(b)));   // R10: Pickle 버튼 = 질문 복사 + 토스트(새 탭 이동 없음)
 }
 
 /* ---- spot detail ---- */
@@ -2465,7 +2719,7 @@ function openSpot(id){
         <a href="${kakaoTo(sp)}" target="_blank" rel="noopener">카카오맵에서 열기</a></div>
     </div>
     <p class="note">정보 확인일 2026-12-28(kakao·google 지도 실측) · 현장 사정에 따라 달라질 수 있습니다.</p>`;
-  showSheet(`${idx+1}. ${sp.n}`, html, 'spot', id);
+  showSheet(`${dispNo(sp.id)}. ${sp.n}`, html, 'spot', id);
   setPinFocus(id, null);
   const root = $('#sheetBody');
   bindSheetCommon(root);
@@ -2504,7 +2758,7 @@ function openFac(id){
       <li><span class="k">주소</span><span class="v">${esc(f.a)}</span></li>
       ${f.hours?`<li><span class="k">시간</span><span class="v">${esc(f.hours)}</span></li>`:''}
       ${f.tel?`<li><span class="k">전화</span><span class="v">${esc(f.tel)}</span></li>`:''}
-      ${f.c==='fuel'&&f.fk==='ev'&&f.ch?`<li><span class="k">충전기</span><span class="v">${f.ch}대${f.fast?` (급속 ${f.fast})`:''}${f.slow?` (완속 ${f.slow})`:''}${f.kw?` · 최대 ${f.kw}kW`:''}${f.op?` · ${esc(f.op)}`:''}</span></li>`:''}
+      ${f.c==='fuel'&&f.fk==='ev'?`<li><span class="k">충전 속도</span><span class="v"><span class="evb" style="--sc:${evColor(f)}">${esc(evSpeedShort(f))}</span> ${esc(evSpeedDetail(f))}${f.op?` · 운영 ${esc(f.op)}`:''}</span></li>`:''}
       ${f.c==='fuel'&&f.src?`<li><span class="k">출처</span><span class="v">${esc(f.src)}</span></li>`:''}
       ${f.c==='park'?`<li><span class="k">요금</span><span class="v">${esc(f.note||'요금·규모 미확인 (현장 안내 확인)')}</span></li>`:''}
     </ul>
@@ -2549,6 +2803,7 @@ function openPlace(id){
     <p class="note">좌표·주소는 ${isPark?'OpenStreetMap Overpass 실측(2026-12-28) · 한국관광공사/영덕군 공개 자료':'OpenStreetMap·공식 안내(2026-12-28)'} 기준이며 현장 사정에 따라 달라질 수 있습니다.</p>`;
   showSheet(`${ic} ${p.n}`, html, 'place', id);
   setPinFocus(null, id);
+  bindSheetCommon($('#sheetBody'));
   const nb = $('#sheetBody').querySelector('[data-plbus]');
   if(nb) nb.addEventListener('click', ()=>{
     closeSheet();
@@ -2699,11 +2954,12 @@ function requestGeo(){
 }
 function afterOriginChange(){
   nbStopManual = null;   // 출발점이 바뀌면 다음 버스 정류소도 가장 가까운 곳으로 자동 선택
+  refreshSpotNo();       // R10: 출발점(origin)이 바뀌면 표시 번호 ①→⑪를 가까운 순으로 다시 매김
   renderPins(); drawSelection(); renderLists();
   if(origin){
     $('#btnGeoTx').textContent = origin.auto ? '내 위치 ✓' : '출발점 ✓';
     $('#btnGeo').classList.add('on');
-    showMapNote('📍 출발점: <b>'+esc(origin.label)+'</b> · 가까운 순 정렬', travelMode==='car' ? 4000 : 0);
+    showMapNote('📍 출발점: <b>'+esc(origin.label)+'</b> · 가까운 순 ①~⑪ 자동 정렬', travelMode==='car' ? 4000 : 0);
     const p = px(origin.lat, origin.lng); cam.cx = p.x; cam.cy = p.y;
     if(origin.auto) setZoomToGeo(15.2); else cam.z = Math.max(cam.z, 2.4);
     clampCam(); applyCam();
@@ -2779,15 +3035,55 @@ function syncDestPinFocus(v){
   else if(s.indexOf('rail:')===0) setPinFocus(null, null, s.slice(5));    // R9: 철도역 선택 → 🚆 철도역 배지 강조
   else setPinFocus(null, null, null);
 }
-/* ---------- R8: 상세 시트 전용 중립 1줄 런처 — AI 4개(Pickle·ChatGPT·Gemini·Claude, 새 탭) ---------- */
-function quickLaunchHTML(){
-  return `<div class="quicklaunch" aria-label="직접 검색·질문 — 외부 AI 서비스 새 탭으로 열림">
+/* ---------- R8/R10: 상세 시트 전용 중립 1줄 런처 — AI 4개(Pickle·ChatGPT·Gemini·Claude)
+   R10: Pickle은 웹 버전·공개 딥링크가 없어 새 탭 이동 대신 "이 장소 질문 문장"을 클립보드에 복사 + 토스트.
+        미설치자만 작은 보조 링크(pickle.com/ko)로 안내. ChatGPT·Gemini·Claude는 기존처럼 새 탭. */
+function pickleAskText(name){
+  const nm = String(name||'영덕 여행지').replace(/^영덕\s+/, '');
+  return '경북 영덕 ' + nm + '의 운영시간·주차·주변 이동 팁 알려줘';
+}
+function showCopyToast(msg, ms){
+  const el = $('#copyToast'); if(!el) return;
+  el.textContent = msg; el.hidden = false; el.classList.add('show');
+  clearTimeout(showCopyToast._t);
+  showCopyToast._t = setTimeout(()=>{ el.hidden = true; el.classList.remove('show'); }, ms || 2800);
+}
+function showPickleFallback(q){
+  const body = $('#sheetBody'); if(!body) return;
+  let box = body.querySelector('.pk-fallback');
+  if(!box){
+    box = document.createElement('div'); box.className = 'pk-fallback';
+    const host = body.querySelector('.ql-sub'); if(host) host.insertAdjacentElement('afterend', box); else body.appendChild(box);
+  }
+  box.innerHTML = `<div class="pkf-lb">↓ 길게 눌러 전체 선택 → 복사 (자동 복사가 안 될 때)</div><textarea class="pkf-ta" rows="2" readonly>${esc(q)}</textarea>`;
+  const ta = box.querySelector('textarea'); if(ta){ try{ ta.focus(); ta.select(); }catch(e){} }
+}
+function pickleCopyQuestion(btn){
+  const wrapEl = btn.closest('.quicklaunch'); const q = wrapEl ? wrapEl.dataset.pq : ''; if(!q) return;
+  const ok = ()=>{
+    const b = document.body.querySelector('.pk-fallback'); if(b) b.remove();
+    showCopyToast('📋 질문이 복사됐어요! 피클 앱 채팅창에 붙여넣어 보세요');
+  };
+  const fail = ()=>{
+    fallbackCopy(q);
+    showCopyToast('질문을 복사했어요 — 자동 복사가 안 되면 아래 문장을 길게 눌러 복사하세요', 3600);
+    showPickleFallback(q);
+  };
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(q).then(ok).catch(fail);
+    else fail();
+  }catch(e){ fail(); }
+}
+function quickLaunchHTML(name){
+  const q = pickleAskText(name);
+  return `<div class="quicklaunch" data-pq="${esc(q)}" aria-label="직접 검색·질문 — Pickle은 질문 복사, ChatGPT·Gemini·Claude는 새 탭으로 열림">
     <span class="ql-lb">직접 검색·질문</span>
-    <a class="pk" href="https://pickle.com/ko" target="_blank" rel="noopener">Pickle</a>
+    <button type="button" class="pk ql-pk" data-pickle-copy aria-label="이 장소 질문 문장을 복사해 피클 앱 채팅창에 붙여넣기">Pickle</button>
     <a class="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
     <a class="gem" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
     <a class="cl" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>
-  </div>`;
+  </div>
+  <div class="ql-sub">피클 앱 미설치 시 <a href="https://pickle.com/ko" target="_blank" rel="noopener">pickle.com/ko</a></div>`;
 }
 
 /* ---- info sheet ---- */
@@ -2811,6 +3107,7 @@ function openInfo(){
     <div class="actions"><button class="g wide" id="infoTl">🎊 신년 새벽 타임라인 보기 (통제·일출·첫차)</button></div>
     <div class="secttl">🎒 출발 전 준비 (영덕 인프라 체크)</div>
     <ul class="ilist">
+      <li>📍 <b>내 위치·출발점 설정</b> — 설정하면 지도 관광지 번호가 <b>가까운 순 ①→⑪로 자동 정렬</b>됩니다 (번호는 표시용, 장소·좌표는 그대로)</li>
       <li>💧 <b>생수·간식·온음료</b> — 해안·전망대·풍력단지 오르기 전 편의점·마트(🛒 칩)에서 미리</li>
       <li>🚻 <b>공용화장실 위치</b> — 지도 🚻 칩으로 확인 (하저해변·풍력단지는 지도 미등록 → 현장/인근 화장실 이용)</li>
       <li>💊 <b>약국·응급실</b> — 대표: 백화점약국(7번 국도변, 매일 08~21시 · 054-734-6616) · 영덕아산병원 24시간 응급실(054-730-0119) · 공공심야 연합약국(월~목 20:00~23:00 · 일·공휴일 휴무 → <b>1/1 금요일 휴무 주의</b>)</li>
@@ -2833,7 +3130,7 @@ function openInfo(){
       <p>사진: 한국관광공사 「대한민국 구석구석」 TourAPI 개방 이미지(공공누리 제1·3유형) 및 공공누리 누리집 게시 「경북영덕군_해맞이공원」(한국관광공사, 2020, 공공누리 제1유형). 사진마다 상세 출처는 각 장소 카드에 표시.</p>
       <p>택시·버스 정보: 영덕군청 택시운행정보(yd.go.kr/?p=58196) · 시내버스운행안내(yd.go.kr/?p=32933, 2026-11-02 기준) · 영덕 블루로드.</p>
       <p>본 가이드는 특정 업소의 광고가 아닌 순수 영덕 여행 정보입니다. 지도의 '인기 대표' 표시는 공공 관광지(해맞이공원·삼사해상공원·강구항)에만 붙였습니다.</p>
-      <p>최신 점검: 2026-12-28 블랙라벨 1라운드 팩트체크 반영(강구해상대교 통제·장사기념관 요금·풍력단지 가동 중단·연합약국 공공심야·서울행 시외버스 감편·170~178번 시간표 등). R3(2026-12-28): 🚗 차타고/🚆 기차타고·버스타고 모드명, 고속도로·국도·지방도 3색 도로와 범례, 주유소(⛽) 기본 표시·장거리 주유 권장 안내, 내 위치 마커 바코이 크루 5인 캐릭터 선택, 기차타고·버스타고 모드 실제 버스 운행 도로(OSM 버스 노선)·4항목 버스 길찾기(전체 시간표는 접힘), 읍·면 경계 기반 택시부 1곳 안내·위치 문장, 동해선 5개 역 시간표·시외버스 연계, 터치 팬·핀치·관성·내 위치 줌인·지도에서 출발점 찍기 추가. 캐릭터 이미지는 자체 제작 바코이 크루 기준 시트를 128px로 리사이즈해 사용했습니다. R8(2026-12-28): 🦀 영덕 박달대게 정품 구별 공지(ⓘ 최상단), 검색엔진용 정적 요약(noscript), 1/1 08:30(KST) 이후 강구해상대교 통제 배너 자동 만료→영덕대게 시즌 공지 배너 전환, 타지역 기준점 프리셋 3개(영덕역·강구항·영덕터미널), 🏨 숙소·리조트 핀 기본 지도 자동 표시 제거(검색·선택한 1곳만 단일 핀 표시), 상세 시트 전용 AI 1줄 런처(Pickle·ChatGPT·Gemini·Claude — 앱 내 업체 목록·광고 없음).</p>
+      <p>최신 점검: 2026-12-28 블랙라벨 1라운드 팩트체크 반영(강구해상대교 통제·장사기념관 요금·풍력단지 가동 중단·연합약국 공공심야·서울행 시외버스 감편·170~178번 시간표 등). R3(2026-12-28): 🚗 차타고/🚆 기차타고·버스타고 모드명, 고속도로·국도·지방도 3색 도로와 범례, 주유소(⛽) 기본 표시·장거리 주유 권장 안내, 내 위치 마커 바코이 크루 5인 캐릭터 선택, 기차타고·버스타고 모드 실제 버스 운행 도로(OSM 버스 노선)·4항목 버스 길찾기(전체 시간표는 접힘), 읍·면 경계 기반 택시부 1곳 안내·위치 문장, 동해선 5개 역 시간표·시외버스 연계, 터치 팬·핀치·관성·내 위치 줌인·지도에서 출발점 찍기 추가. 캐릭터 이미지는 자체 제작 바코이 크루 기준 시트를 128px로 리사이즈해 사용했습니다. R8(2026-12-28): 🦀 영덕 박달대게 정품 구별 공지(ⓘ 최상단), 검색엔진용 정적 요약(noscript), 1/1 08:30(KST) 이후 강구해상대교 통제 배너 자동 만료→영덕대게 시즌 공지 배너 전환, 타지역 기준점 프리셋 3개(영덕역·강구항·영덕터미널), 🏨 숙소·리조트 핀 기본 지도 자동 표시 제거(검색·선택한 1곳만 단일 핀 표시), 상세 시트 전용 AI 1줄 런처(Pickle·ChatGPT·Gemini·Claude — 앱 내 업체 목록·광고 없음). R10(2026-12-29): 지도 관광지 번호 ①→⑪가 내 위치·출발점 설정 시 가까운 순으로 자동 재정렬, 해안 8곳 배지 오른쪽(동해 바다 쪽) 정렬·내륙 3곳(옥계계곡·팔각산·풍력발전단지) 왼쪽, 상세 시트 Pickle 버튼 = 장소 질문 문장 복사 + 토스트(미설치 시에만 pickle.com/ko 링크), ⚡ EV 충전소 속도 구분(초급속 100kW↑·급속 50kW급·완속·미확인) 필터 칩·색상 표시.</p>
     </details>`;
   showSheet('ⓘ 신년 정보 · 출발 전 준비', html, 'info');
   const it = $('#infoTl'); if(it) it.addEventListener('click', openTimeline);
@@ -3294,7 +3591,8 @@ const PLACES = [
 /* R7: 지도 전용 핀(대형 숙소 🏨 · 강구항 공원 🌳)과 관광지 배지 선호 방향 */
 const HP_PLACES = PLACES.filter(p=>p.map==='hotel'||p.map==='park');
 const HP_BY_ID = {}; HP_PLACES.forEach(p=>{ HP_BY_ID[p.id]=p; });
-const SPOT_BP = {jangsa:'B', okgye:'L', palgak:'L', samsa:'L', bridge:'L', ganggu:'B', hajeo:'L', wind:'L', haemaji:'T', chuksan:'L', goraebul:'B'};
+/* R10: 관광지 배지 선호 방향 — 해안 8곳은 오른쪽(동해 바다 쪽), 내륙 3곳(옥계계곡·팔각산·풍력발전단지)은 왼쪽(내륙 쪽) */
+const SPOT_BP = {jangsa:'R', okgye:'L', palgak:'L', samsa:'R', bridge:'R', ganggu:'R', hajeo:'R', wind:'L', haemaji:'R', chuksan:'R', goraebul:'R'};
 const SPOT_WALK_MIN = {jangsa:8, okgye:1, palgak:28, samsa:2, bridge:2, ganggu:2, hajeo:1, wind:18, haemaji:1, chuksan:2, goraebul:2};
 const STOP_NICK = {yeongdeok:'영덕터미널', changpo:'해맞이공원', hajeo:'하저', ganggu:'강구', samsa:'삼사해상공원', jangsa:'장사', chuksan:'축산', chuksanhang:'축산항', yeonghae:'영해터미널', goraebul:'고래불', okgye:'옥계'};
 const TAXI_ALT = {ratio:2.5, diffMin:20, speedKmh:32, detour:1.3, fixedMin:1, walkFactor:1.15, walkMpm:67};
@@ -4690,6 +4988,51 @@ FUEL_ALL.forEach((x, i)=>{
   if(x.k==='ev') f.sub = 'EV 충전';
   FAC.push(f);
 });
+/* ---------- R10: ⚡ EV 충전 속도 구분 — 초급속(100kW↑·마젠타 #ec4899) / 급속(50~99kW·코랄 #fb923c) / 완속(7kW급·민트 #2dd4bf) / 미확인(회색 #94a3b8)
+   데이터: FUEL_ALL EV 89곳의 kw(최대 출력)·fast(급속 기수)·slow(완속 기수)·ch(총 기수)·op(운영사) — 모비스테이션(한국환경공단 전기차 충전소 기반, 2026-12-28 확인)
+   추즉 금지: kw·fast·slow 정보가 없는 충전소는 '미확인'(회색)으로만 표시 */
+const EV_SPD_COLOR = {ultra:'#ec4899', fast:'#fb923c', slow:'#2dd4bf', unk:'#94a3b8'};
+const EV_SPD_NAME = {ultra:'초급속', fast:'급속', slow:'완속', unk:'미확인', all:'전체'};
+let evSpeed = 'all';   // EV 속도 필터: 'all' | 'ultra' | 'fast' | 'slow'
+function evSpeedInfo(f){
+  const kw = +f.kw || 0, fast = +f.fast || 0, slow = +f.slow || 0, ch = +f.ch || 0;
+  if(!ch || (!kw && !fast && !slow)) return {cls:'unk', ultra:false, fast:false, slow:false, kw:0, nFast:fast, nSlow:slow, n:ch};
+  const ultra = fast > 0 && kw >= 100, fast50 = fast > 0 && kw < 100;
+  return {cls: ultra ? 'ultra' : (fast50 ? 'fast' : 'slow'), ultra, fast:fast50, slow: slow>0, kw, nFast:fast, nSlow:slow, n:ch};
+}
+function evColor(f){ const i = evSpeedInfo(f); return EV_SPD_COLOR[i.cls] || EV_SPD_COLOR.unk; }
+function evSpeedShort(f){
+  const i = evSpeedInfo(f);
+  if(i.cls === 'unk') return '속도 미확인';
+  let t = i.ultra ? ('초급속 ' + i.kw + 'kW') : (i.fast ? ('급속 ' + i.kw + 'kW') : ('완속 ' + i.kw + 'kW'));
+  if((i.ultra || i.fast) && i.slow) t += ' +완속 ' + i.nSlow + '기';
+  return t;
+}
+function evSpeedDetail(f){
+  const i = evSpeedInfo(f);
+  if(i.cls === 'unk') return '속도 미확인 · 충전기 ' + (i.n || '?') + '대';
+  const parts = [];
+  if(i.ultra) parts.push('초급속 ' + i.kw + 'kW × ' + i.nFast + '기');
+  else if(i.fast) parts.push('급속 ' + i.kw + 'kW × ' + i.nFast + '기');
+  if(i.slow) parts.push('완속 × ' + i.nSlow + '기' + ((!i.ultra && !i.fast) ? (' (' + i.kw + 'kW)') : ''));
+  return parts.join(' + ') + ' · 총 ' + i.n + '기' + ((i.ultra || i.fast) ? (' · 최대 ' + i.kw + 'kW') : '');
+}
+function evSpeedMatch(f){
+  if(evSpeed === 'all') return true;
+  const i = evSpeedInfo(f);
+  return evSpeed === 'ultra' ? i.ultra : evSpeed === 'fast' ? i.fast : i.slow;
+}
+function evSpeedCounts(){
+  const c = {all:0, ultra:0, fast:0, slow:0, unk:0};
+  FAC.forEach(f=>{ if(f.c==='fuel' && f.fk==='ev'){ const i = evSpeedInfo(f); c.all++; if(i.ultra) c.ultra++; if(i.fast) c.fast++; if(i.slow) c.slow++; if(i.cls==='unk') c.unk++; } });
+  return c;
+}
+function setEvSpeed(k){
+  if(['all','ultra','fast','slow'].indexOf(k) < 0) k = 'all';
+  evSpeed = k;
+  renderPins();
+  renderCarFuelCard();
+}
 /* 내 위치(또는 선택 명소) 기준 가장 가까운 주유소·LPG·EV */
 function fuelNearest(){
   const b = (typeof taxiBase==='function') ? taxiBase() : (origin || null);
@@ -4713,6 +5056,7 @@ function fuelNearestList(ft, n){
   for(let i=0;i<FAC.length;i++){
     const f=FAC[i]; if(f.c!=='fuel') continue;
     if(ft!=='all' && f.fk!==ft) continue;
+    if(f.fk==='ev' && !evSpeedMatch(f)) continue;   // R10: EV 속도 필터
     arr.push({f, d:hav(b,f)});
   }
   if(!arr.length) return null;
@@ -4733,39 +5077,60 @@ function markNearFuel(){
 function setFuelType(ft){
   if(['gas','lpg','ev','all'].indexOf(ft)<0) ft='gas';
   fuelType = ft;
+  if(ft!=='ev') evSpeed = 'all';   // R10: EV 속도 필터는 ⚡ EV 선택 시에만
   try{ localStorage.setItem('yd_fuel_type_v1', ft); }catch(e){}
   document.querySelectorAll('#fuelBar [data-ft]').forEach(b=> b.setAttribute('aria-pressed', b.dataset.ft===fuelType ? 'true' : 'false'));
   renderPins();
   if(typeof renderCarFuelCard==='function') renderCarFuelCard();
   if(typeof renderPanel==='function') renderPanel();
 }
+/* R10: ⚡ EV 선택 시에만 보이는 속도 필터 칩(전체·초급속·급속·완속) + 1줄 색 범례 */
+function evSpeedFilterHTML(){
+  if(fuelType!=='ev') return '';
+  const sc = evSpeedCounts();
+  const chips = [['all','전체','', sc.all], ['ultra','초급속','#ec4899', sc.ultra], ['fast','급속','#fb923c', sc.fast], ['slow','완속','#2dd4bf', sc.slow]]
+    .map(([k,lb,col,n])=>`<button type="button" class="evsp" data-evs="${k}" aria-pressed="${evSpeed===k}"${col?` style="--sc:${col}"`:''}>${col?'<i aria-hidden="true"></i>':''}${lb} ${n}</button>`).join('');
+  return `<div class="evspd" role="group" aria-label="EV 충전 속도 필터 — 전체·초급속·급속·완속"><span class="evsp-lb">충전 속도</span>${chips}</div>` +
+    `<div class="evlegend" aria-label="EV 속도 색 범례"><span>EV</span><span><i style="background:#ec4899"></i>초급속 100kW↑</span><span><i style="background:#fb923c"></i>급속 50kW급</span><span><i style="background:#2dd4bf"></i>완속 7kW급</span><span><i style="background:#94a3b8"></i>미확인</span></div>`;
+}
+function bindEvSpeedChips(el){ el.querySelectorAll('[data-evs]').forEach(b=> b.addEventListener('click', ()=> setEvSpeed(b.dataset.evs))); }
 function renderCarFuelCard(){
   const el=$('#carFuelCard'); if(!el) return;
   if(travelMode!=='car'){ el.hidden=true; return; }
   el.hidden=false;
   const ft = fuelType;
   const kd0 = FUEL_KIND[ft];
-  const cnt = ft==='all' ? `주유소 ${FUEL_COUNTS.gas}·LPG ${FUEL_COUNTS.lpg}·EV ${FUEL_COUNTS.ev}곳` : `${kd0.ic} ${kd0.label} ${FUEL_COUNTS[ft]}곳`;
-  const nl = fuelNearestList(ft, 2);   // R9: 딱 2곳만
+  const evOn = ft==='ev';
+  const sc = evOn ? evSpeedCounts() : null;
+  const cnt = ft==='all' ? `주유소 ${FUEL_COUNTS.gas}·LPG ${FUEL_COUNTS.lpg}·EV ${FUEL_COUNTS.ev}곳` : (evOn ? `${kd0.ic} ${EV_SPD_NAME[evSpeed]} ${sc[evSpeed]}곳` : `${kd0.ic} ${kd0.label} ${FUEL_COUNTS[ft]}곳`);
+  const spdHtml = evSpeedFilterHTML();
+  const nl = fuelNearestList(ft, 2);   // R9: 딱 2곳만 (R10: EV는 속도 필터 적용)
   if(!nl){
-    el.innerHTML = `<div class="cfc-head"><span>${ft==='all' ? `⛽ 주유소 ${FUEL_COUNTS.gas} · 🔥 LPG ${FUEL_COUNTS.lpg} · ⚡ EV ${FUEL_COUNTS.ev}곳` : `${kd0.ic} ${kd0.label} ${FUEL_COUNTS[ft]}곳`}</span><button type="button" class="cfc-set" id="cfcGeo">📍 내 위치</button></div><div class="cfc-hint">📍 내 위치를 설정하면 가장 가까운 ${ft==='all' ? '주유소·LPG·EV' : kd0.label} 2곳을 이름·직선거리와 함께 보여드려요</div>`;
+    el.innerHTML = `<div class="cfc-head"><span>${ft==='all' ? `⛽ 주유소 ${FUEL_COUNTS.gas} · 🔥 LPG ${FUEL_COUNTS.lpg} · ⚡ EV ${FUEL_COUNTS.ev}곳` : `${kd0.ic} ${kd0.label} ${FUEL_COUNTS[ft]}곳`}</span><button type="button" class="cfc-set" id="cfcGeo">📍 내 위치</button></div>${spdHtml}<div class="cfc-hint">📍 내 위치를 설정하면 가장 가까운 ${ft==='all' ? '주유소·LPG·EV' : (evOn && evSpeed!=='all' ? EV_SPD_NAME[evSpeed]+' EV' : kd0.label)} 2곳을 이름·직선거리와 함께 보여드려요</div>`;
     const g=$('#cfcGeo'); if(g) g.addEventListener('click', requestGeo);
+    bindEvSpeedChips(el);
     return;
   }
   const rows = nl.list.map(it=>{
     const kd = FUEL_KIND[it.f.fk];
     const km = '약 ' + it.d.toFixed(1) + 'km';
-    return `<button type="button" class="cfc-row" data-fid="${it.f.id}" style="--c:${kd.color}" aria-label="${kd.label} ${esc(it.f.n)} ${km} (직선) — 상세·길찾기"><span class="cfc-ic" aria-hidden="true">${kd.ic}</span><span class="cfc-nm">${esc(it.f.n)}</span><span class="cfc-km">${km} <em>(직선)</em></span></button>`;
+    const ev = it.f.fk==='ev';
+    const col = ev ? evColor(it.f) : kd.color;
+    const evb = ev ? `<span class="evb" style="--sc:${col}">${esc(evSpeedShort(it.f))}</span>` : '';
+    return `<button type="button" class="cfc-row" data-fid="${it.f.id}" style="--c:${col};--sc:${col}" aria-label="${kd.label} ${esc(it.f.n)}${ev?' '+esc(evSpeedShort(it.f)):''} ${km} (직선) — 상세·길찾기"><span class="cfc-ic" aria-hidden="true">${kd.ic}</span><span class="cfc-nm">${esc(it.f.n)}</span>${evb}<span class="cfc-km">${km} <em>(직선)</em></span></button>`;
   }).join('');
-  el.innerHTML = `<div class="cfc-head"><span>📍 <b>${esc(nl.base.label||'내 위치')}</b> 가장 가까운 ${ft==='all' ? '주유·충전' : kd0.label} 2곳<span class="cfc-basis">직선거리</span></span><button type="button" class="cfc-cnt" id="cfcAll" aria-label="주유소·LPG·EV 전체 목록">${cnt} ›</button></div>${rows}`;
+  el.innerHTML = `<div class="cfc-head"><span>📍 <b>${esc(nl.base.label||'내 위치')}</b> 가장 가까운 ${ft==='all' ? '주유·충전' : (evOn && evSpeed!=='all' ? EV_SPD_NAME[evSpeed]+' EV' : kd0.label)} 2곳<span class="cfc-basis">직선거리</span></span><button type="button" class="cfc-cnt" id="cfcAll" aria-label="주유소·LPG·EV 전체 목록">${cnt} ›</button></div>${spdHtml}${rows}`;
   el.querySelectorAll('.cfc-row').forEach(b=> b.addEventListener('click', ()=> openFac(b.dataset.fid)));
+  bindEvSpeedChips(el);
   const all=$('#cfcAll'); if(all) all.addEventListener('click', ()=> openFuelAllSheet(ft==='all'?null:ft));
 }
 function openFuelAllSheet(kind){
   const list = sortByDist(FAC.filter(f=>f.c==='fuel' && (!kind || f.fk===kind)));
   const kd = kind ? FUEL_KIND[kind] : null;
   const title = kd ? (kd.ic+' '+kd.label+' — 영덕군 '+list.length+'곳') : ('⛽🔥⚡ 영덕군 주유소·LPG·EV '+list.length+'곳');
+  const evsc = kind==='ev' ? evSpeedCounts() : null;
   const html = `<p class="note" style="margin-top:0">영덕군 전체 등록 현황 <b>주유소 ${FUEL_COUNTS.gas}곳 · LPG ${FUEL_COUNTS.lpg}곳 · EV ${FUEL_COUNTS.ev}곳</b> — 2026-12-28 확인(모비스테이션=오피넷·한국환경공단·한국가스안전공사 기반 / OSM / 오피넷). 실제 영업 여부·충전기 상태는 방문 전 확인하세요.</p>` +
+    (evsc ? `<div class="evlegend" style="padding:0 0 6px"><span>EV 속도</span><span><i style="background:#ec4899"></i>초급속 100kW↑ ${evsc.ultra}곳</span><span><i style="background:#fb923c"></i>급속 50kW급 ${evsc.fast}곳</span><span><i style="background:#2dd4bf"></i>완속 ${evsc.slow}곳</span><span><i style="background:#94a3b8"></i>미확인 ${evsc.unk}곳</span></div><p class="note" style="margin:0 0 6px">※ 급속+완속이 함께 있는 곳은 두 분류에 모두 포함됩니다. 속도는 충전소별 최대 출력(kW) 기준.</p>` : '') +
     `<div class="refstrip"><button type="button" class="chip" style="height:32px;font-size:12px" data-fuelall="gas">⛽ 주유소 ${FUEL_COUNTS.gas}</button><button type="button" class="chip" style="height:32px;font-size:12px" data-fuelall="lpg">🔥 LPG ${FUEL_COUNTS.lpg}</button><button type="button" class="chip" style="height:32px;font-size:12px" data-fuelall="ev">⚡ EV ${FUEL_COUNTS.ev}</button></div>` +
     list.map(o=>rowHTML(o)).join('') +
     `<p class="note">※ OSM·오피넷에 등록되지 않은 소규모 주유소·개인 충전기는 빠져 있을 수 있습니다. 전기차 충전기 실시간 상태는 환경공단/운영사 앱에서 확인하세요.</p>`;
